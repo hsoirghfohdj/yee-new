@@ -4,18 +4,6 @@
   "accent": "#b48cff",
   "banners": [
     {
-      "id": "bmwka0vgh",
-      "title": "CLASSBOARD ALERT | ",
-      "text": "Old link no longer works! Click the button to go to the new site. Sorry for the inconvenience! ",
-      "button": "New Site",
-      "link": "https://educationalcanvas.vercel.app",
-      "color": "#f2637a",
-      "icon": "news",
-      "where": "both",
-      "start": "",
-      "end": ""
-    },
-    {
       "id": "bmw4887gs",
       "title": "Anything to add? ",
       "text": "Tell us what you want us to add whethere it's study resources or games, we'll add it! (go to games or study tab to request)",
