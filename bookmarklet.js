@@ -31,8 +31,183 @@ let v = P.start === 'last' ? store.get('lastView', 'home') : P.start;
 if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
+// Classboard on Canvas is deprecated. The bookmark only shows this screen now: it packs everything Classboard saved in
+// this browser into a file (about 15 s) that the website's "Import data from Classboard" screen (index.html#import) reads.
+// It runs before the installed-copy check below, so people on older installed versions get it too.
+const NEW_SITE = 'https://clsbrdlibrary.vercel.app/';
+if (!LIB) { deprecated(); return; }
+function deprecated() {
+const SKIP = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool'];
+const data = {};
+try {
+for (let i = 0; i < localStorage.length; i++) {
+const k = localStorage.key(i);
+if (!k || !k.startsWith('classdash_') || SKIP.includes(k.slice(10).split(':')[0])) continue;
+const v = localStorage.getItem(k);
+if (v != null) data[k] = v;
+}
+} catch (e) {}
+const keys = Object.keys(data);
+const json = k => { try { return JSON.parse(data[k]); } catch (e) { return null; } };
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const games = keys.filter(k => k.startsWith('classdash_save:')).length;
+const pages = keys.filter(k => k.startsWith('classdash_docsave:')).length;
+const cards = json('classdash_cards'), sets = Array.isArray(cards) ? cards.length : 0;
+const stk = json('classdash_streak') || {};
+const mins = Math.round(Object.values(json('classdash_playAll') || {}).reduce((a, b) => a + (Number(b) || 0), 0) / 6e4);
+const MAIN = ['save', 'docsave', 'cards', 'playAll', 'playtime', 'streak', 'prefs'];
+const others = keys.filter(k => !MAIN.includes(k.slice(10).split(':')[0])).length;
+const ROWS = [
+['Study progress', pages ? plural(pages, 'study page') : 'Nothing saved'],
+['Game saves', games ? plural(games, 'game') : 'Nothing saved'],
+['Flashcards', sets ? plural(sets, 'set') : 'None'],
+['Play time and streak', [mins ? (mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' m' : mins + ' m') + ' played' : '', stk.best ? 'best streak ' + stk.best : ''].filter(Boolean).join(' · ') || 'Nothing yet'],
+['Settings', data.classdash_prefs ? 'Your settings' : 'Default settings'],
+['Everything else', others ? 'Recent games, ratings and more' : 'Nothing else']
+];
+// [label above the bar, seconds, checklist row it fills in]; adds up to 15 s
+const STEPS = [['Looking for your Classboard data', 1.4, -1], ['Packing your study progress', 3, 0], ['Packing your game saves', 4, 1], ['Packing your flashcards', 1.8, 2], ['Packing your play time and streak', 1.8, 3], ['Packing your settings', 1, 4], ['Packing everything else', 1.2, 5], ['Making your file', 0.8, -1]];
+const TOTAL = STEPS.reduce((a, s) => a + s[1], 0);
+const d = new Date(), pad = n => String(n).padStart(2, '0');
+const fileName = 'classboard-data-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+const blob = new Blob([JSON.stringify({ type: 'classboard-data', v: 1, at: Date.now(), counts: { games, pages, sets, streak: stk.best || 0, minutes: mins }, data })], { type: 'application/json' });
+const size = blob.size < 1024 ? blob.size + ' B' : blob.size < 1048576 ? Math.max(1, Math.round(blob.size / 1024)) + ' KB' : (blob.size / 1048576).toFixed(1) + ' MB';
+const BOARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5h3.5a5 5 0 0 1 5 5V12H12z" fill="currentColor" stroke="none"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
+const host = document.createElement('div');
+host.id = ID;
+host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
+const root = host.attachShadow({ mode: 'open' });
+root.innerHTML = `<style>
+:host{all:initial}
+*{box-sizing:border-box;margin:0;padding:0}
+.ov{position:fixed;inset:0;display:flex;padding:24px 16px;overflow:auto;background:rgba(7,6,10,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:15px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3f0f6;-webkit-font-smoothing:antialiased;animation:fade .25s ease}
+.card{position:relative;width:100%;max-width:480px;margin:auto;background:#121018;border:1px solid #27232f;border-radius:20px;padding:24px 26px 26px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#1d1a26;color:#c4b2ff}
+.logo svg{width:18px;height:18px}
+.bn{font-weight:650;font-size:14.5px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32)}
+.x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:9px;border:0;background:transparent;color:#8f889c;display:grid;place-items:center;cursor:pointer}
+.x svg{width:17px;height:17px}
+.x:hover{background:rgba(255,255,255,.07);color:#f3f0f6}
+.x:focus-visible,.go:focus-visible,.lnk:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+h1{font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-.015em;margin-bottom:8px}
+.lead{color:#a49eb0;font-size:14.5px;margin-bottom:22px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px;font-size:13.5px}
+.ph b{font-weight:600}
+.pct{font-variant-numeric:tabular-nums;color:#4ade80;font-weight:650}
+.bar{height:10px;border-radius:999px;background:#1f1c27;overflow:hidden}
+.fill{position:relative;height:100%;width:0;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,#15a34a,#22c55e 65%,#4ade80);box-shadow:0 0 14px rgba(74,222,128,.4)}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-100%);animation:sheen 1.5s linear infinite}
+.done{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.32);animation:fade .3s ease}
+.done .ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#04130a;flex:none}
+.done .ok svg{width:16px;height:16px}
+.done b{display:block;font-weight:650;font-size:14.5px}
+.done span{display:block;font-size:12.5px;color:#a49eb0;word-break:break-all}
+.done.none{background:rgba(255,255,255,.04);border-color:#2b2733}
+.done.none .ok{background:#2b2733;color:#c9c3d4}
+.lnk{margin-left:auto;flex:none;background:none;border:0;font:inherit;font-size:13px;font-weight:600;color:#4ade80;cursor:pointer;padding:4px 2px}
+.lnk:hover{text-decoration:underline}
+.list{list-style:none;margin-top:16px}
+.list li{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid #1e1b25;font-size:14px;color:#6c6677;transition:color .25s}
+.list .dot{width:18px;height:18px;border-radius:50%;border:1.6px solid #3a3545;flex:none;display:grid;place-items:center;transition:background .25s,border-color .25s}
+.list .dot svg{width:11px;height:11px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s}
+.list li.on{color:#f3f0f6}
+.list li.on .dot{border-color:#4ade80;animation:pulse 1s ease-in-out infinite}
+.list li.ok{color:#ddd8e6}
+.list li.ok .dot{background:#22c55e;border-color:#22c55e;color:#04130a}
+.list li.ok .dot svg{opacity:1;transform:none}
+.list .dt{margin-left:auto;font-size:12.5px;color:#8f889c;text-align:right;opacity:0;transition:opacity .25s}
+.list li.ok .dt{opacity:1}
+.next{margin-top:20px;animation:fade .3s ease}
+.next ol{list-style:none;counter-reset:n;display:grid;gap:8px;margin-bottom:16px;font-size:14px;color:#c9c3d4}
+.next li{counter-increment:n;display:flex;gap:10px;align-items:flex-start}
+.next li::before{content:counter(n);flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#1f1c27;color:#4ade80;margin-top:1px}
+.next b{color:#f3f0f6;font-weight:600}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:13px;background:#22c55e;color:#04130a;font-weight:700;font-size:15px;text-decoration:none;transition:background .15s,transform .15s}
+.go svg{width:18px;height:18px}
+.go:hover{background:#3ad374}
+.go:active{transform:scale(.985)}
+[hidden]{display:none!important}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(74,222,128,.16)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ov,.done,.next,.fill::after,.list li.on .dot{animation:none}}
+@media (max-width:420px){.card{padding:20px 18px 20px}h1{font-size:22px}}
+</style>
+<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cb-dep-t">
+<button class="x" title="Close" aria-label="Close">${X}</button>
+<div class="top"><span class="logo">${BOARD}</span><span class="bn">Classboard</span><span class="tag">Deprecated</span></div>
+<h1 id="cb-dep-t">Classboard is deprecated</h1>
+<p class="lead">Classboard on Canvas isn’t getting updates anymore. The games and study guides live on the Classboard website now. Hang on while we save your progress to a file so you can bring it with you.</p>
+<div class="prog" role="progressbar" aria-label="Saving your Classboard data" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ph"><b class="lbl">${STEPS[0][0]}…</b><span class="pct">0%</span></div><div class="bar"><div class="fill"></div></div></div>
+<div class="done" hidden></div>
+<ul class="list">${ROWS.map(r => `<li><span class="dot">${TICK}</span><span>${r[0]}</span><span class="dt">${r[1]}</span></li>`).join('')}</ul>
+<div class="next" hidden></div>
+</div></div>`;
+const $ = s => root.querySelector(s), rows = [...root.querySelectorAll('.list li')];
+const oldOverflow = document.documentElement.style.overflow;
+document.documentElement.style.overflow = 'hidden';
+(document.body || document.documentElement).appendChild(host);
+let raf = 0;
+const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName; root.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
+function finish() {
+const any = keys.length > 0;
+$('.prog').hidden = true;
+const done = $('.done');
+done.hidden = false;
+if (any) {
+done.innerHTML = `<span class="ok">${TICK}</span><div><b>Your data is downloaded</b><span>${fileName} · ${size}</span></div><button class="lnk" data-again>Download again</button>`;
+save();
+} else {
+done.className = 'done none';
+done.innerHTML = `<span class="ok">${TICK}</span><div><b>Nothing to bring over</b><span>Classboard didn’t have anything saved in this browser.</span></div>`;
+}
+const next = $('.next');
+next.hidden = false;
+next.innerHTML = (any ? `<ol><li><span>Go to the new site with the button below.</span></li><li><span>Click <b>Choose file</b>.</span></li><li><span>Pick <b>${fileName}</b> from your Downloads.</span></li></ol>` : '')
++ `<a class="go" href="${NEW_SITE}${any ? '#import' : ''}" target="_blank" rel="noopener">Go to the new site ${ARROW}</a>`;
+}
+const t0 = performance.now();
+function frame(now) {
+const t = Math.min(TOTAL, (now - t0) / 1000);
+let acc = 0, i = 0;
+while (i < STEPS.length - 1 && t >= acc + STEPS[i][1]) acc += STEPS[i++][1];
+const f = Math.min(1, (t - acc) / STEPS[i][1]), eased = 1 - Math.pow(1 - f, 1.6);
+const p = t >= TOTAL ? 1 : (acc + eased * STEPS[i][1]) / TOTAL, pc = Math.floor(p * 100);
+$('.fill').style.width = (p * 100).toFixed(2) + '%';
+$('.pct').textContent = pc + '%';
+$('.prog').setAttribute('aria-valuenow', pc);
+$('.lbl').textContent = STEPS[i][0] + '…';
+rows.forEach((r, n) => {
+const st = STEPS.findIndex(s => s[2] === n);
+r.className = t >= TOTAL || st < i ? 'ok' : st === i ? 'on' : '';
+});
+if (t >= TOTAL) return finish();
+raf = requestAnimationFrame(frame);
+}
+raf = requestAnimationFrame(frame);
+function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+function close() {
+cancelAnimationFrame(raf);
+window.removeEventListener('keydown', onKey, true);
+document.documentElement.style.overflow = oldOverflow;
+host.remove();
+}
+window.addEventListener('keydown', onKey, true);
+root.addEventListener('click', e => {
+if (e.target.closest('.x')) close();
+else if (e.target.closest('[data-again]')) save();
+});
+host.__close = close;
+$('.x').focus();
+}
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Important news now pops up in a box the next time you open Classboard, so you won’t miss it. Games, and games opened in a new tab, now load straight from Classboard’s new game server. Game pages show where each game loads from again.';
+const WHATSNEW ='The “How accurate was this to your class?” bar on study resources now has an X, so you can hide it.';
 // Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
 // The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
 // the installed copy runs instead and shows an "Update available" bar.
@@ -348,7 +523,7 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .play{display:flex;flex-direction:column;gap:12px;height:100%;min-height:420px}
 .gbar.wide{max-width:none}
 .frame{flex:1;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:var(--p1)}
-.rate{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:9px 12px 9px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--p1));border:1px solid color-mix(in srgb,var(--ac) 38%,transparent)}
+.rate{position:relative;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:9px 46px 9px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--p1));border:1px solid color-mix(in srgb,var(--ac) 38%,transparent)}
 .rate .rq{font-weight:650;font-size:13.5px;line-height:1.25}
 .rate .rq span{display:block;font-weight:500;font-size:11.5px;color:var(--mu)}
 .stars{display:inline-flex;gap:1px}
@@ -363,6 +538,11 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .rate input{flex:1 1 200px;min-width:150px;height:34px;padding:0 11px;border-radius:9px;background:var(--bg);border:1px solid var(--ln);color:var(--tx);font:13px/1 inherit;outline:none}
 .rate input:focus{border-color:var(--ac)}
 .rate .amsg{font-size:12.5px}
+.ib.rx{width:28px;height:28px;background:transparent}
+.ib.rx:hover{background:color-mix(in srgb,var(--tx) 10%,transparent)}
+.ib.rx svg{width:15px;height:15px}
+.rate .rx{position:absolute;top:8px;right:9px}
+.rated .rx{margin-left:auto;width:24px;height:24px;flex:none}
 .rated{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);padding:0 4px}
 .rated .stars button{width:18px;height:18px;cursor:default}
 .rated .stars svg{width:15px;height:15px}
@@ -1512,7 +1692,7 @@ const GAME_SANDBOX = 'allow-scripts allow-pointer-lock allow-forms allow-modals 
 // If a game won't load from the repo, this computer remembers to use the copy on Vercel for it (for 3 days),
 // and if Vercel doesn't answer, GitHub Pages. Games from the repo load their other files (scripts, styles,
 // sounds) from Vercel too: raw GitHub sends those as plain text, which browsers refuse to run.
-const VERCEL = 'https://educationalcanvas.vercel.app/';
+const VERCEL = 'https://clsbrdlibrary.vercel.app/';
 const vercelUrl = p => VERCEL + p.split('/').map(encodeURIComponent).join('/');
 // Games that run better on their own page than inside Classboard. Their loading screen says so, and "New tab"
 // opens the game's real address on Vercel instead of an about:blank copy.
@@ -1729,15 +1909,18 @@ docView(document, k ? p.key : p).then(el => { if (S.view === 'read' && S.doc ===
 }
 // "How accurate was this to your class?" bar on every study resource. The rating is emailed (web3forms, like
 // reports) and remembered in this browser (classdash_ratings) so it shrinks to a small line once it's sent.
+// The X hides the bar on that one resource for good (classdash_rateHide); while changing a rating it just cancels.
 const STAR = '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
 const RATE_WORDS = ['', 'Not like my class', 'Only a little like my class', 'Partly matches my class', 'Mostly matches my class', 'Matches my class'];
 const starRow = (n, live) => `<span class="stars"${live ? ' role="radiogroup" aria-label="Rate it out of 5"' : ''}>${[1, 2, 3, 4, 5].map(i => `<button${live ? ` data-rstar="${i}" title="${i} out of 5: ${RATE_WORDS[i]}" aria-label="${i} out of 5"` : ' tabindex="-1" aria-hidden="true"'} class="${i <= n ? 'on' : ''}">${STAR}</button>`).join('')}</span>`;
 function rateBar(p) {
 const done = store.get('ratings', {})[p.id], r = S.rate && S.rate.id === p.id ? S.rate : null;
-if (done && !r) return `<div class="ratewrap"><div class="rated">You rated this ${starRow(done.s)} <span>${esc(RATE_WORDS[done.s])}</span> · <button class="lnk" data-act="rateedit">Change</button></div></div>`;
+if (store.get('rateHide', {})[p.id]) return '';
+const x = t => `<button class="ib rx" data-act="ratehide" title="${t}" aria-label="${t}">${I.x}</button>`;
+if (done && !r) return `<div class="ratewrap"><div class="rated">You rated this ${starRow(done.s)} <span>${esc(RATE_WORDS[done.s])}</span> · <button class="lnk" data-act="rateedit">Change</button>${x('Hide this')}</div></div>`;
 const n = r ? r.stars : 0;
 return `<div class="ratewrap"><div class="rate"><div class="rq">How accurate was this to your class?<span>${n ? esc(RATE_WORDS[n]) : 'Tap a star. It helps us fix or add the right stuff.'}</span></div>${starRow(n, true)}
-${n ? `<input data-rtext maxlength="300" placeholder="${n < 5 ? 'What was different from your class? (optional)' : 'Anything to add? (optional)'}" value="${esc(r.text || '')}" autocomplete="off"><button class="btn pri" data-act="ratesend">Send</button>` : ''}<span class="amsg"></span></div></div>`;
+${n ? `<input data-rtext maxlength="300" placeholder="${n < 5 ? 'What was different from your class? (optional)' : 'Anything to add? (optional)'}" value="${esc(r.text || '')}" autocomplete="off"><button class="btn pri" data-act="ratesend">Send</button>` : ''}<span class="amsg"></span>${x(done ? 'Keep my rating' : 'Hide this')}</div></div>`;
 }
 function paintRate() {
 const p = S.view === 'read' && DOCS.find(x => x.id === S.doc), el = root.querySelector('.ratewrap');
@@ -1745,6 +1928,14 @@ if (!p || !el) return;
 el.outerHTML = rateBar(p);
 const i = root.querySelector('[data-rtext]');
 if (i && S.rate && S.rate.focus) { i.focus(); S.rate.focus = false; }
+}
+function hideRate() {
+const p = DOCS.find(x => x.id === S.doc);
+if (!p) return;
+const editing = S.rate && S.rate.id === p.id && store.get('ratings', {})[p.id];
+S.rate = null;
+if (!editing) { const h = store.get('rateHide', {}); h[p.id] = Date.now(); store.set('rateHide', h); }
+paintRate();
 }
 function sendRating() {
 const p = DOCS.find(x => x.id === S.doc), r = S.rate, say = (t, c) => { const m = root.querySelector('.rate .amsg'); if (m) { m.textContent = t; m.className = 'amsg ' + (c || ''); } };
@@ -3466,6 +3657,7 @@ else if (d.act === 'newtab') openBlank();
 else if (d.act === 'besttab') { const p = PACK.find(x => x.id === S.game); if (p) openBlank(p); }
 else if (d.act === 'tabnoteclose') { const n = root.querySelector('.tabnote'); if (n) n.remove(); }
 else if (d.act === 'ratesend') sendRating();
+else if (d.act === 'ratehide') hideRate();
 else if (d.act === 'rateedit') { const was = store.get('ratings', {})[S.doc]; S.rate = { id: S.doc, stars: was ? was.s : 0, text: '' }; paintRate(); }
 else if (d.act === 'libtab') openLibraryTab();
 else if (d.act === 'full') { const f = root.querySelector('.gframe'); if (f && f.requestFullscreen) f.requestFullscreen(); }
