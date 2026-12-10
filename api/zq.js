@@ -12,6 +12,8 @@ const ID = /^[A-Za-z0-9]{24}$/;
 // per-computer things that stay where they are (same list as the export on Canvas, plus where games load from)
 const LOCAL = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc']);
 const MAX_KEYS = 400, MAX_VAL = 3.5e6, PULL_BUDGET = 3e6;
+// links that don't sync any more: their copies still run an older page that tries to
+const RETIRED = new Set(['https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app']);
 
 const okKey = k => typeof k === 'string' && k.length <= 420 && /^classdash_[A-Za-z]+(:[^]+)?$/.test(k) && !LOCAL.has(k.slice(10).split(':')[0]);
 const meta = s => { const m = /^(\d+):(\d+):(\d+)$/.exec(s || ''); return m ? { w: +m[1], t: +m[2], n: +m[3] } : null; };
@@ -120,6 +122,7 @@ module.exports = async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
+  if (RETIRED.has(req.headers.origin)) return send(res, 403, { error: 'not synced here' });
   if (!BASE || !TOKEN) return send(res, 503, { error: 'not set up' });
   let q;
   try { q = await readBody(req); } catch (e) { return send(res, 400, { error: 'bad request' }); }
