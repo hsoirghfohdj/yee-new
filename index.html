@@ -81,11 +81,10 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 // The Classboard website is the game library: this page runs the Classboard app in library mode (Games + Study).
 // index.html#study opens on Study. index.html#import (the link on the "Classboard is deprecated" screen on Canvas)
 // first shows "Import data from Classboard", which reads the classboard-data-*.json file that screen downloaded.
-// The library has four links (SITES). Opening one moves you on to one of the others at random, and your progress is
-// the same on all of them (see "Same progress on every link").
+// Opened directly, the page puts all of that in a new about:blank#283 tab (see "about:blank#283"), and progress is
+// also kept on the sync store (see "Same progress on every link").
 (function () {
   var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
-  var SITES = ['https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
   var SYNC = ['https://clsbrdlibrary.vercel.app/api/zq', 'https://clssbrdlbry.vercel.app/api/zq'];
   var boot = document.getElementById('boot'), imp = document.getElementById('imp'), card = document.getElementById('card'), input = document.getElementById('file');
   var get = function (url) {
@@ -149,7 +148,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   // exported or imported). Every classdash_* value except per-computer ones (LOCAL) goes to SYNC with the time it
   // changed here, and a pull brings back what another link changed; the newest change wins. Values from before
   // syncing existed count as the oldest of all (time 1), so they never replace newer progress, and when both sides
-  // are that old they're combined. Moving to another link carries the id in the address (#…@id).
+  // are that old they're combined. An id can also come in the address (#…@id) from a link that sent you here.
   var LOCAL = DENY.concat(['noticeDone', 'gameSrc']);
   var ZQ = 'zq.s', DAY = 864e5;
   var Z = parse(cur(ZQ));
@@ -348,34 +347,9 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     window.addEventListener('pagehide', flush);
   }
 
-  // another link, picked at random from the ones that answer right now (zq.txt says "1" on each of them)
-  function pickSite() {
-    var others = SITES.filter(function (s) { return s !== location.origin; });
-    for (var i = others.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = others[i]; others[i] = others[j]; others[j] = t; }
-    var tryAt = function (n) {
-      if (n >= others.length) return null;
-      return fetch(others[n] + '/zq.txt?' + Date.now(), { cache: 'no-store', signal: limit(3500) })
-        .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
-        .then(function (t) { return t.trim() === '1' ? others[n] : tryAt(n + 1); });
-    };
-    return tryAt(0);
-  }
-
-  // Opened one of the links directly: send what changed here, then move on to another link with the id. If the
-  // sync store or the other links can't be reached, stay here (moving would leave this progress behind).
-  function hop() {
-    prepare(null).then(function () {
-      return Promise.race([(unsent() ? push() : pull()).then(function (ok) { return ok && unsent() ? push() : ok; }), later(10000, false)]);
-    }).then(function (ok) { return ok === true ? pickSite() : null; }).then(function (to) {
-      if (!to) return settle(null);
-      location.replace(to + location.pathname + location.search + (location.hash || '#') + '@' + Z.i);
-    }, function () { settle(null); });
-  }
-
-  // Staying on this link: catch up with the other links (up to 8 s), then open the library or the import screen.
+  // Running the library: catch up with the sync store (up to 8 s), then open the library or the import screen.
   var started = false;
   function settle(arrived) {
-    try { sessionStorage.setItem('zq.here', '1'); } catch (e) {}
     var go = function () {
       if (started) return;
       started = true;
@@ -534,19 +508,65 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     loadCode().catch(function () {});
   }
 
+  // ---- about:blank#283 ----
+  // Opened directly, this page opens a new about:blank#283 tab and puts this same page in it, full size. A blank tab
+  // opened by this page counts as this site, so the page inside saves to the same storage: progress stays. (The tab
+  // is filled with DOM calls, not document.write, which would swap about:blank#283 in the address bar for this link.)
+  // Browsers that block pop-ups only allow it after a click, so this tab then shows a button for it.
+  var BLANK = 'about:blank#283';
+  function openBlank(src) {
+    var w = null;
+    try { w = window.open(BLANK, '_blank'); } catch (e) {}
+    if (!w) return false;
+    try {
+      var d = w.document, st = d.createElement('style'), f = d.createElement('iframe');
+      st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0b0a10}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
+      f.src = src;
+      f.setAttribute('allow', 'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write');
+      f.setAttribute('allowfullscreen', '');
+      f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) {} });
+      d.head.appendChild(st);
+      d.body.appendChild(f);
+      return true;
+    } catch (e) {
+      try { w.close(); } catch (x) {}
+      return false;
+    }
+  }
+  function blankTab(src, arrived) {
+    var paint = function (ok) {
+      card.innerHTML = LOGO + '<h1>' + (ok ? 'Classboard opened in a new tab' : 'Open Classboard') + '</h1>'
+        + '<p class="lead">' + (ok ? 'It’s the tab called <b>' + BLANK + '</b>. Your progress saves there like always.' : 'Your browser stopped the new tab. Click the button to open Classboard in <b>' + BLANK + '</b>.') + '</p>'
+        + '<button class="btn go wide" data-tab="open">' + (ok ? 'Open it again' : 'Open Classboard') + ' ' + ARROW + '</button>'
+        + '<div class="foot"><button class="lnk" data-tab="here">Use this tab instead</button></div>';
+    };
+    card.onclick = function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (!b) return;
+      if (b.dataset.tab === 'open') return paint(openBlank(src));
+      card.onclick = null;
+      imp.hidden = true;
+      boot.hidden = false;
+      settle(arrived);
+    };
+    boot.hidden = true;
+    imp.hidden = false;
+    paint(openBlank(src));
+  }
+
   // ---- Start ----
-  // #…@id at the end of the address = another link sent us here with its id
-  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash);
+  // #…@id at the end of the address = a link sent us here with its id
+  var src = location.href, tag = /@([A-Za-z0-9]{24})$/.exec(location.hash);
   if (tag) {
     var rest = location.hash.slice(0, -tag[0].length);
     history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
   }
   var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
-  var here = false;
-  try { here = sessionStorage.getItem('zq.here') === '1'; } catch (e) {}
-  // reloading a link you're already on doesn't move you again
-  if (!tag && !here && SITES.indexOf(location.origin) >= 0 && window.top === window) hop();
-  else settle(tag ? tag[1] : null);
+  var framed = true;
+  try { framed = window.top !== window; } catch (e) {}
+  // inside the about:blank#283 tab (or any other frame): run the library; opened directly: open that tab
+  if (framed) settle(tag ? tag[1] : null);
+  else blankTab(src, tag ? tag[1] : null);
 })();
 </script>
 </body>
