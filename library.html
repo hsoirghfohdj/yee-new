@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Classboard</title>
+<title>Classboard Library</title>
 <meta name="theme-color" content="#0b0a10">
 <style>html,body{margin:0;height:100%;background:#0b0a10;color:#8f889c;font:15px system-ui,sans-serif;display:grid;place-items:center}a{color:#f3f0f6}</style>
-<script>location.replace('./' + location.hash);</script>
+<!-- The library runs from the main page (index.html#games or #study), which also keeps progress the same on every link. -->
+<script>location.replace('./' + (/^#study\b/i.test(location.hash) ? '#study' : '#games'));</script>
 </head>
 <body>
-<p>Classboard moved to the <a href="./">game library</a>.</p>
+<p>Opening the <a href="./#games">study + game library</a>…</p>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Netlify only serves the library page (games and the app load from GitHub and Vercel), so it only redeploys
-# when that page or these files change. Every Netlify deploy costs credits.
+# Netlify only serves the site pages (games and the app load from GitHub and Vercel), so it only redeploys
+# when those pages or these files change. Every Netlify deploy costs credits.
 [build]
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html library.html install.html zq.txt _headers _redirects netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html home.html library.html install.html loader.js zq.txt _headers _redirects netlify.toml"

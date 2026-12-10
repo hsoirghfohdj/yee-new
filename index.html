@@ -78,9 +78,9 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 <input id="file" type="file" accept=".json,application/json" hidden>
 
 <script>
-// The Classboard website is the game library: this page runs the Classboard app in library mode (Games + Study).
-// index.html#study opens on Study. index.html#import (the link on the "Classboard is deprecated" screen on Canvas)
-// first shows "Import data from Classboard", which reads the classboard-data-*.json file that screen downloaded.
+// Every link starts here. The site itself is home.html (with install.html); #games or #study runs the Classboard
+// app in library mode (library.html sends you to #games), and #import first shows "Import data from Classboard",
+// which reads a classboard-data-*.json file from the old "Classboard is deprecated" screen.
 // Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
 // progress is kept on the sync store, the same on all five LINKS (see "Same progress on every link").
 (function () {
@@ -557,6 +557,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       if (!b) return;
       if (b.dataset.tab === 'open') return paint(openBlank(src));
       card.onclick = null;
+      if (!wantsLibrary) return location.replace('home.html' + location.hash);
       imp.hidden = true;
       boot.hidden = false;
       settle(arrived);
@@ -596,19 +597,56 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     }, function () { blankTab(location.href, null); });
   }
 
+  // ---- Classboard on Canvas ----
+  // Classboard's Connect button opens HOME/#zqc=<its site> in a small window. This sends that window's opener
+  // this browser's id, so Classboard on Canvas saves to the same progress as the website. Canvas sites
+  // (*.instructure.com) get it straight away; any other site has to be okayed with a click first.
+  function connectFor(enc) {
+    var to = '';
+    try { var u = new URL(decodeURIComponent(enc)); if (u.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(u.hostname)) to = u.origin; } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    boot.hidden = true;
+    imp.hidden = false;
+    if (!to || !window.opener) {
+      card.innerHTML = LOGO + '<h1>Open this from Classboard</h1><p class="lead">Click <b>Connect</b> in Classboard on Canvas to sync it with this website.</p>';
+      return;
+    }
+    var host = new URL(to).hostname;
+    var send = function () {
+      card.onclick = null;
+      card.innerHTML = LOGO + '<h1>Connecting…</h1>';
+      prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+        try { window.opener.postMessage({ zq: Z.i }, to); } catch (e) {}
+        card.innerHTML = LOGO + '<h1>Classboard is synced</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> now has the same progress as this website. You can close this window.</p>';
+        setTimeout(function () { try { window.close(); } catch (e) {} }, 1500);
+      });
+    };
+    if (/\.instructure\.com$/i.test(host)) return send();
+    card.innerHTML = LOGO + '<h1>Sync Classboard?</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> wants the same games and study progress as this website.</p>'
+      + '<button class="btn go wide" data-zc="yes">Sync ' + ARROW + '</button><div class="foot"><button class="lnk" data-zc="no">Cancel</button></div>';
+    card.onclick = function (e) {
+      var b = e.target.closest('[data-zc]');
+      if (!b) return;
+      if (b.dataset.zc === 'yes') send(); else window.close();
+    };
+  }
+
   // ---- Start ----
   // #…@id at the end of the address = HOME sent us back here with this browser's id
-  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=(.+)$/.exec(location.hash);
+  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=(.+)$/.exec(location.hash), canvasFor = /^#zqc=(.+)$/.exec(location.hash);
   if (tag) {
     var rest = location.hash.slice(0, -tag[0].length);
     history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
   }
   var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
+  var wantsLibrary = wantsImport || /^#(games|study)\b/i.test(location.hash);
   var framed = true;
   try { framed = window.top !== window; } catch (e) {}
-  // inside the about:blank tab (or any other frame): run the library; opened directly: join the links if this
-  // browser hasn't here yet, then open the about:blank tab
-  if (framed) settle(null);
+  // inside the about:blank tab (or any other frame): run the library (#games, #study, #import) or show the site
+  // (home.html); opened directly: join the links if this browser hasn't here yet, then open the about:blank tab
+  if (framed) {
+    if (wantsLibrary) settle(null); else location.replace('home.html' + location.hash);
+  } else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1]);
   else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
   else if (!tag && needsJoin()) join();
   else {

@@ -31,9 +31,27 @@ let v = P.start === 'last' ? store.get('lastView', 'home') : P.start;
 if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
-const NEW_SITE = 'https://clsbrdlibrary.vercel.app/';
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW ='The “How accurate was this to your class?” bar on study resources now has an X, so you can hide it.';
+const WHATSNEW = 'Classboard is back! Click Connect once and your game saves, study progress and settings stay the same here and on the Classboard website. Search is now at the top of the sidebar.';
+// Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
+// The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
+// the installed copy runs instead and shows an "Update available" bar.
+if (!LIB) {
+const pinned = window.__classDashPinned;
+window.__classDashPinned = false;
+if (!pinned) {
+let fresh = null;
+try { fresh = localStorage.getItem('classdash_code'); } catch (e) {}
+const inst = store.get('installed', null);
+if (fresh && (!inst || !inst.code)) store.set('installed', { code: fresh, at: Date.now() });
+else if (fresh && inst.code !== fresh) {
+let run = null;
+try { run = new Function(inst.code); } catch (e) {}
+if (run) { window.__classDashUpdate = { code: fresh }; window.__classDashPinned = true; run(); return; }
+store.set('installed', { code: fresh, at: Date.now() });
+}
+}
+}
 const S = {
 view: startView(), back: 'classes', seg: 'all',
 loading: false, error: null, loadedAt: null,
@@ -137,6 +155,7 @@ display:grid;grid-template-columns:208px 1fr;overflow:hidden;box-shadow:0 40px 1
 .mn{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
 .hd{display:flex;align-items:center;gap:10px;padding:14px 20px 14px 24px;border-bottom:1px solid var(--ln)}
 .hd h1{font-size:18px;font-weight:650;flex:0 1 auto;max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .upd{flex:1}
 .omni{position:relative;flex:1;max-width:580px;margin:0 auto;display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 12px;border-radius:11px;background:var(--p2);border:1px solid var(--ln);color:var(--mu);transition:border-color .12s,box-shadow .12s}
 .omni:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent);background:var(--bg)}
 .omni .oi{display:grid}
@@ -871,211 +890,6 @@ api('/api/v1/courses/' + id + '/assignments?include[]=submission&order_by=due_at
 .catch(e => { S.courseCache[id] = { error: e.message }; })
 .then(() => { if (S.view === 'course' && S.courseId === id) renderMain(true); });
 }
-// Classboard on Canvas is deprecated. Outside the library the bookmark opens the usual window with a single tab,
-// Notice. The first time, it packs everything Classboard saved in this browser into a file (about 15 s, then sets
-// classdash_noticeDone); after that it just shows the download button. The website's import screen
-// (index.html#import on NEW_SITE) reads the file.
-if (!LIB) { notice(); return; }
-function notice() {
-const SKIP = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone'];
-const collect = () => {
-const out = {};
-try {
-for (let i = 0; i < localStorage.length; i++) {
-const k = localStorage.key(i);
-if (!k || !k.startsWith('classdash_') || SKIP.includes(k.slice(10).split(':')[0])) continue;
-const v = localStorage.getItem(k);
-if (v != null) out[k] = v;
-}
-} catch (e) {}
-return out;
-};
-const data = collect(), keys = Object.keys(data), any = keys.length > 0;
-const json = k => { try { return JSON.parse(data[k]); } catch (e) { return null; } };
-const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-const games = keys.filter(k => k.startsWith('classdash_save:')).length;
-const pages = keys.filter(k => k.startsWith('classdash_docsave:')).length;
-const cards = json('classdash_cards'), sets = Array.isArray(cards) ? cards.length : 0;
-const stk = json('classdash_streak') || {};
-const mins = Math.round(Object.values(json('classdash_playAll') || {}).reduce((a, b) => a + (Number(b) || 0), 0) / 6e4);
-const MAIN = ['save', 'docsave', 'cards', 'playAll', 'playtime', 'streak', 'prefs'];
-const others = keys.filter(k => !MAIN.includes(k.slice(10).split(':')[0])).length;
-const ROWS = [
-['Study progress', pages ? plural(pages, 'study page') : 'Nothing saved'],
-['Game saves', games ? plural(games, 'game') : 'Nothing saved'],
-['Flashcards', sets ? plural(sets, 'set') : 'None'],
-['Play time and streak', [mins ? (mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' m' : mins + ' m') + ' played' : '', stk.best ? 'best streak ' + stk.best : ''].filter(Boolean).join(' · ') || 'Nothing yet'],
-['Settings', data.classdash_prefs ? 'Your settings' : 'Default settings'],
-['Everything else', others ? 'Recent games, ratings and more' : 'Nothing else']
-];
-// [label above the bar, seconds, checklist row it fills in]; adds up to 15 s
-const STEPS = [['Looking for your Classboard data', 1.4, -1], ['Packing your study progress', 3, 0], ['Packing your game saves', 4, 1], ['Packing your flashcards', 1.8, 2], ['Packing your play time and streak', 1.8, 3], ['Packing your settings', 1, 4], ['Packing everything else', 1.2, 5], ['Making your file', 0.8, -1]];
-const TOTAL = STEPS.reduce((a, x) => a + x[1], 0);
-const pad = n => String(n).padStart(2, '0'), d0 = new Date();
-const fileName = 'classboard-data-' + d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate()) + '.json';
-const pack = () => { const o = collect(); return new Blob([JSON.stringify({ type: 'classboard-data', v: 1, at: Date.now(), counts: { games, pages, sets, streak: stk.best || 0, minutes: mins }, data: o })], { type: 'application/json' }); };
-const blobSize = pack().size;
-const size = blobSize < 1024 ? blobSize + ' B' : blobSize < 1048576 ? Math.max(1, Math.round(blobSize / 1024)) + ' KB' : (blobSize / 1048576).toFixed(1) + ' MB';
-const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(pack()); a.download = fileName; root.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
-const repeat = !!store.get('noticeDone', 0);
-const QMARK = svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.9"/><path d="M12 17.2h.01"/>');
-const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const DLICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
-const FILEICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
-const NCSS = `
-.ntc{max-width:600px;margin:0 auto;padding:14px 0 28px;animation:pop .45s cubic-bezier(.2,.8,.2,1)}
-.ntag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--wn);background:color-mix(in srgb,var(--wn) 12%,transparent);border:1px solid color-mix(in srgb,var(--wn) 35%,transparent);margin-bottom:12px}
-.ntc h2{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.015em;margin-bottom:8px}
-.nlead{color:var(--mu);font-size:14.5px;margin-bottom:20px}
-.npan{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:18px 18px 6px}
-.nph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px;font-size:13.5px}
-.nph b{font-weight:600}
-.npct{font-variant-numeric:tabular-nums;color:#22c55e;font-weight:650}
-.nbar{height:10px;border-radius:999px;background:var(--p3);overflow:hidden}
-.nfill{position:relative;height:100%;width:0;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,#15a34a,#22c55e 65%,#4ade80);box-shadow:0 0 14px rgba(74,222,128,.4)}
-.nfill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-100%);animation:nsheen 1.5s linear infinite}
-.ndone{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;background:color-mix(in srgb,#22c55e 10%,var(--p1));border:1px solid color-mix(in srgb,#22c55e 35%,transparent);animation:fd .3s ease}
-.nok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#04130a;flex:none}
-.nok svg{width:16px;height:16px}
-.ndone div b,.nfile div b{display:block;font-weight:650;font-size:14.5px}
-.ndone div span,.nfile div span{display:block;font-size:12.5px;color:var(--mu);word-break:break-word}
-.ndone.none{background:var(--p2);border-color:var(--ln)}
-.ndone.none .nok{background:var(--p3);color:var(--mu)}
-.nagain{all:unset;margin-left:auto;flex:none;font-size:13px;font-weight:600;color:#22c55e;cursor:pointer;padding:4px 2px}
-.nagain:hover{text-decoration:underline}
-.nlist{list-style:none;margin-top:14px}
-.nlist li{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--ln);font-size:14px;color:var(--mu);transition:color .25s}
-.ndot{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--p3);flex:none;display:grid;place-items:center;transition:background .25s,border-color .25s}
-.ndot svg{width:11px;height:11px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s}
-.nlist li.on{color:var(--tx)}
-.nlist li.on .ndot{border-color:#4ade80;animation:npulse 1s ease-in-out infinite}
-.nlist li.ok{color:var(--tx)}
-.nlist li.ok .ndot{background:#22c55e;border-color:#22c55e;color:#04130a}
-.nlist li.ok .ndot svg{opacity:1;transform:none}
-.ndt{margin-left:auto;font-size:12.5px;color:var(--mu);text-align:right;opacity:0;transition:opacity .25s}
-.nlist li.ok .ndt{opacity:1}
-.nnext{margin-top:20px;animation:fd .3s ease}
-.nnext ol{list-style:none;counter-reset:n;display:grid;gap:8px;margin-bottom:16px;font-size:14px;color:var(--mu)}
-.nnext li{counter-increment:n;display:flex;gap:10px;align-items:flex-start}
-.nnext li::before{content:counter(n);flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--p2);color:#22c55e;margin-top:1px}
-.nnext b{color:var(--tx);font-weight:600}
-.ngo,.nalt{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s,transform .15s}
-.ngo{background:#22c55e;color:#04130a}
-.ngo:hover{background:#3ad374}
-.nalt{background:var(--p2);color:var(--tx);border:1px solid var(--ln);font-weight:600}
-.nalt:hover{background:var(--p3)}
-.ngo:active,.nalt:active{transform:scale(.985)}
-.ngo svg,.nalt svg{width:18px;height:18px}
-.ngo:focus-visible,.nalt:focus-visible,.nagain:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
-.nnext .ngo{width:100%}
-.nrep{padding:18px}
-.nfile{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.nfi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,#22c55e 14%,var(--p2));color:#22c55e;flex:none}
-.nfi svg{width:20px;height:20px}
-.nbtns{display:flex;gap:10px;flex-wrap:wrap}
-.nbtns>*{flex:1 1 200px}
-.nmsg{margin-top:12px;font-size:13.5px;color:var(--mu)}
-.nmsg b{color:var(--tx)}
-.hd .nsp{flex:1}
-.ntc [hidden]{display:none!important}
-@keyframes nsheen{to{transform:translateX(100%)}}
-@keyframes npulse{50%{box-shadow:0 0 0 4px rgba(74,222,128,.16)}}
-.cd-still .ntc,.cd-still .nfill::after,.cd-still .nlist li.on .ndot{animation:none}
-@media (prefers-reduced-motion:reduce){.ntc,.nfill::after,.nlist li.on .ndot,.ndone,.nnext{animation:none}}
-@media (max-width:780px){.ntc{padding-top:4px}.ntc h2{font-size:22px}}
-`;
-const lead = 'Classboard on Canvas isn’t getting updates anymore. The games and study guides live on the Classboard website now.';
-const steps = `<ol><li><span>Go to the new site.</span></li><li><span>Click <b>Choose file</b>.</span></li><li><span>Pick <b>${fileName}</b> from your Downloads.</span></li></ol>`;
-const goBtn = (cls, hash) => `<a class="${cls}" href="${NEW_SITE}${hash ? '#import' : ''}" target="_blank" rel="noopener">Go to the new site ${ARROW}</a>`;
-const summary = [games && plural(games, 'game'), pages && plural(pages, 'study page'), sets && plural(sets, 'flashcard set')].filter(Boolean).join(' · ') || 'Settings and more';
-const body = repeat
-? `<p class="nlead">${lead} Download your progress and bring it to the new site.</p>
-<div class="npan nrep">${any
-? `<div class="nfile"><span class="nfi">${FILEICO}</span><div><b>Your Classboard data</b><span>${summary} · ${size}</span></div></div>
-<div class="nbtns"><button class="ngo" data-dl>${DLICO}Download your data</button>${goBtn('nalt', true)}</div><p class="nmsg" hidden></p>`
-: `<div class="nfile"><span class="nfi">${FILEICO}</span><div><b>Nothing to bring over</b><span>Classboard doesn’t have anything saved in this browser.</span></div></div><div class="nbtns">${goBtn('ngo', false)}</div>`}</div>`
-: `<p class="nlead">${lead} Hang on while we save your progress to a file so you can bring it with you.</p>
-<div class="npan"><div class="nprog" role="progressbar" aria-label="Saving your Classboard data" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="nph"><b class="nlbl">${STEPS[0][0]}…</b><span class="npct">0%</span></div><div class="nbar"><div class="nfill"></div></div></div>
-<div class="ndone" hidden></div>
-<ul class="nlist">${ROWS.map(r => `<li><span class="ndot">${TICK}</span><span>${r[0]}</span><span class="ndt">${r[1]}</span></li>`).join('')}</ul></div>
-<div class="nnext" hidden></div>`;
-if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
-const host = document.createElement('div');
-host.id = ID;
-host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
-const root = host.attachShadow({ mode: 'open' });
-root.innerHTML = `<style>${CSS}${NCSS}</style><div class="bd"><div class="win">
-<aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"><button class="on" aria-current="page">${QMARK}Notice</button></nav><div class="sbf"><div class="clock"></div><div class="date"></div></div></aside>
-<main class="mn"><header class="hd"><h1>Notice</h1><span class="nsp"></span><button class="ib" data-act="close" title="Close (Esc)" aria-label="Close">${I.x}</button></header>
-<div class="ct"><div class="ntc"><span class="ntag">Deprecated</span><h2>Classboard is deprecated</h2>${body}</div></div></main></div></div>`;
-const $ = s => root.querySelector(s), bd = $('.bd');
-const site = store.get('site', null) || {}, hex = c => /^#[0-9a-f]{6}$/i.test(c || '');
-bd.style.setProperty('--ac', hex(P.accent) ? P.accent : hex(site.accent) ? site.accent : '#a78bfa');
-bd.style.setProperty('--z', { small: 0.9, normal: 1, large: 1.12 }[P.size] || 1);
-bd.classList.toggle('th-light', P.theme === 'light');
-bd.classList.toggle('th-mid', P.theme === 'midnight');
-bd.classList.toggle('cd-still', !P.motion);
-const oldOverflow = document.documentElement.style.overflow;
-document.documentElement.style.overflow = 'hidden';
-(document.body || document.documentElement).appendChild(host);
-const tickClock = () => { const n = new Date(); $('.clock').textContent = fmtTime(n, P.seconds); $('.date').textContent = n.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); };
-tickClock();
-const clockT = setInterval(tickClock, 1000);
-let raf = 0;
-function finish() {
-$('.nprog').hidden = true;
-const done = $('.ndone');
-done.hidden = false;
-if (any) {
-done.innerHTML = `<span class="nok">${TICK}</span><div><b>Your data is downloaded</b><span>${fileName} · ${size}</span></div><button class="nagain" data-dl>Download again</button>`;
-save();
-} else {
-done.className = 'ndone none';
-done.innerHTML = `<span class="nok">${TICK}</span><div><b>Nothing to bring over</b><span>Classboard didn’t have anything saved in this browser.</span></div>`;
-}
-store.set('noticeDone', Date.now());
-const next = $('.nnext');
-next.hidden = false;
-next.innerHTML = (any ? steps : '') + goBtn('ngo', any);
-}
-if (!repeat) {
-const t0 = performance.now(), rows = [...root.querySelectorAll('.nlist li')];
-const frame = now => {
-const t = Math.min(TOTAL, (now - t0) / 1000);
-let acc = 0, i = 0;
-while (i < STEPS.length - 1 && t >= acc + STEPS[i][1]) acc += STEPS[i++][1];
-const f = Math.min(1, (t - acc) / STEPS[i][1]), eased = 1 - Math.pow(1 - f, 1.6);
-const p = t >= TOTAL ? 1 : (acc + eased * STEPS[i][1]) / TOTAL, pc = Math.floor(p * 100);
-$('.nfill').style.width = (p * 100).toFixed(2) + '%';
-$('.npct').textContent = pc + '%';
-$('.nprog').setAttribute('aria-valuenow', pc);
-$('.nlbl').textContent = STEPS[i][0] + '…';
-rows.forEach((r, n) => { const st = STEPS.findIndex(x => x[2] === n); r.className = t >= TOTAL || st < i ? 'ok' : st === i ? 'on' : ''; });
-if (t >= TOTAL) return finish();
-raf = requestAnimationFrame(frame);
-};
-raf = requestAnimationFrame(frame);
-}
-function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
-function close() {
-cancelAnimationFrame(raf);
-clearInterval(clockT);
-window.removeEventListener('keydown', onKey, true);
-document.documentElement.style.overflow = oldOverflow;
-host.remove();
-}
-window.addEventListener('keydown', onKey, true);
-root.addEventListener('click', e => {
-if (e.target.closest('[data-act="close"]')) close();
-else if (e.target.closest('[data-dl]')) {
-save();
-const m = $('.nmsg');
-if (m) { m.hidden = false; m.innerHTML = `Downloaded <b>${fileName}</b>. On the new site, click <b>Choose file</b> and pick it from your Downloads.`; }
-}
-});
-host.__close = close;
-}
 const flameIco = '<svg width="18" height="18" viewBox="0 0 120 150" aria-hidden="true"><path fill="currentColor" d="M60 4C71 30 99 48 101 87C103 123 83 146 60 146C37 146 17 123 19 89C21 64 39 55 44 34C52 47 54 57 58 64C63 45 61 23 60 4Z"/></svg>';
 const host = document.createElement('div');
 host.id = ID;
@@ -1089,11 +903,13 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <div class="bnrs"></div>
 <div class="ubar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Update available</div><div class="sub unote"></div></div>
 <button class="btn" data-act="later">Later</button><button class="btn pri" data-act="update">Update now</button></div>
+<div class="ubar zbar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Sync with the Classboard website</div><div class="sub">Your game saves, study progress and settings, the same here and on the site.</div></div>
+<button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
 <div class="ct"></div></main></div></div>`;
 document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
-if (LIB) $('.sb').insertBefore($('.omni'), $('.nav'));
+$('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['browser', 'Browser', I.globe]];
 const navOf = v => v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
@@ -2614,7 +2430,7 @@ return s;
 }
 var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
-function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games')); }
+function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games')); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
@@ -2632,7 +2448,7 @@ $('.bd').style.setProperty('--ac', !S.draft && hexOk(P.accent) ? P.accent : hexO
 const nm = !s.name || /^class dash$/i.test(s.name) ? 'Classboard' : s.name;
 $('.brand .logo').innerHTML = I[s.icon] || I.board;
 $('.bname').textContent = nm;
-$('[data-omni]').placeholder = LIB ? 'Search' : 'Search ' + nm + ', or go to study.ecology-study';
+$('[data-omni]').placeholder = 'Search';
 paintBanners();
 }
 function loadSite() {
@@ -3462,16 +3278,8 @@ run();
 // ---- Address bar: search everything, or type an address like study.ecology-study / games.2048 ----
 const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const ALIAS = { overview: 'home', 'to-do': 'todo', todos: 'todo', class: 'classes', game: 'games', calender: 'calendar', bell: 'schedule', 'hall-pass': 'hallpass', pass: 'hallpass', securly: 'hallpass', request: 'games', setting: 'settings', options: 'settings', preferences: 'settings', prefs: 'settings', theme: 'settings' };
-function currentAddr() {
-if (LIB) return '';
-const v = S.view;
-if (v === 'course') { const c = byId(S.courseId); return c ? 'classes.' + slug(c.name) : 'classes'; }
-if (v === 'play') { const g = PACK.find(x => x.id === S.game); return g ? 'games.' + slug(g.name) : 'games'; }
-if (v === 'read') { const d = DOCS.find(x => x.id === S.doc); return d ? 'study.' + slug(d.cls) + '.' + slug(d.name) : 'study'; }
-if (v === 'study' && S.scls !== 'All') return 'study.' + slug(S.scls);
-if (v === 'cards') return 'study';
-return v === 'admin' ? '' : v;
-}
+// the search box sits in the sidebar, so it shows its placeholder (not where you are) until you type
+function currentAddr() { return ''; }
 // ---- Settings page (personal, saved in this browser) ----
 const SIZES = { small: 0.9, normal: 1, large: 1.12 };
 function applyPrefs() {
@@ -3681,6 +3489,8 @@ else if (d.act === 'full') { const f = root.querySelector('.gframe'); if (f && f
 else if (d.act === 'reload') renderMain();
 else if (d.act === 'close') close();
 else if (d.act === 'later') $('.ubar').hidden = true;
+else if (d.act === 'zlater') { S.zqLater = true; zqBar(); }
+else if (d.act === 'zconnect') zqConnect();
 else if (d.act === 'streak') openStreak();
 else if (d.act === 'stkclose') closeStreak();
 else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAct(d.act);
@@ -3821,6 +3631,7 @@ window.addEventListener('message', onDocMsg);
 root.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rtext]') && S.rate) S.rate.text = e.target.value; });
 function close() {
 flushPlay();
+if (zqSync) zqSync.flush();
 window.removeEventListener('message', onMsg);
 window.removeEventListener('message', onDocMsg);
 clearInterval(clockT);
@@ -3830,12 +3641,264 @@ document.documentElement.style.overflow = oldOverflow;
 host.remove();
 }
 host.__close = close;
+// ---- Sync with the website ----
+// Classboard here keeps the same progress as the Classboard website (index.html on ZQ_HOME explains the store).
+// Connect opens ZQ_HOME/#zqc=<this site> in a small window, which sends back the website's id for this browser.
+// From then on every classdash_* value except per-computer ones (ZQ_LOCAL) goes to the store with the time it
+// changed, and what changed on the website comes back; the newest change wins. On the very first sync what was
+// here and what the website has are combined (like importing a file), since neither is newer. One copy runs per
+// page (window.__zqSync), however often Classboard is opened and closed on it. Not in library mode: the website
+// page runs its own.
+const ZQ_HOME = 'https://clsbrdlibrary.vercel.app';
+const ZQ_LINKS = [ZQ_HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
+function zqEngine() {
+const API = [ZQ_HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
+const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc'];
+const SAVE = /^classdash_(save|docsave):/, DAY = 864e5, ZK = 'zq.s';
+const parse = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const nameOf = k => k.slice(10).split(':')[0];
+const cur = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const syncKey = k => typeof k === 'string' && k.length <= 420 && /^classdash_[A-Za-z]+(:|$)/.test(k) && !ZQ_LOCAL.includes(nameOf(k));
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; };
+const later = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
+const limit = ms => { if (typeof AbortController !== 'function') return undefined; const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+const dayNum = s => { const m = String(s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : 0; };
+const addNums = (a, b, again) => { const o = Object.assign({}, a); Object.keys(b).forEach(k => { const x = Number(o[k]) || 0, y = Number(b[k]) || 0; o[k] = again ? Math.max(x, y) : x + y; }); return o; };
+// a = what's here, b = what the website has (both parsed): the same rules as importing a file on the website
+function merge(name, a, b) {
+const A = Array.isArray(a), B = Array.isArray(b);
+if (name === 'cards' && A && B) {
+const sets = {};
+a.concat(b).forEach(x => { if (x && typeof x.id === 'string' && (!sets[x.id] || (Number(x.at) || 0) > (Number(sets[x.id].at) || 0))) sets[x.id] = x; });
+return Object.values(sets).sort((x, y) => (y.at || 0) - (x.at || 0));
+}
+if (name === 'recentDocs' && A && B) {
+const all = a.concat(b).filter(r => r && typeof r.id === 'string').sort((x, y) => (y.at || 0) - (x.at || 0));
+return all.filter((r, i) => all.findIndex(x => x.id === r.id) === i).slice(0, 6);
+}
+if (name === 'recent' && A && B) return a.concat(b).filter((k, i, l) => typeof k === 'string' && l.indexOf(k) === i).slice(0, 7);
+if (name === 'streak' && isObj(a) && isObj(b)) {
+const w = dayNum(b.last) > dayNum(a.last) || (dayNum(b.last) === dayNum(a.last) && (b.count || 0) > (a.count || 0)) ? b : a;
+return Object.assign({}, w, { best: Math.max(a.best || 0, b.best || 0, w.count || 0) });
+}
+if (name === 'playAll' && isObj(a) && isObj(b)) return addNums(a, b, true);
+if (name === 'playtime' && isObj(a) && isObj(b)) {
+if (dayNum(a.day) !== dayNum(b.day)) return dayNum(b.day) > dayNum(a.day) ? b : a;
+return { day: a.day, ms: Math.max(a.ms || 0, b.ms || 0), games: addNums(a.games || {}, b.games || {}, true) };
+}
+if (name === 'ratings' && isObj(a) && isObj(b)) {
+const r = Object.assign({}, a);
+Object.keys(b).forEach(id => { if (isObj(b[id]) && (!r[id] || (b[id].at || 0) > (r[id].at || 0))) r[id] = b[id]; });
+return r;
+}
+if (name === 'prefs' && isObj(a) && isObj(b)) return Object.assign({}, a, b);
+if (A && B) { const seen = {}; return a.concat(b).filter(x => { const j = JSON.stringify(x); return seen[j] ? false : (seen[j] = true); }); }
+if (isObj(a) && isObj(b)) return Object.assign({}, b, a);
+return a;
+}
+function blend(k, mine, theirs) {
+if (SAVE.test(k)) return mine.length >= theirs.length ? mine : theirs;
+const a = parse(mine), b = parse(theirs);
+if (a === undefined || a === null) return theirs;
+if (b === undefined || b === null) return mine;
+return JSON.stringify(merge(nameOf(k), a, b));
+}
+let Z = parse(cur(ZK));
+if (!isObj(Z)) Z = {};
+if (!isObj(Z.m)) Z.m = {}; // key -> [hash, time it changed]
+if (!isObj(Z.d)) Z.d = {}; // key -> time it changed, not sent yet
+const saveZ = () => { try { localStorage.setItem(ZK, JSON.stringify(Z)); } catch (e) {} };
+const unsent = () => Object.keys(Z.d).length;
+const joined = () => !!(Z.i && Z.h);
+const last = {};
+let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false;
+// notes values that changed here since the last look; boot = the first look on this page
+function scan(boot) {
+const now = Date.now(), t = boot ? (Z.a ? Z.a + 1 : 1) : now;
+try {
+for (let i = 0; i < localStorage.length; i++) {
+const k = localStorage.key(i);
+if (!syncKey(k)) continue;
+const v = localStorage.getItem(k);
+if (v == null || last[k] === v) continue;
+const h = hash(v), m = Z.m[k];
+if (!m || m[0] !== h) { Z.m[k] = [h, t]; Z.d[k] = t; }
+last[k] = v;
+}
+} catch (e) {}
+Z.a = now;
+saveZ();
+}
+// big values travel gzipped ("z" + base64), everything else as it is ("r")
+const gz = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function';
+const squeeze = (data, stream) => new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer().then(b => new Uint8Array(b));
+const toB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const fromB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const halfChar = /[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/;
+const pack = (v, quick) => quick || !gz || v.length < 1024 || halfChar.test(v) ? Promise.resolve('r' + v)
+: squeeze(v, new CompressionStream('gzip')).then(u => { const z = 'z' + toB64(u); return z.length < v.length ? z : 'r' + v; }, () => 'r' + v);
+function unpack(e) {
+if (typeof e !== 'string') return Promise.resolve(null);
+if (e.charAt(0) === 'r') return Promise.resolve(e.slice(1));
+if (e.charAt(0) !== 'z' || !gz) return Promise.resolve(null);
+return squeeze(fromB64(e.slice(1)), new DecompressionStream('gzip')).then(u => new TextDecoder().decode(u), () => null);
+}
+function call(body, quick) {
+const text = JSON.stringify(body);
+let tries = 0;
+const go = i => fetch(API[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text, cache: 'no-store', credentials: 'omit', keepalive: !!quick && text.length < 60000, signal: limit(25000) })
+.then(r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error(j.error || r.status); return j; }))
+.then(j => { apiAt = i; return j; }, e => { if (++tries >= API.length) throw e; return go((i + 1) % API.length); });
+return go(apiAt);
+}
+// this browser's progress lives under another id now: send all of it there again (anything older there just loses)
+function adopt(id) {
+Z.i = id; Z.s = 0; Z.x = 0;
+Object.keys(Z.m).forEach(k => { if (Z.d[k] == null) Z.d[k] = Z.m[k][1]; });
+saveZ();
+}
+// one value from a pull: [key, time it changed, packed value]
+function take(row) {
+const k = row[0], t = Number(row[1]) || 0;
+if (!syncKey(k) || typeof row[2] !== 'string') return Promise.resolve();
+const c = cur(k);
+if (c != null && c !== last[k]) { const now = Date.now(); Z.m[k] = [hash(c), now]; Z.d[k] = now; last[k] = c; return Promise.resolve(); }
+const mine = Z.d[k], first = !!Z.j && mine != null && mine <= 1;
+if (mine != null && mine > t && !first) return Promise.resolve();
+return unpack(row[2]).then(v => {
+if (v == null) return;
+const out = mine != null && mine <= 1 && (t <= 1 || first) && c != null && c !== v ? blend(k, c, v) : v;
+if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } }
+last[k] = out;
+if (out === v) { Z.m[k] = [hash(out), t]; delete Z.d[k]; }
+else { const w = first ? Date.now() : 2; Z.m[k] = [hash(out), w]; Z.d[k] = w; }
+});
+}
+function pull(depth) {
+if (!Z.i) return Promise.resolve(false);
+if (!depth && pulling) return pulling;
+const n = depth || 0;
+const run = call({ o: 'g', id: Z.i, since: Z.s || 0 }).then(j => {
+if (j.alias) { if (n > 4) return false; adopt(j.alias); return pull(n + 1); }
+const rows = Array.isArray(j.k) ? j.k : [];
+return rows.reduce((p, r) => p.then(() => take(r)), Promise.resolve()).then(() => {
+const top = Number(j.top) || 0;
+Z.s = j.more ? top : Math.max(0, top - 60000);
+lastPull = Date.now();
+if (!j.more) delete Z.j;
+saveZ();
+return j.more && n < 60 ? pull(n + 1) : true;
+});
+});
+if (n) return run;
+pulling = run.then(ok => { pulling = null; return ok; }, () => { pulling = null; return false; });
+return pulling;
+}
+function push(quick) {
+if (pushing) return pushing;
+if (!Z.i || !unsent()) return Promise.resolve(true);
+const items = [], packed = [];
+let size = 0;
+Object.keys(Z.d).forEach(k => {
+const v = cur(k);
+if (v == null || !syncKey(k)) { delete Z.d[k]; return; }
+items.push([k, Z.d[k], v]);
+size += v.length;
+});
+if (size > 50000) quick = false;
+let fresh = !Z.x || Date.now() - Z.x > 30 * DAY;
+const run = items.reduce((p, x) => p.then(() => pack(x[2], quick).then(e => { if (e.length <= 3.4e6) packed.push([x[0], x[1], e]); else delete Z.d[x[0]]; })), Promise.resolve()).then(() => {
+const groups = [];
+let g = [], n = 0;
+packed.forEach(x => {
+const s = x[0].length + x[2].length + 40;
+if (g.length && (n + s > 9e5 || g.length >= 300)) { groups.push(g); g = []; n = 0; }
+g.push(x); n += s;
+});
+if (g.length) groups.push(g);
+return groups.reduce((p, grp) => p.then(() => call({ o: 'p', id: Z.i, e: fresh ? 1 : 0, k: grp }, quick).then(j => {
+if (j.alias) { adopt(j.alias); throw new Error('moved'); }
+if (fresh) Z.x = Date.now();
+fresh = false;
+grp.forEach(x => { if (Z.d[x[0]] === x[1]) delete Z.d[x[0]]; });
+saveZ();
+})), Promise.resolve());
+}).then(() => { fails = 0; lastPush = Date.now(); return true; }, e => {
+if (e && e.message === 'moved') return 'moved';
+fails++; lastPush = Date.now(); saveZ(); return false;
+});
+pushing = run.then(r => { pushing = null; return r === 'moved' ? pull().then(() => push()) : r; });
+return pushing;
+}
+// gets this page ready; arrived = the website's id from Connect
+function prepare(arrived) {
+scan(true);
+if (arrived) {
+if (!Z.i) { Z.i = arrived; Z.s = 0; Z.j = 1; }
+else if (arrived !== Z.i) Z.l = arrived;
+Z.h = 1;
+}
+saveZ();
+if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
+return call({ o: 'l', a: Z.i, b: Z.l }).then(j => { delete Z.l; if (j.id && j.id !== Z.i) adopt(j.id); else saveZ(); }, () => {});
+}
+const flush = () => { if (!joined()) return; scan(); if (unsent()) push(true); };
+function start(arrived) {
+const first = !started;
+started = true;
+const done = prepare(arrived).then(() => pull()).then(() => push());
+if (first) {
+setInterval(() => {
+if (document.hidden) return;
+scan();
+const now = Date.now();
+if (unsent() && now - lastPush >= 90000 * Math.min(6, 1 + fails)) push();
+else if (now - lastPull >= 600000 && !pushing) pull();
+}, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (Date.now() - lastPull > 60000) pull(); });
+window.addEventListener('pagehide', flush);
+}
+return done;
+}
+const api = {
+joined,
+ui: null,
+// Classboard was opened on this page
+opened() { if (!joined()) return; if (!started) start(null); else if (Date.now() - lastPull > 60000) pull(); },
+flush
+};
+window.addEventListener('message', e => {
+if (!ZQ_LINKS.includes(e.origin) || !e.data || typeof e.data.zq !== 'string' || !/^[A-Za-z0-9]{24}$/.test(e.data.zq)) return;
+start(e.data.zq).then(() => { if (api.ui) api.ui(true); });
+if (api.ui) api.ui(false);
+});
+return api;
+}
+const zqSync = LIB ? null : (window.__zqSync || (window.__zqSync = zqEngine()));
+function zqBar(justDone) {
+const b = $('.zbar');
+if (!b) return;
+b.hidden = !zqSync || zqSync.joined() || !!S.zqLater;
+if (justDone) {
+const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
+t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is synced</b>Your progress is the same here and on the Classboard website.</span>`;
+$('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
+}
+}
+function zqConnect() {
+const w = window.open(ZQ_HOME + '/#zqc=' + encodeURIComponent(location.origin), 'zqconnect', 'popup,width=460,height=600');
+const sub = $('.zbar .sub');
+if (!w && sub) sub.textContent = 'Your browser blocked the window. Allow pop-ups for this site, then click Connect again.';
+}
+if (zqSync) { zqSync.ui = zqBar; zqSync.opened(); }
 if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCanvas && !LIB ? 'home' : 'games';
 tick();
 applyPrefs();
 paintAdminLink();
 loadSite().then(maybeAlert);
 renderMain();
+zqBar();
 load();
 paintStreakChip();
 {
