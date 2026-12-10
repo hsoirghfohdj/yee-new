@@ -21,7 +21,7 @@ get(k, d) { try { const v = localStorage.getItem('classdash_' + k); return v == 
 set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
-const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, streakIntro: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
+const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'browser'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
@@ -585,7 +585,7 @@ a.ares:hover .t{color:var(--act)}
 .asteps a{color:var(--act);text-decoration:underline}
 .bd.lib{background:var(--bg);backdrop-filter:none;animation:none}
 .bd.lib .win{width:calc(100vw / var(--z,1));height:calc(100vh / var(--z,1));border:0;border-radius:0;box-shadow:none;animation:none}
-.bd.lib [data-act="close"],.bd.lib [data-act="checkupd"],.bd.lib .ver,.bd.lib .qsw,.bd.lib .stkb{display:none}
+.bd.lib [data-act="close"],.bd.lib [data-act="checkupd"],.bd.lib .ver,.bd.lib .qsw{display:none}
 .sbl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px}
 .sbl .cupd{margin-top:0;gap:5px}
 .cupd.on{color:var(--tx)}
@@ -634,57 +634,10 @@ a.ares:hover .t{color:var(--act)}
 .sb .omni{flex:1 0 150px;margin:0 6px 0 0;height:34px}.sb .odrop{position:fixed;top:52px;left:8px;right:8px;width:auto}
 .due{min-width:0}.ct{padding:16px}
 }
-.ib.stkb{position:relative;color:var(--mu)}
-.ib.stkb svg{width:17px;height:17px;transition:transform .2s}
-.ib.stkb b{position:absolute;right:-3px;bottom:-3px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--p3);color:var(--tx);font:700 9.5px/15px Geist,system-ui,sans-serif;text-align:center}
-.ib.stkb b:empty{display:none}
-.ib.stkb:not(.lit)::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 0 0 rgba(255,138,61,.7);animation:stkping 1.8s infinite}
-.ib.stkb.lit{color:#ff8a3d;background:color-mix(in srgb,#ff8a3d 14%,var(--p2))}
-.ib.stkb.lit svg{filter:drop-shadow(0 0 5px rgba(255,138,61,.75))}
-.ib.stkb.lit b{background:linear-gradient(135deg,#ff8a3d,#e36bd6);color:#fff}
-.ib.stkb:hover svg{transform:scale(1.15) rotate(-6deg)}
-@keyframes stkping{70%{box-shadow:0 0 0 7px rgba(255,138,61,0)}100%{box-shadow:0 0 0 0 rgba(255,138,61,0)}}
 .win{position:relative}
-.stk-ov,.upd-ov{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;box-sizing:border-box;text-align:center;overflow:auto;background:var(--bg);color:var(--tx);animation:cdfade .22s ease both}
-.stk-ov.out,.upd-ov.out{animation:cdfade .2s ease reverse both}
+.upd-ov{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;box-sizing:border-box;text-align:center;overflow:auto;background:var(--bg);color:var(--tx);animation:cdfade .22s ease both}
+.upd-ov.out{animation:cdfade .2s ease reverse both}
 @keyframes cdfade{from{opacity:0}to{opacity:1}}
-.stk-x{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mu);background:var(--p2)}
-.stk-x:hover{color:var(--tx);background:var(--p3)}
-.stk-x:focus-visible{outline:2px solid var(--ac)}
-.stk-fw{width:104px;height:130px;margin-bottom:6px}
-.stk-fl{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 90%}
-.stk-fl:not(.lit) .f-out{fill:var(--p3)}
-.stk-fl:not(.lit) .f-mid{fill:color-mix(in srgb,var(--p3) 65%,var(--mu))}
-.stk-fl:not(.lit) .f-core{fill:var(--mu);opacity:.4}
-.stk-fl.lit{filter:drop-shadow(0 8px 24px rgba(255,138,61,.4))}
-.stk-fl.lit .f-out,.stk-fl.lit .f-mid{transform-origin:50% 95%;animation:stkflick 2.4s ease-in-out infinite}
-.stk-fl.lit .f-mid{animation-duration:1.7s;animation-direction:reverse}
-@keyframes stkflick{50%{transform:scaleY(1.04) scaleX(.98)}}
-.stk-ov.igniting .stk-fl{animation:stkpop .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes stkpop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
-.stk-num{font:800 60px/1 Geist,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--mu)}
-.stk-ov.done .stk-num{color:#ff8a3d}
-.stk-num.bump{animation:stkbump .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes stkbump{50%{transform:scale(1.18)}}
-.stk-unit{font-size:17px;font-weight:700;margin-top:-2px}
-.stk-msg{margin:2px 0 8px;max-width:380px;font-size:14px;line-height:1.5;color:var(--mu);min-height:1.5em}
-.stk-week{display:flex;gap:4px;padding:12px 12px 10px;border-radius:14px;background:var(--p1);border:1px solid var(--ln);margin-bottom:14px}
-.stk-day{display:grid;justify-items:center;gap:6px;width:34px}
-.stk-dn{font:600 11px Geist,system-ui,sans-serif;color:var(--mu)}
-.stk-day.today .stk-dn{color:var(--tx)}
-.stk-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--p3);color:transparent}
-.stk-dot svg{width:12px;height:14px}
-.stk-day.on .stk-dot{background:#ff8a3d;color:#fff}
-.stk-day.today:not(.on) .stk-dot{box-shadow:inset 0 0 0 2px #ff8a3d}
-.stk-day.pop .stk-dot{animation:stkbump .45s .15s cubic-bezier(.3,1.6,.5,1) both}
-.stk-cta{display:flex;flex-direction:column;align-items:center;gap:6px}
-.stk-btn{all:unset;cursor:pointer;min-width:220px;text-align:center;padding:13px 26px;border-radius:14px;font:700 15px Geist,system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:#ff8a3d;box-shadow:0 4px 0 #c45d1c;transition:transform .08s,box-shadow .08s}
-.stk-btn:hover{filter:brightness(1.06)}
-.stk-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c45d1c}
-.stk-btn:focus-visible{outline:3px solid var(--tx);outline-offset:3px}
-.stk-skip{all:unset;cursor:pointer;font-size:13px;color:var(--mu);padding:4px 10px;border-radius:8px}
-.stk-skip:hover,.stk-skip:focus-visible{color:var(--tx)}
-.stk-best{margin:6px 0 0;font-size:12px;color:var(--mu);min-height:1em}
 .upd-ov{background:var(--p1);gap:12px}
 .upd-logo{width:88px;height:88px;border-radius:22px;display:grid;place-items:center;color:#0b0a10;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 35%,#e2559b));box-shadow:0 12px 30px rgba(0,0,0,.35);margin-bottom:4px}
 .upd-logo svg{width:42px;height:42px}
@@ -890,7 +843,6 @@ api('/api/v1/courses/' + id + '/assignments?include[]=submission&order_by=due_at
 .catch(e => { S.courseCache[id] = { error: e.message }; })
 .then(() => { if (S.view === 'course' && S.courseId === id) renderMain(true); });
 }
-const flameIco = '<svg width="18" height="18" viewBox="0 0 120 150" aria-hidden="true"><path fill="currentColor" d="M60 4C71 30 99 48 101 87C103 123 83 146 60 146C37 146 17 123 19 89C21 64 39 55 44 34C52 47 54 57 58 64C63 45 61 23 60 4Z"/></svg>';
 const host = document.createElement('div');
 host.id = ID;
 host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
@@ -899,7 +851,7 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">Check for updates</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
 <main class="mn"><header class="hd"><h1></h1>
 <div class="omni"><span class="oi">${I.search}</span><input data-omni placeholder="Search Classboard, or go to study.ecology-study" autocomplete="off" spellcheck="false" aria-label="Search or go to"><span class="kbd">Ctrl K</span><div class="odrop" hidden></div></div><span class="upd"></span>
-<button class="ib stkb" data-act="streak" title="Daily streak">${flameIco}<b></b></button><button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
+<button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
 <div class="bnrs"></div>
 <div class="ubar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Update available</div><div class="sub unote"></div></div>
 <button class="btn" data-act="later">Later</button><button class="btn pri" data-act="update">Update now</button></div>
@@ -955,7 +907,7 @@ ct.scrollTop = keepScroll ? top : 0;
 }
 const BROWSER_URL = 'https://invisiproxyltsl.onrender.com/mycs?cache=943449902';
 const vBrowser = () => `<div class="browser-page"><div class="browser-bar"><span class="sub">InvisiProxy</span><a href="${BROWSER_URL}" target="_blank" rel="noopener noreferrer">${I.ext} Open in new tab</a></div><iframe class="browser-frame" title="InvisiProxy Browser" src="${BROWSER_URL}" allow="fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe></div>`;
-const go = v => { if (S.stk) closeStreak(); if (S.view === 'play') flushPlay(); S.view = v; if (VIEWS.includes(v)) store.set('lastView', v); renderMain(); };
+const go = v => { if (S.view === 'play') flushPlay(); S.view = v; if (VIEWS.includes(v)) store.set('lastView', v); renderMain(); };
 const tile = (k, v, s, color, g) => `<div class="card tile${g ? ' gtile' : ''}"><div class="k">${k}</div><div class="v" style="color:${color || 'var(--tx)'}">${v}</div><div class="sub">${s}</div></div>`;
 function status(x) {
 const now = Date.now(), d = x.due ? new Date(x.due) : null;
@@ -3145,82 +3097,9 @@ try { new Function(pendingUpdate.code); } catch (e) { $('.unote').textContent = 
 runUpdate();
 }
 const still = () => !P.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// ---- Daily streak: open Classboard and ignite the flame once a day to keep it going ----
-const dkey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-const dayShift = n => { const x = new Date(); return new Date(x.getFullYear(), x.getMonth(), x.getDate() + n); };
-function streakNow() {
-const s = Object.assign({ count: 0, best: 0, last: '', days: [] }, store.get('streak', null) || {});
-const today = dkey(new Date()), lit = s.last === today, alive = lit || s.last === dkey(dayShift(-1));
-return { s, today, lit, shown: alive ? s.count : 0, next: lit ? s.count : alive ? s.count + 1 : 1, broke: !alive && s.count > 1 ? s.count : 0 };
-}
-const STK_MILE = { 3: 'Three days in a row!', 5: 'Five days strong!', 7: 'One whole week!', 10: 'Ten days!', 14: 'Two weeks straight!', 21: 'Three weeks!', 30: 'A whole month!', 50: 'Fifty days!', 75: 'Seventy-five!', 100: 'One hundred days!!', 150: '150 days!', 200: '200 days!', 365: 'A FULL YEAR!!!' };
-const FLAME = `<svg class="stk-fl" viewBox="0 0 120 150" aria-hidden="true"><defs>
-<linearGradient id="cdstkA" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#7c5cff"/><stop offset=".45" stop-color="#e36bd6"/><stop offset="1" stop-color="#ff8fb0"/></linearGradient>
-<linearGradient id="cdstkB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
-<radialGradient id="cdstkC" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb347"/></radialGradient></defs>
-<path class="f-out" fill="url(#cdstkA)" d="M60 4C71 30 99 48 101 87C103 123 83 146 60 146C37 146 17 123 19 89C21 64 39 55 44 34C52 47 54 57 58 64C63 45 61 23 60 4Z"/>
-<path class="f-mid" fill="url(#cdstkB)" d="M62 38C71 57 87 72 87 99C87 125 75 138 60 138C45 138 33 125 33 103C33 86 45 79 48 65C54 75 56 81 58 88C64 73 64 55 62 38Z"/>
-<path class="f-core" fill="url(#cdstkC)" d="M60 76C67 89 75 98 75 113C75 127 68 134 60 134C52 134 45 127 45 115C45 104 54 97 60 76Z"/></svg>`;
-function paintStreakChip() {
-const b = $('[data-act="streak"]'); if (!b) return;
-const st = streakNow();
-b.classList.toggle('lit', st.lit);
-b.querySelector('b').textContent = st.shown || '';
-b.title = st.lit ? st.s.count + '-day streak · lit today' : st.shown ? 'Light today\'s flame to keep your ' + st.shown + '-day streak' : 'Start a daily streak';
-}
-function openStreak() {
-if (S.stk || S.updating) return;
-if (S.alr) { S.alrNext = openStreak; return; }
-const st = streakNow();
-const ov = document.createElement('div');
-ov.className = 'stk-ov' + (st.lit ? ' done' : '');
-ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Daily streak');
-ov.innerHTML = `<button class="stk-x" data-act="stkclose" aria-label="Close">${I.x}</button><div class="stk-fw">${FLAME}</div>
-<div class="stk-num">${st.lit ? st.s.count : st.shown}</div><div class="stk-unit">day streak</div>
-<p class="stk-msg"></p><div class="stk-week"></div><div class="stk-cta"></div><p class="stk-best"></p>`;
-$('.mn').appendChild(ov);
-S.stk = { ov, st, lit: st.lit };
-if (st.lit) ov.querySelector('.stk-fl').classList.add('lit');
-paintStreak(st.lit ? (STK_MILE[st.s.count] || 'Lit for today. Come back tomorrow to keep it going.') : st.broke ? `Your ${st.broke}-day streak went out. Ignite a new one!` : st.shown ? `Day ${st.next} is waiting. Ignite it to keep your streak going.` : 'Ignite your first flame. Open Classboard every day to keep it going.');
-}
-// fills in the message, the week of flames, and the buttons
-function paintStreak(msg, popToday) {
-const S2 = S.stk; if (!S2) return;
-const { ov, st } = S2, s = st.s;
-ov.querySelector('.stk-msg').textContent = msg;
-ov.querySelector('.stk-week').innerHTML = [...Array(7)].map((_, i) => { const d = dayShift(i - 6), k = dkey(d), on = (s.days || []).includes(k); return `<div class="stk-day${on ? ' on' : ''}${k === st.today ? ' today' : ''}${popToday && k === st.today ? ' pop' : ''}"><span class="stk-dn">${'SMTWTFS'[d.getDay()]}</span><span class="stk-dot">${flameIco}</span></div>`; }).join('');
-ov.querySelector('.stk-cta').innerHTML = S2.lit ? `<button class="stk-btn" data-act="stkclose">Continue</button>` : `<button class="stk-btn" data-act="stkignite">Ignite</button><button class="stk-skip" data-act="stkclose">Not now</button>`;
-ov.querySelector('.stk-best').textContent = s.best > 1 ? 'Best streak: ' + s.best + ' days' : '';
-const b = ov.querySelector('.stk-btn'); if (b) b.focus({ preventScroll: true });
-}
-function igniteStreak() {
-const S2 = S.stk; if (!S2 || S2.lit) return;
-const { ov, st } = S2, s = st.s, n = st.next, calm = still();
-S2.lit = true;
-s.count = n; s.best = Math.max(s.best || 0, n); s.last = st.today;
-s.days = [...new Set([...(s.days || []), st.today])].filter(k => k >= dkey(dayShift(-60)));
-store.set('streak', s);
-ov.classList.add('done');
-if (!calm) { ov.classList.add('igniting'); setTimeout(() => ov.classList.remove('igniting'), 700); }
-ov.querySelector('.stk-fl').classList.add('lit');
-const num = ov.querySelector('.stk-num');
-num.textContent = n;
-if (!calm) { num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); }
-paintStreak(STK_MILE[n] || (n === 1 ? 'Streak started! Come back tomorrow for day 2.' : `Day ${n}! Your streak is still going.`), !calm);
-paintStreakChip();
-}
-function closeStreak() {
-const S2 = S.stk; if (!S2) return;
-S.stk = null;
-S2.ov.classList.add('out');
-setTimeout(() => S2.ov.remove(), still() ? 0 : 200);
-paintStreakChip();
-}
-
 // ---- Update screen: shown in the main pane like a game's loading screen, with a progress bar ----
 async function runUpdate() {
 if (!pendingUpdate || S.updating) return;
-if (S.stk) closeStreak();
 S.updating = true;
 const m = pendingUpdate.code.match(/const WHATSNEW = (['"])(.*?)\1;/);
 const ov = document.createElement('div');
@@ -3264,7 +3143,7 @@ try { run = new Function(code); } catch (e) {
 try { run = new Function(pendingUpdate.code); code = pendingUpdate.code; } catch (e2) { return fail("This update has an error, so you're staying on your current version."); }
 }
 await wait(350);
-// 3. install (settings, streak, saves and flashcards stay in this browser)
+// 3. install (settings, saves and flashcards stay in this browser)
 set(82, 'Installing…');
 store.set('installed', { code, at: Date.now() });
 store.set('justUpdated', { at: Date.now(), note: m && m[2] ? m[2] : '' });
@@ -3329,8 +3208,7 @@ ${tog('outside', 'Close when clicking outside', 'Turn off so a stray click outsi
 ${row('Open games', '', seg('gameOpen', [['here', 'Inside Classboard'], ['tab', 'In a new tab']]))}
 ${row('Game tile size', '', seg('tiles', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]))}
 ${tog('gameMute', 'Start games with the sound off', 'Use the Sound button above a game to turn it on')}
-${tog('recent', 'Show "Jump back in"', 'Your recently played games at the top of the library')}
-${tog('streakIntro', 'Daily streak screen', 'Show the streak flame the first time you open Classboard each day')}</div>
+${tog('recent', 'Show "Jump back in"', 'Your recently played games at the top of the library')}</div>
 <div class="card adm sset-c"><h2>Reset</h2><div class="sacts">
 <button type="button" class="btn" data-act="pclear">Clear recently played</button>
 <button type="button" class="btn" data-act="preset">${S.resetArm ? 'Click again to reset everything' : 'Reset all settings'}</button>
@@ -3491,10 +3369,7 @@ else if (d.act === 'close') close();
 else if (d.act === 'later') $('.ubar').hidden = true;
 else if (d.act === 'zlater') { S.zqLater = true; zqBar(); }
 else if (d.act === 'zconnect') zqConnect();
-else if (d.act === 'streak') openStreak();
-else if (d.act === 'stkclose') closeStreak();
 else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAct(d.act);
-else if (d.act === 'stkignite') igniteStreak();
 else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
 else if (d.act === 'update') applyUpdate();
@@ -3550,14 +3425,6 @@ e.preventDefault();
 if (!down || e.repeat) return;
 if (e.key === 'Escape') alertAct('alrclose');
 else if (e.key === ' ' || e.key === 'Enter') { const f = root.activeElement; if (f && f.closest && f.closest('.alr-ov') && f.matches('button:not([disabled])')) f.click(); else alertAct('alrok'); }
-return;
-}
-if (S.stk) {
-e.stopPropagation();
-if (e.key === 'Escape' && down) { e.preventDefault(); closeStreak(); }
-else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (down && !e.repeat) { const f = root.activeElement; if (f && f.closest && f.closest('.stk-ov') && f.matches('button')) f.click(); else if (S.stk.lit) closeStreak(); else igniteStreak(); } }
-else if (e.key === 'Tab') return;
-else e.preventDefault();
 return;
 }
 if (S.qsRec) {
@@ -3631,7 +3498,7 @@ window.addEventListener('message', onDocMsg);
 root.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rtext]') && S.rate) S.rate.text = e.target.value; });
 function close() {
 flushPlay();
-if (zqSync) zqSync.flush();
+if (zqSync) zqSync.closed();
 window.removeEventListener('message', onMsg);
 window.removeEventListener('message', onDocMsg);
 clearInterval(clockT);
@@ -3642,18 +3509,18 @@ host.remove();
 }
 host.__close = close;
 // ---- Sync with the website ----
-// Classboard here keeps the same progress as the Classboard website (index.html on ZQ_HOME explains the store).
-// Connect opens ZQ_HOME/#zqc=<this site> in a small window, which sends back the website's id for this browser.
+// Classboard here keeps the same progress as the Classboard website (library.html on ZQ_HOME explains the store).
+// Connect opens ZQ_HOME/library.html#zqc=<this site> in a small window, which sends back the website's id for this browser.
 // From then on every classdash_* value except per-computer ones (ZQ_LOCAL) goes to the store with the time it
 // changed, and what changed on the website comes back; the newest change wins. On the very first sync what was
 // here and what the website has are combined (like importing a file), since neither is newer. One copy runs per
 // page (window.__zqSync), however often Classboard is opened and closed on it. Not in library mode: the website
 // page runs its own.
 const ZQ_HOME = 'https://clsbrdlibrary.vercel.app';
-const ZQ_LINKS = [ZQ_HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
+const ZQ_LINKS = [ZQ_HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
 function zqEngine() {
 const API = [ZQ_HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
-const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc'];
+const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak'];
 const SAVE = /^classdash_(save|docsave):/, DAY = 864e5, ZK = 'zq.s';
 const parse = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -3678,10 +3545,6 @@ const all = a.concat(b).filter(r => r && typeof r.id === 'string').sort((x, y) =
 return all.filter((r, i) => all.findIndex(x => x.id === r.id) === i).slice(0, 6);
 }
 if (name === 'recent' && A && B) return a.concat(b).filter((k, i, l) => typeof k === 'string' && l.indexOf(k) === i).slice(0, 7);
-if (name === 'streak' && isObj(a) && isObj(b)) {
-const w = dayNum(b.last) > dayNum(a.last) || (dayNum(b.last) === dayNum(a.last) && (b.count || 0) > (a.count || 0)) ? b : a;
-return Object.assign({}, w, { best: Math.max(a.best || 0, b.best || 0, w.count || 0) });
-}
 if (name === 'playAll' && isObj(a) && isObj(b)) return addNums(a, b, true);
 if (name === 'playtime' && isObj(a) && isObj(b)) {
 if (dayNum(a.day) !== dayNum(b.day)) return dayNum(b.day) > dayNum(a.day) ? b : a;
@@ -3712,7 +3575,7 @@ const saveZ = () => { try { localStorage.setItem(ZK, JSON.stringify(Z)); } catch
 const unsent = () => Object.keys(Z.d).length;
 const joined = () => !!(Z.i && Z.h);
 const last = {};
-let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false;
+let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false, live = false;
 // notes values that changed here since the last look; boot = the first look on this page
 function scan(boot) {
 const now = Date.now(), t = boot ? (Z.a ? Z.a + 1 : 1) : now;
@@ -3736,7 +3599,7 @@ const squeeze = (data, stream) => new Response(new Blob([data]).stream().pipeThr
 const toB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 const fromB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const halfChar = /[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/;
-const pack = (v, quick) => quick || !gz || v.length < 1024 || halfChar.test(v) ? Promise.resolve('r' + v)
+const pack = (v, quick) => quick || !gz || v.length < 200 || halfChar.test(v) ? Promise.resolve('r' + v)
 : squeeze(v, new CompressionStream('gzip')).then(u => { const z = 'z' + toB64(u); return z.length < v.length ? z : 'r' + v; }, () => 'r' + v);
 function unpack(e) {
 if (typeof e !== 'string') return Promise.resolve(null);
@@ -3853,10 +3716,10 @@ setInterval(() => {
 if (document.hidden) return;
 scan();
 const now = Date.now();
-if (unsent() && now - lastPush >= 90000 * Math.min(6, 1 + fails)) push();
-else if (now - lastPull >= 600000 && !pushing) pull();
+if (unsent() && now - lastPush >= 180000 * Math.min(4, 1 + fails)) push();
+else if (live && now - lastPull >= 900000 && !pushing) pull();
 }, 15000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (Date.now() - lastPull > 60000) pull(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (live && Date.now() - lastPull > 300000) pull(); });
 window.addEventListener('pagehide', flush);
 }
 return done;
@@ -3864,9 +3727,9 @@ return done;
 const api = {
 joined,
 ui: null,
-// Classboard was opened on this page
-opened() { if (!joined()) return; if (!started) start(null); else if (Date.now() - lastPull > 60000) pull(); },
-flush
+// Classboard was opened on this page (it only checks the website for changes while it's open)
+opened() { live = true; if (!joined()) return; if (!started) start(null); else if (Date.now() - lastPull > 60000) pull(); },
+closed() { live = false; flush(); }
 };
 window.addEventListener('message', e => {
 if (!ZQ_LINKS.includes(e.origin) || !e.data || typeof e.data.zq !== 'string' || !/^[A-Za-z0-9]{24}$/.test(e.data.zq)) return;
@@ -3887,7 +3750,7 @@ $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
 }
 }
 function zqConnect() {
-const w = window.open(ZQ_HOME + '/#zqc=' + encodeURIComponent(location.origin), 'zqconnect', 'popup,width=460,height=600');
+const w = window.open(ZQ_HOME + '/library.html#zqc=' + encodeURIComponent(location.origin), 'zqconnect', 'popup,width=460,height=600');
 const sub = $('.zbar .sub');
 if (!w && sub) sub.textContent = 'Your browser blocked the window. Allow pop-ups for this site, then click Connect again.';
 }
@@ -3900,7 +3763,6 @@ loadSite().then(maybeAlert);
 renderMain();
 zqBar();
 load();
-paintStreakChip();
 {
 const ju = store.get('justUpdated', null);
 if (ju && Date.now() - ju.at < 30000) {
@@ -3908,6 +3770,6 @@ store.set('justUpdated', null);
 const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
 t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date</b>${esc(ju.note || '')}</span>`;
 $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
-} else if (!LIB && P.streakIntro !== false && !streakNow().lit) setTimeout(openStreak, 450);
+}
 }
 })();

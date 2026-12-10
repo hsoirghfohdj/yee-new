@@ -2,14 +2,660 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Classboard Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classboard</title>
+<meta name="description" content="The Classboard game library: hundreds of games and every Classboard study guide, right in your browser.">
 <meta name="theme-color" content="#0b0a10">
-<style>html,body{margin:0;height:100%;background:#0b0a10;color:#8f889c;font:15px system-ui,sans-serif;display:grid;place-items:center}a{color:#f3f0f6}</style>
-<!-- The library runs from the main page (index.html#games or #study), which also keeps progress the same on every link. -->
-<script>location.replace('./' + (/^#study\b/i.test(location.hash) ? '#study' : '#games'));</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b39bff'/%3E%3Cstop offset='1' stop-color='%23e2559b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%2307060a'/%3E%3Crect x='6' y='6' width='20' height='20' rx='6' fill='none' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6h4a6 6 0 0 1 6 6v4H16z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root { --bg: #0b0a10; --card: #121018; --tx: #f3f0f6; --mu: #a49eb0; --dim: #8f889c; --ln: #27232f; --ln2: #1e1b25; --gr: #22c55e; --gr2: #4ade80; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; background: var(--bg); color: var(--tx); color-scheme: dark; }
+body { font: 15px/1.5 Geist, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+.boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
+.boot svg { width: 44px; height: 44px; animation: breathe 1.6s ease-in-out infinite; }
+.boot p { color: var(--dim); max-width: 380px; }
+.boot button { font: inherit; color: var(--tx); background: rgba(255,255,255,.06); border: 1px solid var(--ln); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.boot.err svg { animation: none; opacity: .5; }
+@keyframes breathe { 50% { opacity: .45; transform: scale(.94); } }
+
+.imp { min-height: 100vh; min-height: 100dvh; display: flex; padding: 24px 16px; }
+.card { width: 100%; max-width: 480px; margin: auto; background: var(--card); border: 1px solid var(--ln); border-radius: 20px; padding: 24px 26px 26px; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: fade .3s ease; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #1d1a26; color: #c4b2ff; }
+.logo svg { width: 18px; height: 18px; }
+.bn { font-weight: 650; font-size: 14.5px; }
+h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; margin-bottom: 8px; }
+.lead { color: var(--mu); font-size: 14.5px; margin-bottom: 20px; }
+.lead b { color: var(--tx); font-weight: 600; }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 18px 24px; border: 1.5px dashed #3a3545; border-radius: 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--gr2); background: rgba(34,197,94,.06); }
+.drop .di { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(34,197,94,.12); color: var(--gr2); }
+.drop .di svg { width: 24px; height: 24px; }
+.drop .dh { font-size: 13.5px; color: var(--dim); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 13px; border: 0; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; transition: background .15s, transform .15s; }
+.btn svg { width: 18px; height: 18px; }
+.btn.go { background: var(--gr); color: #04130a; }
+.btn.go:hover { background: #3ad374; }
+.btn.alt { background: #1f1c27; color: var(--tx); border: 1px solid var(--ln); font-weight: 600; }
+.btn.alt:hover { background: #26222f; }
+.btn:active { transform: scale(.985); }
+.btn.wide { width: 100%; }
+.btn:focus-visible, .lnk:focus-visible, .drop:focus-within { outline: 2px solid var(--gr2); outline-offset: 2px; }
+.stack { display: grid; gap: 10px; }
+.err { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; color: #fecaca; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); }
+.foot { margin-top: 18px; text-align: center; }
+.lnk { background: none; border: 0; font: inherit; font-size: 13.5px; color: var(--dim); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+.lnk:hover { color: var(--tx); }
+.ok { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--gr); color: #04130a; margin-bottom: 16px; animation: pop .35s cubic-bezier(.3,1.5,.6,1); }
+.ok svg { width: 26px; height: 26px; }
+.list { list-style: none; margin: 4px 0 20px; }
+.list li { display: flex; align-items: center; gap: 11px; padding: 8px 0; border-top: 1px solid var(--ln2); font-size: 14px; color: #ddd8e6; }
+.list .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--gr); color: #04130a; }
+.list .dot svg { width: 11px; height: 11px; }
+.list li.no { color: #6c6677; }
+.list li.no .dot { background: none; border: 1.6px solid #3a3545; }
+.list li.no .dot svg { display: none; }
+.list .dt { margin-left: auto; font-size: 12.5px; color: var(--dim); text-align: right; }
+.note { margin: -8px 0 18px; font-size: 13px; color: #fcd34d; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@media (max-width: 420px) { .card { padding: 20px 18px; } h1 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .boot svg, .card, .ok { animation: none; } }
+</style>
 </head>
 <body>
-<p>Opening the <a href="./#games">study + game library</a>…</p>
+<div class="boot" id="boot" role="status">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b2ff"/><stop offset="1" stop-color="#e2559b"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v19M2.5 12h19" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5h3.5a6 6 0 0 1 6 6V12H12z" fill="url(#mg)"/></svg>
+  <p id="msg">Opening the game library…</p>
+</div>
+
+<main class="imp" id="imp" hidden>
+  <div class="card" id="card" aria-live="polite"></div>
+</main>
+<input id="file" type="file" accept=".json,application/json" hidden>
+
+<script>
+// The study + game library: runs the Classboard app in library mode (#study opens on Study) inside an about:blank#n
+// tab, and keeps progress the same on every link in LINKS. #import first shows "Import data from Classboard", which
+// reads a classboard-data-*.json file from the old "Classboard is deprecated" screen. The site is index.html.
+// Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
+// progress is kept on the sync store, the same on all five LINKS (see "Same progress on every link").
+(function () {
+  var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
+  var HOME = 'https://clsbrdlibrary.vercel.app';
+  var LINKS = [HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
+  var SYNC = [HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
+  var boot = document.getElementById('boot'), imp = document.getElementById('imp'), card = document.getElementById('card'), input = document.getElementById('file');
+  var get = function (url) {
+    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+  };
+  var code = null;
+  var loadCode = function () { return code || (code = get(RAW).catch(function () { return get('bookmarklet.js'); })); };
+
+  // never brought over: cached code, the admin key and other things that only belong to Classboard on Canvas
+  var DENY = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool'];
+  var SAVE = /^classdash_(save|docsave):/;
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var parse = function (s) { try { return JSON.parse(s); } catch (e) { return undefined; } };
+  var isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+  var nameOf = function (k) { return k.slice(10).split(':')[0]; };
+  var okKey = function (k) { return typeof k === 'string' && k.length < 500 && /^classdash_[A-Za-z]+(:.+)?$/.test(k) && DENY.indexOf(nameOf(k)) < 0; };
+  var dayNum = function (s) { var m = String(s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : 0; };
+  var cur = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var addNums = function (a, b, again) {
+    var o = Object.assign({}, a);
+    Object.keys(b).forEach(function (k) { var x = Number(o[k]) || 0, y = Number(b[k]) || 0; o[k] = again ? Math.max(x, y) : x + y; });
+    return o;
+  };
+
+  // a = what this site already has, b = what's in the file (both parsed). Returns what to keep.
+  function merge(name, a, b, again) {
+    var A = Array.isArray(a), B = Array.isArray(b);
+    if (name === 'cards' && A && B) {
+      var sets = {};
+      a.concat(b).forEach(function (x) { if (x && typeof x.id === 'string' && (!sets[x.id] || (Number(x.at) || 0) > (Number(sets[x.id].at) || 0))) sets[x.id] = x; });
+      return Object.keys(sets).map(function (k) { return sets[k]; }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    }
+    if (name === 'recentDocs' && A && B) {
+      var all = a.concat(b).filter(function (r) { return r && typeof r.id === 'string'; }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+      return all.filter(function (r, i) { return all.findIndex(function (x) { return x.id === r.id; }) === i; }).slice(0, 6);
+    }
+    if (name === 'recent' && A && B) return a.concat(b).filter(function (k, i, l) { return typeof k === 'string' && l.indexOf(k) === i; }).slice(0, 7);
+    if (name === 'streak' && isObj(a) && isObj(b)) {
+      var w = dayNum(b.last) > dayNum(a.last) || (dayNum(b.last) === dayNum(a.last) && (b.count || 0) > (a.count || 0)) ? b : a;
+      return Object.assign({}, w, { best: Math.max(a.best || 0, b.best || 0, w.count || 0) });
+    }
+    if (name === 'playAll' && isObj(a) && isObj(b)) return addNums(a, b, again);
+    if (name === 'playtime' && isObj(a) && isObj(b)) {
+      if (dayNum(a.day) !== dayNum(b.day)) return dayNum(b.day) > dayNum(a.day) ? b : a;
+      return { day: a.day, ms: again ? Math.max(a.ms || 0, b.ms || 0) : (a.ms || 0) + (b.ms || 0), games: addNums(a.games || {}, b.games || {}, again) };
+    }
+    if (name === 'ratings' && isObj(a) && isObj(b)) {
+      var r = Object.assign({}, a);
+      Object.keys(b).forEach(function (id) { if (isObj(b[id]) && (!r[id] || (b[id].at || 0) > (r[id].at || 0))) r[id] = b[id]; });
+      return r;
+    }
+    if (name === 'prefs' && isObj(a) && isObj(b)) return Object.assign({}, a, b);
+    if (A && B) { var seen = {}; return a.concat(b).filter(function (x) { var j = JSON.stringify(x); return seen[j] ? false : (seen[j] = true); }); }
+    if (isObj(a) && isObj(b)) return Object.assign({}, b, a);
+    return a;
+  }
+
+  // ---- Same progress on every link ----
+  // Each browser gets a random id, kept with the sync bookkeeping in zq.s (not a classdash_ key, so it's never
+  // exported or imported). Every classdash_* value except per-computer ones (LOCAL) goes to SYNC with the time it
+  // changed here, and a pull brings back what another link changed; the newest change wins. Values from before
+  // syncing existed count as the oldest of all (time 1), so they never replace newer progress, and when both sides
+  // are that old they're combined. An id can also come in the address (#…@id) from a link that sent you here.
+  var LOCAL = DENY.concat(['noticeDone', 'gameSrc']);
+  // also left out to keep syncing small: what this screen showed last and which resources were seen
+  var NOSYNC = LOCAL.concat(['lastView', 'seenDocs', 'streak']);
+  // only the links in LINKS sync (a copy anywhere else keeps its progress to itself)
+  var SYNCS = LINKS.indexOf(location.origin) >= 0;
+  var ZQ = 'zq.s', DAY = 864e5;
+  var Z = parse(cur(ZQ));
+  if (!isObj(Z)) Z = {};
+  if (!isObj(Z.m)) Z.m = {}; // key -> [hash, time it changed]
+  if (!isObj(Z.d)) Z.d = {}; // key -> time it changed, not sent yet
+  var last = {}, lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null;
+  var saveZ = function () { try { localStorage.setItem(ZQ, JSON.stringify(Z)); } catch (e) {} };
+  var unsent = function () { return Object.keys(Z.d).length; };
+  var syncKey = function (k) { return typeof k === 'string' && k.length <= 420 && /^classdash_[A-Za-z]+(:|$)/.test(k) && NOSYNC.indexOf(nameOf(k)) < 0; };
+  var newId = function () {
+    var c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', a = new Uint8Array(24), s = '';
+    crypto.getRandomValues(a);
+    for (var i = 0; i < 24; i++) s += c.charAt(a[i] % 62);
+    return s;
+  };
+  var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; };
+  var later = function (ms, v) { return new Promise(function (r) { setTimeout(function () { r(v); }, ms); }); };
+  var limit = function (ms) { if (typeof AbortController !== 'function') return undefined; var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; };
+
+  // notes values that changed here since the last look; boot = the first look after the page opened
+  function scan(boot) {
+    var now = Date.now(), t = boot ? (Z.a ? Z.a + 1 : 1) : now;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!syncKey(k)) continue;
+        var v = localStorage.getItem(k);
+        if (v == null || last[k] === v) continue;
+        var h = hash(v), m = Z.m[k];
+        if (!m || m[0] !== h) { Z.m[k] = [h, t]; Z.d[k] = t; }
+        last[k] = v;
+      }
+    } catch (e) {}
+    Z.a = now;
+    saveZ();
+  }
+
+  // big values travel gzipped ("z" + base64), everything else as it is ("r")
+  var gz = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function';
+  var squeeze = function (data, stream) { return new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
+  var toB64 = function (u) { var s = ''; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+  var fromB64 = function (s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  var halfChar = /[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/;
+  function pack(v, quick) {
+    if (quick || !gz || v.length < 200 || halfChar.test(v)) return Promise.resolve('r' + v);
+    return squeeze(v, new CompressionStream('gzip')).then(function (u) { var z = 'z' + toB64(u); return z.length < v.length ? z : 'r' + v; }, function () { return 'r' + v; });
+  }
+  function unpack(e) {
+    if (typeof e !== 'string') return Promise.resolve(null);
+    if (e.charAt(0) === 'r') return Promise.resolve(e.slice(1));
+    if (e.charAt(0) !== 'z' || !gz) return Promise.resolve(null);
+    return squeeze(fromB64(e.slice(1)), new DecompressionStream('gzip')).then(function (u) { return new TextDecoder().decode(u); }, function () { return null; });
+  }
+
+  // the sync store answers on both Vercel links; use this site's own first, and the other if one doesn't answer
+  var own = location.origin + '/api/zq';
+  var API = SYNC.indexOf(own) >= 0 ? [own].concat(SYNC.filter(function (u) { return u !== own; })) : SYNC.slice();
+  var apiAt = 0;
+  function call(body, quick) {
+    var text = JSON.stringify(body), tries = 0;
+    var go = function (i) {
+      return fetch(API[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text, cache: 'no-store', keepalive: !!quick && text.length < 60000, signal: limit(25000) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+        .then(function (j) { apiAt = i; return j; }, function (e) { if (++tries >= API.length) throw e; return go((i + 1) % API.length); });
+    };
+    return go(apiAt);
+  }
+
+  // this browser's progress lives under another id now: send all of it there again (anything older there just loses)
+  function adopt(id) {
+    Z.i = id; Z.s = 0; Z.x = 0;
+    Object.keys(Z.m).forEach(function (k) { if (Z.d[k] == null) Z.d[k] = Z.m[k][1]; });
+    saveZ();
+  }
+
+  // both sides are from before syncing (time 1): keep the most of both
+  function blend(k, mine, theirs) {
+    if (SAVE.test(k)) return mine.length >= theirs.length ? mine : theirs;
+    var a = parse(mine), b = parse(theirs);
+    if (a === undefined || a === null) return theirs;
+    if (b === undefined || b === null) return mine;
+    return JSON.stringify(merge(nameOf(k), a, b, true));
+  }
+
+  // one value from a pull: [key, time it changed, packed value]
+  function take(row) {
+    var k = row[0], t = Number(row[1]) || 0;
+    if (!syncKey(k) || typeof row[2] !== 'string') return Promise.resolve();
+    var c = cur(k);
+    // changed here since the last look: that's newer, so it goes up instead
+    if (c != null && c !== last[k]) { var now = Date.now(); Z.m[k] = [hash(c), now]; Z.d[k] = now; last[k] = c; return Promise.resolve(); }
+    var mine = Z.d[k];
+    if (mine != null && mine > t) return Promise.resolve();
+    return unpack(row[2]).then(function (v) {
+      if (v == null) return;
+      var out = mine != null && mine <= 1 && t <= 1 && c != null && c !== v ? blend(k, c, v) : v;
+      if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } }
+      last[k] = out;
+      if (out === v) { Z.m[k] = [hash(out), t]; delete Z.d[k]; } else { Z.m[k] = [hash(out), 2]; Z.d[k] = 2; }
+    });
+  }
+
+  // brings back what changed on the other links. Resolves true if the store answered.
+  function pull(depth) {
+    if (!Z.i) return Promise.resolve(false);
+    if (!depth && pulling) return pulling;
+    var n = depth || 0;
+    var run = call({ o: 'g', id: Z.i, since: Z.s || 0 }).then(function (j) {
+      if (j.alias) { if (n > 4) return false; adopt(j.alias); return pull(n + 1); }
+      var rows = Array.isArray(j.k) ? j.k : [];
+      return rows.reduce(function (p, r) { return p.then(function () { return take(r); }); }, Promise.resolve()).then(function () {
+        var top = Number(j.top) || 0;
+        // a minute of overlap, so nothing written while this pull ran is skipped
+        Z.s = j.more ? top : Math.max(0, top - 60000);
+        lastPull = Date.now();
+        saveZ();
+        return j.more && n < 60 ? pull(n + 1) : true;
+      });
+    });
+    if (n) return run;
+    pulling = run.then(function (ok) { pulling = null; return ok; }, function () { pulling = null; return false; });
+    return pulling;
+  }
+
+  // sends what changed here. quick = the page is going away: no gzip, and a request that outlives the page.
+  // Resolves true if everything got there.
+  function push(quick) {
+    if (pushing) return pushing;
+    if (!Z.i || !unsent()) return Promise.resolve(true);
+    var items = [], size = 0;
+    Object.keys(Z.d).forEach(function (k) {
+      var v = cur(k);
+      if (v == null || !syncKey(k)) { delete Z.d[k]; return; }
+      items.push([k, Z.d[k], v]);
+      size += v.length;
+    });
+    if (size > 50000) quick = false;
+    var fresh = !Z.x || Date.now() - Z.x > 30 * DAY, packed = [];
+    var run = items.reduce(function (p, x) {
+      return p.then(function () { return pack(x[2], quick).then(function (e) { if (e.length <= 3.4e6) packed.push([x[0], x[1], e]); else delete Z.d[x[0]]; }); });
+    }, Promise.resolve()).then(function () {
+      var groups = [], g = [], n = 0;
+      packed.forEach(function (x) {
+        var s = x[0].length + x[2].length + 40;
+        if (g.length && (n + s > 9e5 || g.length >= 300)) { groups.push(g); g = []; n = 0; }
+        g.push(x); n += s;
+      });
+      if (g.length) groups.push(g);
+      return groups.reduce(function (p, grp) {
+        return p.then(function () {
+          return call({ o: 'p', id: Z.i, e: fresh ? 1 : 0, k: grp }, quick).then(function (j) {
+            if (j.alias) { adopt(j.alias); throw new Error('moved'); }
+            if (fresh) Z.x = Date.now();
+            fresh = false;
+            grp.forEach(function (x) { if (Z.d[x[0]] === x[1]) delete Z.d[x[0]]; });
+            saveZ();
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () { fails = 0; lastPush = Date.now(); return true; }, function (e) {
+      if (e && e.message === 'moved') return 'moved';
+      fails++; lastPush = Date.now(); saveZ(); return false;
+    });
+    pushing = run.then(function (r) { pushing = null; return r === 'moved' ? pull().then(function () { return push(); }) : r; });
+    return pushing;
+  }
+
+  // gets this page's id ready, and joins it with an id another link sent here
+  function prepare(arrived) {
+    scan(true);
+    if (!Z.i) { Z.i = arrived || newId(); Z.s = 0; }
+    else if (arrived && arrived !== Z.i) Z.l = arrived;
+    if (arrived) Z.h = 1;
+    saveZ();
+    if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
+    return call({ o: 'l', a: Z.i, b: Z.l }).then(function (j) {
+      delete Z.l;
+      if (j.id && j.id !== Z.i) adopt(j.id); else saveZ();
+    }, function () {});
+  }
+
+  var hiddenAt = 0;
+  function keepSyncing() {
+    setInterval(function () {
+      if (document.hidden) return;
+      scan();
+      var now = Date.now();
+      if (unsent() && now - lastPush >= 180000 * Math.min(4, 1 + fails)) push();
+      else if (now - lastPull >= 900000 && !pushing) pull();
+    }, 15000);
+    var flush = function () { scan(); if (unsent()) push(true); };
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hiddenAt = Date.now(); flush(); }
+      else if (Date.now() - hiddenAt > 300000) pull();
+    });
+    window.addEventListener('pagehide', flush);
+  }
+
+  // Running the library: catch up with the sync store (up to 8 s), then open the library or the import screen.
+  var started = false;
+  function settle(arrived) {
+    var go = function () {
+      if (started) return;
+      started = true;
+      if (SYNCS) keepSyncing();
+      if (wantsImport) showImport(); else openLibrary();
+    };
+    if (!SYNCS) return go();
+    Promise.race([prepare(arrived).then(function () { return pull(); }).then(function () { return push(); }), later(8000)]).then(go, go);
+  }
+
+  // ---- The library ----
+  var stopDrops = function () {};
+  function openLibrary() {
+    stopDrops();
+    if (/^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search)) history.replaceState(null, '', location.pathname);
+    imp.hidden = true;
+    boot.hidden = false;
+    loadCode().then(function (src) {
+      window.__classDashMode = 'library';
+      window.__classDashStart = /^#study\b/i.test(location.hash) ? 'study' : 'games';
+      new Function(src)();
+      boot.remove();
+    }).catch(function () {
+      code = null;
+      boot.className = 'boot err';
+      boot.innerHTML = boot.querySelector('svg').outerHTML + '<p>Couldn’t open the game library. Check you’re online and try again.</p><button type="button" onclick="location.reload()">Try again</button>';
+    });
+  }
+
+  // ---- Import data from Classboard ----
+  var LOGO = '<div class="top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5h3.5a5 5 0 0 1 5 5V12H12z" fill="currentColor" stroke="none"/></svg></span><span class="bn">Classboard</span></div>';
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg>';
+
+  var pending = null;
+
+  function read(f) {
+    if (!f) return;
+    if (f.size > 25e6) return pick('That file is way too big to be a Classboard file. Pick the classboard-data file from your Downloads.');
+    card.innerHTML = LOGO + '<h1>Reading your file…</h1><p class="lead">' + esc(f.name) + '</p>';
+    f.text().then(function (txt) {
+      var j = parse(txt);
+      if (!isObj(j) || j.type !== 'classboard-data' || !isObj(j.data)) throw new Error('not ours');
+      var keys = Object.keys(j.data).filter(function (k) { return okKey(k) && typeof j.data[k] === 'string'; });
+      var clash = { games: 0, pages: 0 };
+      keys.forEach(function (k) {
+        if (!SAVE.test(k)) return;
+        var c = cur(k);
+        if (c != null && c !== j.data[k]) clash[nameOf(k) === 'save' ? 'games' : 'pages']++;
+      });
+      pending = { file: j, keys: keys, name: f.name };
+      if (clash.games || clash.pages) ask(clash); else apply(true);
+    }).catch(function () {
+      pick('That file isn’t from Classboard. Pick the <b>classboard-data</b> file it downloaded (it’s usually in your Downloads).');
+    });
+  }
+
+  function ask(clash) {
+    var what = [clash.games ? plural(clash.games, 'game') : '', clash.pages ? plural(clash.pages, 'study page') : ''].filter(Boolean).join(' and ');
+    card.innerHTML = LOGO + '<h1>Some of this is already here</h1>'
+      + '<p class="lead">' + what + ' already ' + (clash.games + clash.pages === 1 ? 'has' : 'have') + ' progress on this site. Which progress do you want to keep for ' + (clash.games + clash.pages === 1 ? 'it' : 'those') + '?</p>'
+      + '<div class="stack"><button class="btn go wide" data-use="file">Use my Classboard file</button><button class="btn alt wide" data-use="site">Keep this site’s progress</button></div>'
+      + '<div class="foot"><button class="lnk" data-act="pick">Pick a different file</button></div>';
+    card.querySelector('[data-use=file]').focus();
+  }
+
+  function apply(useFile) {
+    var j = pending.file, data = j.data, failed = 0, kept = 0;
+    var stamps = parse(cur('classdash_importedFiles'));
+    if (!Array.isArray(stamps)) stamps = [];
+    var again = stamps.indexOf(j.at) >= 0;
+    pending.keys.forEach(function (k) {
+      var v = data[k], c = cur(k), out = v;
+      if (c != null && c !== v) {
+        if (SAVE.test(k)) { if (!useFile) { kept++; return; } }
+        else {
+          var a = parse(c), b = parse(v);
+          if (b === undefined) return;
+          if (a !== undefined && a !== null) out = JSON.stringify(merge(nameOf(k), a, b, again));
+        }
+      }
+      if (out === c) return;
+      try { localStorage.setItem(k, out); } catch (e) { failed++; }
+    });
+    try { if (!again) localStorage.setItem('classdash_importedFiles', JSON.stringify(stamps.concat(j.at).slice(-20))); } catch (e) {}
+    // send the imported progress to the other links right away
+    scan();
+    push();
+    done(j, kept, failed);
+  }
+
+  function done(j, kept, failed) {
+    var data = j.data, keys = pending.keys;
+    var count = function (re) { return keys.filter(function (k) { return re.test(k); }).length; };
+    var games = count(/^classdash_save:/), pages = count(/^classdash_docsave:/);
+    var cards = parse(data.classdash_cards), sets = Array.isArray(cards) ? cards.length : 0;
+    var stk = parse(data.classdash_streak) || {}, all = parse(data.classdash_playAll) || {};
+    var mins = Math.round(Object.keys(all).reduce(function (s, k) { return s + (Number(all[k]) || 0); }, 0) / 6e4);
+    var main = ['save', 'docsave', 'cards', 'playAll', 'playtime', 'streak', 'prefs'];
+    var others = keys.filter(function (k) { return main.indexOf(nameOf(k)) < 0; }).length;
+    var time = [mins ? (mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' m' : mins + ' m') + ' played' : '', stk.best ? 'best streak ' + stk.best : ''].filter(Boolean).join(' · ');
+    var rows = [
+      ['Study progress', pages && plural(pages, 'study page')],
+      ['Game saves', games && plural(games, 'game')],
+      ['Flashcards', sets && plural(sets, 'set')],
+      ['Play time and streak', time],
+      ['Settings', data.classdash_prefs && 'Your settings'],
+      ['Everything else', others && 'Recent games, ratings and more']
+    ];
+    var any = keys.length > 0;
+    card.innerHTML = LOGO + '<div class="ok">' + TICK + '</div>'
+      + '<h1>' + (any ? 'Your Classboard data is here' : 'Nothing to bring over') + '</h1>'
+      + '<p class="lead">' + (any ? 'Your progress from Classboard is saved now, on every library link.' : 'That file didn’t have any saved progress in it.') + '</p>'
+      + (any ? '<ul class="list">' + rows.map(function (r) { return '<li class="' + (r[1] ? '' : 'no') + '"><span class="dot">' + TICK + '</span><span>' + r[0] + '</span><span class="dt">' + esc(r[1] || 'Nothing saved') + '</span></li>'; }).join('') + '</ul>' : '')
+      + (kept ? '<p class="note">Kept this site’s progress for ' + kept + (kept === 1 ? ' game or study page' : ' games and study pages') + '.</p>' : '')
+      + (failed ? '<p class="note">' + plural(failed, 'save') + ' didn’t fit in this browser’s storage.</p>' : '')
+      + '<button class="btn go wide" data-act="open">Open the game library ' + ARROW + '</button>';
+    card.querySelector('[data-act=open]').focus();
+  }
+
+  function pick(error) {
+    card.innerHTML = LOGO + '<h1>Import data from Classboard</h1>'
+      + '<p class="lead">Choose the file Classboard downloaded for you. It’s called <b>classboard-data-</b>(date)<b>.json</b> and it’s usually in your Downloads folder.</p>'
+      + '<label class="drop" id="drop" for="file"><span class="di">' + FILE + '</span><span class="btn go" role="button" tabindex="0" data-act="choose">Choose file</span><span class="dh">or drag the file here</span></label>'
+      + (error ? '<div class="err" role="alert">' + error + '</div>' : '')
+      + '<div class="foot"><button class="lnk" data-act="skip">Skip and open the game library</button></div>';
+    var drop = card.querySelector('#drop');
+    ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
+  }
+
+  function showImport() {
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act],[data-use]');
+      if (!b) return;
+      if (b.dataset.use) return apply(b.dataset.use === 'file');
+      var act = b.dataset.act;
+      if (act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
+      else if (act === 'pick') pick();
+      else if (act === 'skip' || act === 'open') openLibrary();
+    });
+    card.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
+    });
+    input.addEventListener('change', function () { read(input.files && input.files[0]); });
+    // while the import screen is up, a file dropped anywhere on the page is read (not opened by the browser)
+    var noDrop = function (e) { e.preventDefault(); };
+    var onDrop = function (e) { e.preventDefault(); if (card.querySelector('#drop')) read(e.dataTransfer.files && e.dataTransfer.files[0]); };
+    window.addEventListener('dragover', noDrop);
+    window.addEventListener('drop', onDrop);
+    stopDrops = function () { window.removeEventListener('dragover', noDrop); window.removeEventListener('drop', onDrop); };
+
+    boot.hidden = true;
+    imp.hidden = false;
+    pick();
+    loadCode().catch(function () {});
+  }
+
+  // ---- about:blank#<number> ----
+  // Opened directly, this page opens a new about:blank#<1-10000> tab and puts this same page in it, full size. A
+  // blank tab opened by this page counts as this site, so the page inside saves to the same storage: progress stays.
+  // Chrome's address bar shows plain "about:blank" for the blank page a new tab starts on, whatever comes after it,
+  // so the tab opens on about:blank?<n> and then moves to about:blank#<n>, a real page change the address bar does
+  // show. Then it's filled with DOM calls (document.write would put this link in the address bar).
+  // Browsers that block pop-ups only allow it after a click, so this tab then shows a button for it.
+  var BLANK = 'about:blank', opened = '';
+  function openBlank(src) {
+    var n = 1 + Math.floor(Math.random() * 10000), to = BLANK + '#' + n, w = null;
+    try { w = window.open(BLANK + '?' + n, '_blank'); } catch (e) {}
+    if (!w) return false;
+    var fill = function () {
+      var d = w.document, st = d.createElement('style'), f = d.createElement('iframe');
+      st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0b0a10}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
+      f.src = src;
+      f.setAttribute('allow', 'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write');
+      f.setAttribute('allowfullscreen', '');
+      f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) {} });
+      d.head.appendChild(st);
+      d.body.appendChild(f);
+    };
+    var tries = 0;
+    var check = function () {
+      var ready = false;
+      try { ready = w.location.href === to && w.document.readyState === 'complete'; } catch (e) {}
+      if (!ready && ++tries < 80) return setTimeout(check, 40);
+      try { fill(); } catch (e) {}
+    };
+    try { w.location.replace(to); } catch (e) {}
+    setTimeout(check, 40);
+    opened = to;
+    return true;
+  }
+  function blankTab(src, arrived) {
+    var paint = function (ok) {
+      card.innerHTML = LOGO + '<h1>' + (ok ? 'Classboard opened in a new tab' : 'Open Classboard') + '</h1>'
+        + '<p class="lead">' + (ok ? 'It’s the tab called <b>' + opened + '</b>. Your progress saves there like always.' : 'Your browser stopped the new tab. Click the button to open Classboard in a blank tab.') + '</p>'
+        + '<button class="btn go wide" data-tab="open">' + (ok ? 'Open it again' : 'Open Classboard') + ' ' + ARROW + '</button>'
+        + '<div class="foot"><button class="lnk" data-tab="here">Use this tab instead</button></div>';
+    };
+    card.onclick = function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (!b) return;
+      if (b.dataset.tab === 'open') return paint(openBlank(src));
+      card.onclick = null;
+      imp.hidden = true;
+      boot.hidden = false;
+      settle(arrived);
+    };
+    boot.hidden = true;
+    imp.hidden = false;
+    paint(openBlank(src));
+  }
+
+  // ---- Joining the links ----
+  // Each link keeps its own storage, so the first time a browser opens a link other than HOME, the page goes to
+  // HOME for a moment (#zqj=<way back>), HOME sends it straight back with its id (#…@id), and this link joins that
+  // id: from then on every link saves to the same progress. Once per link per browser (zq.s h); if HOME doesn't
+  // answer, the link just opens as usual and tries again next time.
+  function needsJoin() {
+    if (location.origin === HOME || LINKS.indexOf(location.origin) < 0 || Z.h) return false;
+    try { if (sessionStorage.getItem('zq.b')) return false; sessionStorage.setItem('zq.b', '1'); } catch (e) { return false; }
+    return true;
+  }
+  function join() {
+    fetch(HOME + '/zq.txt?' + Date.now(), { cache: 'no-store', signal: limit(3500) })
+      .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+      .then(function (t) {
+        if (t.trim() === '1') location.replace(HOME + '/library.html#zqj=' + encodeURIComponent(location.href));
+        else blankTab(location.href, null);
+      });
+  }
+  // on HOME: send the browser back to the link it came from, with this browser's id
+  function giveId(enc) {
+    var back = '';
+    try { back = decodeURIComponent(enc); var o = new URL(back).origin; if (o === HOME || LINKS.indexOf(o) < 0) back = ''; } catch (e) { back = ''; }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!back) return blankTab(location.href, null);
+    prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+      var cut = back.indexOf('#'), base = cut < 0 ? back : back.slice(0, cut), h = cut < 0 ? '#' : back.slice(cut).replace(/@[A-Za-z0-9]{24}$/, '');
+      location.replace(base + (h || '#') + '@' + Z.i);
+    }, function () { blankTab(location.href, null); });
+  }
+
+  // ---- Classboard on Canvas ----
+  // Classboard's Connect button opens HOME/#zqc=<its site> in a small window. This sends that window's opener
+  // this browser's id, so Classboard on Canvas saves to the same progress as the website. Canvas sites
+  // (*.instructure.com) get it straight away; any other site has to be okayed with a click first.
+  function connectFor(enc) {
+    var to = '';
+    try { var u = new URL(decodeURIComponent(enc)); if (u.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(u.hostname)) to = u.origin; } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    boot.hidden = true;
+    imp.hidden = false;
+    if (!to || !window.opener) {
+      card.innerHTML = LOGO + '<h1>Open this from Classboard</h1><p class="lead">Click <b>Connect</b> in Classboard on Canvas to sync it with this website.</p>';
+      return;
+    }
+    var host = new URL(to).hostname;
+    var send = function () {
+      card.onclick = null;
+      card.innerHTML = LOGO + '<h1>Connecting…</h1>';
+      prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+        try { window.opener.postMessage({ zq: Z.i }, to); } catch (e) {}
+        card.innerHTML = LOGO + '<h1>Classboard is synced</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> now has the same progress as this website. You can close this window.</p>';
+        setTimeout(function () { try { window.close(); } catch (e) {} }, 1500);
+      });
+    };
+    if (/\.instructure\.com$/i.test(host)) return send();
+    card.innerHTML = LOGO + '<h1>Sync Classboard?</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> wants the same games and study progress as this website.</p>'
+      + '<button class="btn go wide" data-zc="yes">Sync ' + ARROW + '</button><div class="foot"><button class="lnk" data-zc="no">Cancel</button></div>';
+    card.onclick = function (e) {
+      var b = e.target.closest('[data-zc]');
+      if (!b) return;
+      if (b.dataset.zc === 'yes') send(); else window.close();
+    };
+  }
+
+  // ---- Start ----
+  // #…@id at the end of the address = HOME sent us back here with this browser's id
+  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=(.+)$/.exec(location.hash), canvasFor = /^#zqc=(.+)$/.exec(location.hash);
+  if (tag) {
+    var rest = location.hash.slice(0, -tag[0].length);
+    history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
+  }
+  var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
+  var framed = true;
+  try { framed = window.top !== window; } catch (e) {}
+  // inside the about:blank tab (or any other frame): run the library; opened directly: join the links if this
+  // browser hasn't here yet, then open the about:blank tab
+  if (framed) settle(null);
+  else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1]);
+  else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
+  else if (!tag && needsJoin()) join();
+  else {
+    if (tag) prepare(tag[1]);
+    blankTab(location.href, null);
+  }
+})();
+</script>
 </body>
 </html>
