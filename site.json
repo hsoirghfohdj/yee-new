@@ -2,32 +2,7 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [
-    {
-      "id": "bmxbhsjpx",
-      "title": "new owner?? | ",
-      "text": "do you want to own classboard? if so, fill out this form by clicking the button on this banner. i lowk stopped updating this",
-      "button": "owner form",
-      "link": "https://forms.gle/LydgEoLDzR6RgqwT9",
-      "color": "#3ecf8e",
-      "icon": "board",
-      "where": "both",
-      "start": "",
-      "end": "2027-12-05T23:02"
-    },
-    {
-      "id": "bmw4887gs",
-      "title": "Anything to add? ",
-      "text": "Tell us what you want us to add whethere it's study resources or games, we'll add it! (go to games or study tab to request)",
-      "button": "",
-      "link": "",
-      "color": "#b48cff",
-      "icon": "talk",
-      "where": "both",
-      "start": "",
-      "end": ""
-    }
-  ],
+  "banners": [],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
