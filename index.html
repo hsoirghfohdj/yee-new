@@ -81,8 +81,12 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 // The Classboard website is the game library: this page runs the Classboard app in library mode (Games + Study).
 // index.html#study opens on Study. index.html#import (the link on the "Classboard is deprecated" screen on Canvas)
 // first shows "Import data from Classboard", which reads the classboard-data-*.json file that screen downloaded.
+// The library has four links (SITES). Opening one moves you on to one of the others at random, and your progress is
+// the same on all of them (see "Same progress on every link").
 (function () {
   var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
+  var SITES = ['https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
+  var SYNC = ['https://clsbrdlibrary.vercel.app/api/zq', 'https://clssbrdlbry.vercel.app/api/zq'];
   var boot = document.getElementById('boot'), imp = document.getElementById('imp'), card = document.getElementById('card'), input = document.getElementById('file');
   var get = function (url) {
     return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
@@ -90,32 +94,6 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   var code = null;
   var loadCode = function () { return code || (code = get(RAW).catch(function () { return get('bookmarklet.js'); })); };
 
-  var stopDrops = function () {};
-  function openLibrary() {
-    stopDrops();
-    if (/^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search)) history.replaceState(null, '', location.pathname);
-    imp.hidden = true;
-    boot.hidden = false;
-    loadCode().then(function (src) {
-      window.__classDashMode = 'library';
-      window.__classDashStart = /^#study\b/i.test(location.hash) ? 'study' : 'games';
-      new Function(src)();
-      boot.remove();
-    }).catch(function () {
-      code = null;
-      boot.className = 'boot err';
-      boot.innerHTML = boot.querySelector('svg').outerHTML + '<p>Couldn’t open the game library. Check you’re online and try again.</p><button type="button" onclick="location.reload()">Try again</button>';
-    });
-  }
-
-  var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
-  if (!wantsImport) return openLibrary();
-
-  // ---- Import data from Classboard ----
-  var LOGO = '<div class="top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5h3.5a5 5 0 0 1 5 5V12H12z" fill="currentColor" stroke="none"/></svg></span><span class="bn">Classboard</span></div>';
-  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  var FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg>';
   // never brought over: cached code, the admin key and other things that only belong to Classboard on Canvas
   var DENY = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool'];
   var SAVE = /^classdash_(save|docsave):/;
@@ -165,6 +143,272 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     if (isObj(a) && isObj(b)) return Object.assign({}, b, a);
     return a;
   }
+
+  // ---- Same progress on every link ----
+  // Each browser gets a random id, kept with the sync bookkeeping in zq.s (not a classdash_ key, so it's never
+  // exported or imported). Every classdash_* value except per-computer ones (LOCAL) goes to SYNC with the time it
+  // changed here, and a pull brings back what another link changed; the newest change wins. Values from before
+  // syncing existed count as the oldest of all (time 1), so they never replace newer progress, and when both sides
+  // are that old they're combined. Moving to another link carries the id in the address (#…@id).
+  var LOCAL = DENY.concat(['noticeDone', 'gameSrc']);
+  var ZQ = 'zq.s', DAY = 864e5;
+  var Z = parse(cur(ZQ));
+  if (!isObj(Z)) Z = {};
+  if (!isObj(Z.m)) Z.m = {}; // key -> [hash, time it changed]
+  if (!isObj(Z.d)) Z.d = {}; // key -> time it changed, not sent yet
+  var last = {}, lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null;
+  var saveZ = function () { try { localStorage.setItem(ZQ, JSON.stringify(Z)); } catch (e) {} };
+  var unsent = function () { return Object.keys(Z.d).length; };
+  var syncKey = function (k) { return typeof k === 'string' && k.length <= 420 && /^classdash_[A-Za-z]+(:|$)/.test(k) && LOCAL.indexOf(nameOf(k)) < 0; };
+  var newId = function () {
+    var c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', a = new Uint8Array(24), s = '';
+    crypto.getRandomValues(a);
+    for (var i = 0; i < 24; i++) s += c.charAt(a[i] % 62);
+    return s;
+  };
+  var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; };
+  var later = function (ms, v) { return new Promise(function (r) { setTimeout(function () { r(v); }, ms); }); };
+  var limit = function (ms) { if (typeof AbortController !== 'function') return undefined; var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; };
+
+  // notes values that changed here since the last look; boot = the first look after the page opened
+  function scan(boot) {
+    var now = Date.now(), t = boot ? (Z.a ? Z.a + 1 : 1) : now;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!syncKey(k)) continue;
+        var v = localStorage.getItem(k);
+        if (v == null || last[k] === v) continue;
+        var h = hash(v), m = Z.m[k];
+        if (!m || m[0] !== h) { Z.m[k] = [h, t]; Z.d[k] = t; }
+        last[k] = v;
+      }
+    } catch (e) {}
+    Z.a = now;
+    saveZ();
+  }
+
+  // big values travel gzipped ("z" + base64), everything else as it is ("r")
+  var gz = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function';
+  var squeeze = function (data, stream) { return new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
+  var toB64 = function (u) { var s = ''; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+  var fromB64 = function (s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  var halfChar = /[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/;
+  function pack(v, quick) {
+    if (quick || !gz || v.length < 1024 || halfChar.test(v)) return Promise.resolve('r' + v);
+    return squeeze(v, new CompressionStream('gzip')).then(function (u) { var z = 'z' + toB64(u); return z.length < v.length ? z : 'r' + v; }, function () { return 'r' + v; });
+  }
+  function unpack(e) {
+    if (typeof e !== 'string') return Promise.resolve(null);
+    if (e.charAt(0) === 'r') return Promise.resolve(e.slice(1));
+    if (e.charAt(0) !== 'z' || !gz) return Promise.resolve(null);
+    return squeeze(fromB64(e.slice(1)), new DecompressionStream('gzip')).then(function (u) { return new TextDecoder().decode(u); }, function () { return null; });
+  }
+
+  // the sync store answers on both Vercel links; use this site's own first, and the other if one doesn't answer
+  var own = location.origin + '/api/zq';
+  var API = SYNC.indexOf(own) >= 0 ? [own].concat(SYNC.filter(function (u) { return u !== own; })) : SYNC.slice();
+  var apiAt = 0;
+  function call(body, quick) {
+    var text = JSON.stringify(body), tries = 0;
+    var go = function (i) {
+      return fetch(API[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text, cache: 'no-store', keepalive: !!quick && text.length < 60000, signal: limit(25000) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+        .then(function (j) { apiAt = i; return j; }, function (e) { if (++tries >= API.length) throw e; return go((i + 1) % API.length); });
+    };
+    return go(apiAt);
+  }
+
+  // this browser's progress lives under another id now: send all of it there again (anything older there just loses)
+  function adopt(id) {
+    Z.i = id; Z.s = 0; Z.x = 0;
+    Object.keys(Z.m).forEach(function (k) { if (Z.d[k] == null) Z.d[k] = Z.m[k][1]; });
+    saveZ();
+  }
+
+  // both sides are from before syncing (time 1): keep the most of both
+  function blend(k, mine, theirs) {
+    if (SAVE.test(k)) return mine.length >= theirs.length ? mine : theirs;
+    var a = parse(mine), b = parse(theirs);
+    if (a === undefined || a === null) return theirs;
+    if (b === undefined || b === null) return mine;
+    return JSON.stringify(merge(nameOf(k), a, b, true));
+  }
+
+  // one value from a pull: [key, time it changed, packed value]
+  function take(row) {
+    var k = row[0], t = Number(row[1]) || 0;
+    if (!syncKey(k) || typeof row[2] !== 'string') return Promise.resolve();
+    var c = cur(k);
+    // changed here since the last look: that's newer, so it goes up instead
+    if (c != null && c !== last[k]) { var now = Date.now(); Z.m[k] = [hash(c), now]; Z.d[k] = now; last[k] = c; return Promise.resolve(); }
+    var mine = Z.d[k];
+    if (mine != null && mine > t) return Promise.resolve();
+    return unpack(row[2]).then(function (v) {
+      if (v == null) return;
+      var out = mine != null && mine <= 1 && t <= 1 && c != null && c !== v ? blend(k, c, v) : v;
+      if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } }
+      last[k] = out;
+      if (out === v) { Z.m[k] = [hash(out), t]; delete Z.d[k]; } else { Z.m[k] = [hash(out), 2]; Z.d[k] = 2; }
+    });
+  }
+
+  // brings back what changed on the other links. Resolves true if the store answered.
+  function pull(depth) {
+    if (!Z.i) return Promise.resolve(false);
+    if (!depth && pulling) return pulling;
+    var n = depth || 0;
+    var run = call({ o: 'g', id: Z.i, since: Z.s || 0 }).then(function (j) {
+      if (j.alias) { if (n > 4) return false; adopt(j.alias); return pull(n + 1); }
+      var rows = Array.isArray(j.k) ? j.k : [];
+      return rows.reduce(function (p, r) { return p.then(function () { return take(r); }); }, Promise.resolve()).then(function () {
+        var top = Number(j.top) || 0;
+        // a minute of overlap, so nothing written while this pull ran is skipped
+        Z.s = j.more ? top : Math.max(0, top - 60000);
+        lastPull = Date.now();
+        saveZ();
+        return j.more && n < 60 ? pull(n + 1) : true;
+      });
+    });
+    if (n) return run;
+    pulling = run.then(function (ok) { pulling = null; return ok; }, function () { pulling = null; return false; });
+    return pulling;
+  }
+
+  // sends what changed here. quick = the page is going away: no gzip, and a request that outlives the page.
+  // Resolves true if everything got there.
+  function push(quick) {
+    if (pushing) return pushing;
+    if (!Z.i || !unsent()) return Promise.resolve(true);
+    var items = [], size = 0;
+    Object.keys(Z.d).forEach(function (k) {
+      var v = cur(k);
+      if (v == null || !syncKey(k)) { delete Z.d[k]; return; }
+      items.push([k, Z.d[k], v]);
+      size += v.length;
+    });
+    if (size > 50000) quick = false;
+    var fresh = !Z.x || Date.now() - Z.x > 30 * DAY, packed = [];
+    var run = items.reduce(function (p, x) {
+      return p.then(function () { return pack(x[2], quick).then(function (e) { if (e.length <= 3.4e6) packed.push([x[0], x[1], e]); else delete Z.d[x[0]]; }); });
+    }, Promise.resolve()).then(function () {
+      var groups = [], g = [], n = 0;
+      packed.forEach(function (x) {
+        var s = x[0].length + x[2].length + 40;
+        if (g.length && (n + s > 9e5 || g.length >= 300)) { groups.push(g); g = []; n = 0; }
+        g.push(x); n += s;
+      });
+      if (g.length) groups.push(g);
+      return groups.reduce(function (p, grp) {
+        return p.then(function () {
+          return call({ o: 'p', id: Z.i, e: fresh ? 1 : 0, k: grp }, quick).then(function (j) {
+            if (j.alias) { adopt(j.alias); throw new Error('moved'); }
+            if (fresh) Z.x = Date.now();
+            fresh = false;
+            grp.forEach(function (x) { if (Z.d[x[0]] === x[1]) delete Z.d[x[0]]; });
+            saveZ();
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () { fails = 0; lastPush = Date.now(); return true; }, function (e) {
+      if (e && e.message === 'moved') return 'moved';
+      fails++; lastPush = Date.now(); saveZ(); return false;
+    });
+    pushing = run.then(function (r) { pushing = null; return r === 'moved' ? pull().then(function () { return push(); }) : r; });
+    return pushing;
+  }
+
+  // gets this page's id ready, and joins it with an id another link sent here
+  function prepare(arrived) {
+    scan(true);
+    if (!Z.i) { Z.i = arrived || newId(); Z.s = 0; }
+    else if (arrived && arrived !== Z.i) Z.l = arrived;
+    saveZ();
+    if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
+    return call({ o: 'l', a: Z.i, b: Z.l }).then(function (j) {
+      delete Z.l;
+      if (j.id && j.id !== Z.i) adopt(j.id); else saveZ();
+    }, function () {});
+  }
+
+  var hiddenAt = 0;
+  function keepSyncing() {
+    setInterval(function () {
+      if (document.hidden) return;
+      scan();
+      var now = Date.now();
+      if (unsent() && now - lastPush >= 90000 * Math.min(6, 1 + fails)) push();
+      else if (now - lastPull >= 600000 && !pushing) pull();
+    }, 15000);
+    var flush = function () { scan(); if (unsent()) push(true); };
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hiddenAt = Date.now(); flush(); }
+      else if (Date.now() - hiddenAt > 60000) pull();
+    });
+    window.addEventListener('pagehide', flush);
+  }
+
+  // another link, picked at random from the ones that answer right now (zq.txt says "1" on each of them)
+  function pickSite() {
+    var others = SITES.filter(function (s) { return s !== location.origin; });
+    for (var i = others.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = others[i]; others[i] = others[j]; others[j] = t; }
+    var tryAt = function (n) {
+      if (n >= others.length) return null;
+      return fetch(others[n] + '/zq.txt?' + Date.now(), { cache: 'no-store', signal: limit(3500) })
+        .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+        .then(function (t) { return t.trim() === '1' ? others[n] : tryAt(n + 1); });
+    };
+    return tryAt(0);
+  }
+
+  // Opened one of the links directly: send what changed here, then move on to another link with the id. If the
+  // sync store or the other links can't be reached, stay here (moving would leave this progress behind).
+  function hop() {
+    prepare(null).then(function () {
+      return Promise.race([(unsent() ? push() : pull()).then(function (ok) { return ok && unsent() ? push() : ok; }), later(10000, false)]);
+    }).then(function (ok) { return ok === true ? pickSite() : null; }).then(function (to) {
+      if (!to) return settle(null);
+      location.replace(to + location.pathname + location.search + (location.hash || '#') + '@' + Z.i);
+    }, function () { settle(null); });
+  }
+
+  // Staying on this link: catch up with the other links (up to 8 s), then open the library or the import screen.
+  var started = false;
+  function settle(arrived) {
+    try { sessionStorage.setItem('zq.here', '1'); } catch (e) {}
+    var go = function () {
+      if (started) return;
+      started = true;
+      keepSyncing();
+      if (wantsImport) showImport(); else openLibrary();
+    };
+    Promise.race([prepare(arrived).then(function () { return pull(); }).then(function () { return push(); }), later(8000)]).then(go, go);
+  }
+
+  // ---- The library ----
+  var stopDrops = function () {};
+  function openLibrary() {
+    stopDrops();
+    if (/^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search)) history.replaceState(null, '', location.pathname);
+    imp.hidden = true;
+    boot.hidden = false;
+    loadCode().then(function (src) {
+      window.__classDashMode = 'library';
+      window.__classDashStart = /^#study\b/i.test(location.hash) ? 'study' : 'games';
+      new Function(src)();
+      boot.remove();
+    }).catch(function () {
+      code = null;
+      boot.className = 'boot err';
+      boot.innerHTML = boot.querySelector('svg').outerHTML + '<p>Couldn’t open the game library. Check you’re online and try again.</p><button type="button" onclick="location.reload()">Try again</button>';
+    });
+  }
+
+  // ---- Import data from Classboard ----
+  var LOGO = '<div class="top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5h3.5a5 5 0 0 1 5 5V12H12z" fill="currentColor" stroke="none"/></svg></span><span class="bn">Classboard</span></div>';
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg>';
 
   var pending = null;
 
@@ -217,6 +461,9 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       try { localStorage.setItem(k, out); } catch (e) { failed++; }
     });
     try { if (!again) localStorage.setItem('classdash_importedFiles', JSON.stringify(stamps.concat(j.at).slice(-20))); } catch (e) {}
+    // send the imported progress to the other links right away
+    scan();
+    push();
     done(j, kept, failed);
   }
 
@@ -241,7 +488,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     var any = keys.length > 0;
     card.innerHTML = LOGO + '<div class="ok">' + TICK + '</div>'
       + '<h1>' + (any ? 'Your Classboard data is here' : 'Nothing to bring over') + '</h1>'
-      + '<p class="lead">' + (any ? 'Your progress from Classboard is saved on this site now.' : 'That file didn’t have any saved progress in it.') + '</p>'
+      + '<p class="lead">' + (any ? 'Your progress from Classboard is saved now, on every library link.' : 'That file didn’t have any saved progress in it.') + '</p>'
       + (any ? '<ul class="list">' + rows.map(function (r) { return '<li class="' + (r[1] ? '' : 'no') + '"><span class="dot">' + TICK + '</span><span>' + r[0] + '</span><span class="dt">' + esc(r[1] || 'Nothing saved') + '</span></li>'; }).join('') + '</ul>' : '')
       + (kept ? '<p class="note">Kept this site’s progress for ' + kept + (kept === 1 ? ' game or study page' : ' games and study pages') + '.</p>' : '')
       + (failed ? '<p class="note">' + plural(failed, 'save') + ' didn’t fit in this browser’s storage.</p>' : '')
@@ -260,30 +507,46 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
   }
 
-  card.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act],[data-use]');
-    if (!b) return;
-    if (b.dataset.use) return apply(b.dataset.use === 'file');
-    var act = b.dataset.act;
-    if (act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
-    else if (act === 'pick') pick();
-    else if (act === 'skip' || act === 'open') openLibrary();
-  });
-  card.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
-  });
-  input.addEventListener('change', function () { read(input.files && input.files[0]); });
-  // while the import screen is up, a file dropped anywhere on the page is read (not opened by the browser)
-  var noDrop = function (e) { e.preventDefault(); };
-  var onDrop = function (e) { e.preventDefault(); if (card.querySelector('#drop')) read(e.dataTransfer.files && e.dataTransfer.files[0]); };
-  window.addEventListener('dragover', noDrop);
-  window.addEventListener('drop', onDrop);
-  stopDrops = function () { window.removeEventListener('dragover', noDrop); window.removeEventListener('drop', onDrop); };
+  function showImport() {
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act],[data-use]');
+      if (!b) return;
+      if (b.dataset.use) return apply(b.dataset.use === 'file');
+      var act = b.dataset.act;
+      if (act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
+      else if (act === 'pick') pick();
+      else if (act === 'skip' || act === 'open') openLibrary();
+    });
+    card.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'choose') { e.preventDefault(); input.value = ''; input.click(); }
+    });
+    input.addEventListener('change', function () { read(input.files && input.files[0]); });
+    // while the import screen is up, a file dropped anywhere on the page is read (not opened by the browser)
+    var noDrop = function (e) { e.preventDefault(); };
+    var onDrop = function (e) { e.preventDefault(); if (card.querySelector('#drop')) read(e.dataTransfer.files && e.dataTransfer.files[0]); };
+    window.addEventListener('dragover', noDrop);
+    window.addEventListener('drop', onDrop);
+    stopDrops = function () { window.removeEventListener('dragover', noDrop); window.removeEventListener('drop', onDrop); };
 
-  boot.hidden = true;
-  imp.hidden = false;
-  pick();
-  loadCode().catch(function () {});
+    boot.hidden = true;
+    imp.hidden = false;
+    pick();
+    loadCode().catch(function () {});
+  }
+
+  // ---- Start ----
+  // #…@id at the end of the address = another link sent us here with its id
+  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash);
+  if (tag) {
+    var rest = location.hash.slice(0, -tag[0].length);
+    history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
+  }
+  var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
+  var here = false;
+  try { here = sessionStorage.getItem('zq.here') === '1'; } catch (e) {}
+  // reloading a link you're already on doesn't move you again
+  if (!tag && !here && SITES.indexOf(location.origin) >= 0 && window.top === window) hop();
+  else settle(tag ? tag[1] : null);
 })();
 </script>
 </body>
