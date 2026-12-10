@@ -36,7 +36,7 @@
   "hiddenGames": [],
   "alert": {
     "id": "amwpnebpk",
-    "on": true,
+    "on": false,
     "level": "critical",
     "title": "NEW LINK!",
     "text": "The old Classboard link no longer works. Click the button \"New Site\" to see the new link. Sorry for any inconveniences!",

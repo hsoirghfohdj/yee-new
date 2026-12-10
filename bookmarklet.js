@@ -154,7 +154,9 @@ display:grid;grid-template-columns:208px 1fr;overflow:hidden;box-shadow:0 40px 1
 .oit.on .addr{color:var(--act)}
 .ohint{padding:8px 10px;color:var(--mu);font-size:12px}
 .ohint b{font:12px ui-monospace,monospace;color:var(--tx);background:var(--p3);border-radius:5px;padding:1px 5px}
-.bd.lib .omni{display:none}
+.sb .omni{flex:none;max-width:none;margin:0 0 12px;height:36px;padding:0 8px 0 11px;z-index:30}
+.sb .omni input{font-size:13.5px}
+.sb .odrop{right:auto;width:min(440px,calc(100vw / var(--z,1) - 40px))}
 .ubar{display:flex;align-items:center;gap:12px;margin:12px 24px 0;padding:10px 12px 10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);animation:pop .22s ease}
 .ubar[hidden]{display:none}
 .ubar .uic{width:32px;height:32px;border-radius:9px;background:var(--ac);color:#0b0a10;display:grid;place-items:center;flex:none}
@@ -610,6 +612,7 @@ a.ares:hover .t{color:var(--act)}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}
 .calh{display:none}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hd h1,.omni>.kbd{display:none}
+.sb .omni{flex:1 0 150px;margin:0 6px 0 0;height:34px}.sb .odrop{position:fixed;top:52px;left:8px;right:8px;width:auto}
 .due{min-width:0}.ct{padding:16px}
 }
 .ib.stkb{position:relative;color:var(--mu)}
@@ -1090,6 +1093,7 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
+if (LIB) $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['browser', 'Browser', I.globe]];
 const navOf = v => v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
@@ -2610,7 +2614,7 @@ return s;
 }
 var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
-function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games' || n[0] === 'browser')); }
+function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games')); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
@@ -2628,7 +2632,7 @@ $('.bd').style.setProperty('--ac', !S.draft && hexOk(P.accent) ? P.accent : hexO
 const nm = !s.name || /^class dash$/i.test(s.name) ? 'Classboard' : s.name;
 $('.brand .logo').innerHTML = I[s.icon] || I.board;
 $('.bname').textContent = nm;
-$('[data-omni]').placeholder = 'Search ' + nm + ', or go to study.ecology-study';
+$('[data-omni]').placeholder = LIB ? 'Search' : 'Search ' + nm + ', or go to study.ecology-study';
 paintBanners();
 }
 function loadSite() {
@@ -3459,6 +3463,7 @@ run();
 const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const ALIAS = { overview: 'home', 'to-do': 'todo', todos: 'todo', class: 'classes', game: 'games', calender: 'calendar', bell: 'schedule', 'hall-pass': 'hallpass', pass: 'hallpass', securly: 'hallpass', request: 'games', setting: 'settings', options: 'settings', preferences: 'settings', prefs: 'settings', theme: 'settings' };
 function currentAddr() {
+if (LIB) return '';
 const v = S.view;
 if (v === 'course') { const c = byId(S.courseId); return c ? 'classes.' + slug(c.name) : 'classes'; }
 if (v === 'play') { const g = PACK.find(x => x.id === S.game); return g ? 'games.' + slug(g.name) : 'games'; }
@@ -3525,7 +3530,7 @@ ${tog('streakIntro', 'Daily streak screen', 'Show the streak flame the first tim
 }
 function omniItems() {
 const out = shownNav().map(([v, label, icon]) => ({ kind: 'Page', name: label, addr: v, icon, w: 40, open: () => go(v) }));
-if (!LIB) out.push({ kind: 'Page', name: 'Settings', addr: 'settings', icon: I.gear, w: 35, open: () => go('settings') });
+out.push({ kind: 'Page', name: 'Settings', addr: 'settings', icon: I.gear, w: 35, open: () => go('settings') });
 const classes = {};
 DOCS.forEach(p => { classes[p.cls] = classes[p.cls] || p; });
 Object.keys(classes).forEach(cls => out.push({ kind: 'Study class', name: cls, addr: 'study.' + slug(cls), icon: classes[cls].icon, color: classes[cls].color, w: 30,
@@ -3570,7 +3575,7 @@ drop.hidden = false;
 drop.innerHTML = S.omni.map((x, i) => `<div class="oit${i === S.omniSel ? ' on' : ''}" data-oi="${i}"><span class="oic"${x.color ? ` style="background:${esc(x.color)};color:#0b0a10"` : ''}>${x.icon || I.search}</span>
 <div class="grow"><div class="t">${esc(x.name)}</div><div class="sub">${esc(x.kind)}</div></div>${x.addr ? `<span class="addr">${esc(x.addr)}</span>` : ''}</div>`).join('')
 + (S.omni.length ? '' : `<div class="ohint">Nothing matches “${esc(q.trim())}”.</div>`)
-+ (q === S.omniFrom || !q.trim() ? `<div class="ohint">Type to search everything, or jump straight there with <b>study.</b> <b>games.</b> <b>classes.</b></div>` : '');
++ (q === S.omniFrom || !q.trim() ? (LIB ? `<div class="ohint">Type to search games and study.</div>` : `<div class="ohint">Type to search everything, or jump straight there with <b>study.</b> <b>games.</b> <b>classes.</b></div>`) : '');
 }
 function omniOpen(i) {
 const x = S.omni && S.omni[i];
@@ -3759,7 +3764,7 @@ const act = { ' ': 'fcflip', ArrowRight: 'fcnext', ArrowLeft: 'fcprev', '1': 'fc
 if (act) { e.preventDefault(); e.stopPropagation(); fcAct({ act }); return; }
 }
 if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
-if (down && !LIB && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); omniBox.focus(); return; }
+if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); omniBox.focus(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-xin]')) { e.preventDefault(); e.stopPropagation(); xferAct({ act: 'xferload' }); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-unlock] [data-tok]')) { e.preventDefault(); e.stopPropagation(); unlockAdmin(); return; }

@@ -81,11 +81,13 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 // The Classboard website is the game library: this page runs the Classboard app in library mode (Games + Study).
 // index.html#study opens on Study. index.html#import (the link on the "Classboard is deprecated" screen on Canvas)
 // first shows "Import data from Classboard", which reads the classboard-data-*.json file that screen downloaded.
-// Opened directly, the page puts all of that in a new about:blank#283 tab (see "about:blank#283"), and progress is
-// also kept on the sync store (see "Same progress on every link").
+// Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
+// progress is kept on the sync store, the same on all five LINKS (see "Same progress on every link").
 (function () {
   var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
-  var SYNC = ['https://clsbrdlibrary.vercel.app/api/zq', 'https://clssbrdlbry.vercel.app/api/zq'];
+  var HOME = 'https://clsbrdlibrary.vercel.app';
+  var LINKS = [HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
+  var SYNC = [HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
   var boot = document.getElementById('boot'), imp = document.getElementById('imp'), card = document.getElementById('card'), input = document.getElementById('file');
   var get = function (url) {
     return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
@@ -322,6 +324,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     scan(true);
     if (!Z.i) { Z.i = arrived || newId(); Z.s = 0; }
     else if (arrived && arrived !== Z.i) Z.l = arrived;
+    if (arrived) Z.h = 1;
     saveZ();
     if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
     return call({ o: 'l', a: Z.i, b: Z.l }).then(function (j) {
@@ -508,17 +511,19 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     loadCode().catch(function () {});
   }
 
-  // ---- about:blank#283 ----
-  // Opened directly, this page opens a new about:blank#283 tab and puts this same page in it, full size. A blank tab
-  // opened by this page counts as this site, so the page inside saves to the same storage: progress stays. (The tab
-  // is filled with DOM calls, not document.write, which would swap about:blank#283 in the address bar for this link.)
+  // ---- about:blank#<number> ----
+  // Opened directly, this page opens a new about:blank#<1-10000> tab and puts this same page in it, full size. A
+  // blank tab opened by this page counts as this site, so the page inside saves to the same storage: progress stays.
+  // Chrome's address bar shows plain "about:blank" for the blank page a new tab starts on, whatever comes after it,
+  // so the tab opens on about:blank?<n> and then moves to about:blank#<n>, a real page change the address bar does
+  // show. Then it's filled with DOM calls (document.write would put this link in the address bar).
   // Browsers that block pop-ups only allow it after a click, so this tab then shows a button for it.
-  var BLANK = 'about:blank#283';
+  var BLANK = 'about:blank', opened = '';
   function openBlank(src) {
-    var w = null;
-    try { w = window.open(BLANK, '_blank'); } catch (e) {}
+    var n = 1 + Math.floor(Math.random() * 10000), to = BLANK + '#' + n, w = null;
+    try { w = window.open(BLANK + '?' + n, '_blank'); } catch (e) {}
     if (!w) return false;
-    try {
+    var fill = function () {
       var d = w.document, st = d.createElement('style'), f = d.createElement('iframe');
       st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0b0a10}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
       f.src = src;
@@ -527,16 +532,23 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) {} });
       d.head.appendChild(st);
       d.body.appendChild(f);
-      return true;
-    } catch (e) {
-      try { w.close(); } catch (x) {}
-      return false;
-    }
+    };
+    var tries = 0;
+    var check = function () {
+      var ready = false;
+      try { ready = w.location.href === to && w.document.readyState === 'complete'; } catch (e) {}
+      if (!ready && ++tries < 80) return setTimeout(check, 40);
+      try { fill(); } catch (e) {}
+    };
+    try { w.location.replace(to); } catch (e) {}
+    setTimeout(check, 40);
+    opened = to;
+    return true;
   }
   function blankTab(src, arrived) {
     var paint = function (ok) {
       card.innerHTML = LOGO + '<h1>' + (ok ? 'Classboard opened in a new tab' : 'Open Classboard') + '</h1>'
-        + '<p class="lead">' + (ok ? 'It’s the tab called <b>' + BLANK + '</b>. Your progress saves there like always.' : 'Your browser stopped the new tab. Click the button to open Classboard in <b>' + BLANK + '</b>.') + '</p>'
+        + '<p class="lead">' + (ok ? 'It’s the tab called <b>' + opened + '</b>. Your progress saves there like always.' : 'Your browser stopped the new tab. Click the button to open Classboard in a blank tab.') + '</p>'
         + '<button class="btn go wide" data-tab="open">' + (ok ? 'Open it again' : 'Open Classboard') + ' ' + ARROW + '</button>'
         + '<div class="foot"><button class="lnk" data-tab="here">Use this tab instead</button></div>';
     };
@@ -554,9 +566,39 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     paint(openBlank(src));
   }
 
+  // ---- Joining the links ----
+  // Each link keeps its own storage, so the first time a browser opens a link other than HOME, the page goes to
+  // HOME for a moment (#zqj=<way back>), HOME sends it straight back with its id (#…@id), and this link joins that
+  // id: from then on every link saves to the same progress. Once per link per browser (zq.s h); if HOME doesn't
+  // answer, the link just opens as usual and tries again next time.
+  function needsJoin() {
+    if (location.origin === HOME || LINKS.indexOf(location.origin) < 0 || Z.h) return false;
+    try { if (sessionStorage.getItem('zq.b')) return false; sessionStorage.setItem('zq.b', '1'); } catch (e) { return false; }
+    return true;
+  }
+  function join() {
+    fetch(HOME + '/zq.txt?' + Date.now(), { cache: 'no-store', signal: limit(3500) })
+      .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+      .then(function (t) {
+        if (t.trim() === '1') location.replace(HOME + '/#zqj=' + encodeURIComponent(location.href));
+        else blankTab(location.href, null);
+      });
+  }
+  // on HOME: send the browser back to the link it came from, with this browser's id
+  function giveId(enc) {
+    var back = '';
+    try { back = decodeURIComponent(enc); var o = new URL(back).origin; if (o === HOME || LINKS.indexOf(o) < 0) back = ''; } catch (e) { back = ''; }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!back) return blankTab(location.href, null);
+    prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+      var cut = back.indexOf('#'), base = cut < 0 ? back : back.slice(0, cut), h = cut < 0 ? '#' : back.slice(cut).replace(/@[A-Za-z0-9]{24}$/, '');
+      location.replace(base + (h || '#') + '@' + Z.i);
+    }, function () { blankTab(location.href, null); });
+  }
+
   // ---- Start ----
-  // #…@id at the end of the address = a link sent us here with its id
-  var src = location.href, tag = /@([A-Za-z0-9]{24})$/.exec(location.hash);
+  // #…@id at the end of the address = HOME sent us back here with this browser's id
+  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=(.+)$/.exec(location.hash);
   if (tag) {
     var rest = location.hash.slice(0, -tag[0].length);
     history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
@@ -564,9 +606,15 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   var wantsImport = /^#import\b/i.test(location.hash) || /[?&]import\b/i.test(location.search);
   var framed = true;
   try { framed = window.top !== window; } catch (e) {}
-  // inside the about:blank#283 tab (or any other frame): run the library; opened directly: open that tab
-  if (framed) settle(tag ? tag[1] : null);
-  else blankTab(src, tag ? tag[1] : null);
+  // inside the about:blank tab (or any other frame): run the library; opened directly: join the links if this
+  // browser hasn't here yet, then open the about:blank tab
+  if (framed) settle(null);
+  else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
+  else if (!tag && needsJoin()) join();
+  else {
+    if (tag) prepare(tag[1]);
+    blankTab(location.href, null);
+  }
 })();
 </script>
 </body>
