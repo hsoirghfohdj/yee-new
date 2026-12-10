@@ -156,12 +156,19 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   var NOSYNC = LOCAL.concat(['lastView', 'seenDocs', 'streak']);
   // only the links in LINKS sync (a copy anywhere else keeps its progress to itself)
   var SYNCS = LINKS.indexOf(location.origin) >= 0;
+  // Admin > Links can add more links (site.json "links"); they join in like the ones above
+  function addLinks(j) {
+    (j && Array.isArray(j.links) ? j.links : []).forEach(function (u) {
+      try { var o = new URL(u).origin; if (/^https:/.test(o) && LINKS.indexOf(o) < 0 && RETIRED.indexOf(o) < 0) LINKS.push(o); } catch (e) {}
+    });
+    SYNCS = LINKS.indexOf(location.origin) >= 0;
+  }
   var ZQ = 'zq.s', DAY = 864e5;
   var Z = parse(cur(ZQ));
   if (!isObj(Z)) Z = {};
   if (!isObj(Z.m)) Z.m = {}; // key -> [hash, time it changed]
   if (!isObj(Z.d)) Z.d = {}; // key -> time it changed, not sent yet
-  var last = {}, lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null;
+  var last = {}, lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, applied = 0;
   var saveZ = function () { try { localStorage.setItem(ZQ, JSON.stringify(Z)); } catch (e) {} };
   var unsent = function () { return Object.keys(Z.d).length; };
   var syncKey = function (k) { return typeof k === 'string' && k.length <= 420 && /^classdash_[A-Za-z]+(:|$)/.test(k) && NOSYNC.indexOf(nameOf(k)) < 0; };
@@ -252,7 +259,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     return unpack(row[2]).then(function (v) {
       if (v == null) return;
       var out = mine != null && mine <= 1 && t <= 1 && c != null && c !== v ? blend(k, c, v) : v;
-      if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } }
+      if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } applied++; }
       last[k] = out;
       if (out === v) { Z.m[k] = [hash(out), t]; delete Z.d[k]; } else { Z.m[k] = [hash(out), 2]; Z.d[k] = 2; }
     });
@@ -276,7 +283,12 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       });
     });
     if (n) return run;
-    pulling = run.then(function (ok) { pulling = null; return ok; }, function () { pulling = null; return false; });
+    pulling = run.then(function (ok) {
+      pulling = null;
+      // the library redraws with what came in (Classboard sets __classDashRefresh once it's running)
+      if (applied) { applied = 0; if (window.__classDashRefresh) window.__classDashRefresh(); }
+      return ok;
+    }, function () { pulling = null; return false; });
     return pulling;
   }
 
@@ -349,7 +361,9 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     var flush = function () { scan(); if (unsent()) push(true); };
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hiddenAt = Date.now(); flush(); }
-      else if (Date.now() - hiddenAt > 300000) pull();
+      // back on this tab: bring in what Classboard or the other links changed meanwhile (a moment later, so what
+      // they sent as this tab came up has arrived)
+      else if (Date.now() - hiddenAt >= 5000 && Date.now() - lastPull >= 30000) setTimeout(function () { if (!pulling) pull(); }, 1500);
     });
     window.addEventListener('pagehide', flush);
   }
@@ -625,7 +639,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
         try { window.opener.postMessage({ zq: Z.i }, to); } catch (e) {}
         card.innerHTML = LOGO + '<h1>Classboard is synced</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> now has the same progress as this website. You can close this window.</p>';
-        setTimeout(function () { try { window.close(); } catch (e) {} }, 1500);
+        setTimeout(function () { try { window.close(); } catch (e) {} }, 900);
       });
     };
     if (/\.instructure\.com$/i.test(host)) return send();
@@ -650,14 +664,19 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   try { framed = window.top !== window; } catch (e) {}
   // inside the about:blank tab (or any other frame): run the library; opened directly: join the links if this
   // browser hasn't here yet, then open the about:blank tab
-  if (framed) settle(null);
-  else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1]);
-  else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
-  else if (!tag && needsJoin()) join();
-  else {
-    if (tag) prepare(tag[1]);
-    blankTab(location.href, null);
-  }
+  var begin = function () {
+    if (framed) settle(null);
+    else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1]);
+    else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
+    else if (!tag && needsJoin()) join();
+    else {
+      if (tag) prepare(tag[1]);
+      blankTab(location.href, null);
+    }
+  };
+  // the link list first (up to 2.5 s; without it, the built-in list)
+  fetch('site.json?t=' + Date.now(), { cache: 'no-store', signal: limit(2500) })
+    .then(function (r) { return r.ok ? r.json() : null; }).then(addLinks, function () {}).then(begin, begin);
 })();
 </script>
 </body>

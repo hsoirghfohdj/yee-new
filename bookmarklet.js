@@ -23,7 +23,9 @@ set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } c
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
 const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
-const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'browser'];
+const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'browser'];
+// every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
+const LINKS_DEFAULT = ['https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
 function startView() {
 if (LIB) return window.__classDashStart === 'study' ? 'study' : 'games';
@@ -32,7 +34,7 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard is back! Click Connect once and your game saves, study progress and settings stay the same here and on the Classboard website. Search is now at the top of the sidebar.';
+const WHATSNEW = 'New Links tab with every Classboard link. Classboard now connects by itself the first time, and your progress stays the same in every tab and on the Classboard website.';
 // Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
 // The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
 // the installed copy runs instead and shows an "Update available" bar.
@@ -83,6 +85,7 @@ cap: svg('<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'
 search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
 shuffle: svg('<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
 ext: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+link: svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
 clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 study: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 leaf: svg('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>'),
@@ -260,6 +263,13 @@ a.pcls:hover{text-decoration:underline}
 .card h2{font-size:12px;font-weight:650;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .card h2 a,.card h2 span{text-transform:none;letter-spacing:0;font-weight:550;color:var(--act);cursor:pointer;font-size:13px}
 .card h2 span{color:var(--mu);cursor:default}
+.lks-card{max-width:760px}
+.lks{display:grid;gap:8px;margin-top:12px}
+.lk{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--p2);border:1px solid var(--ln)}
+.lk .lkic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.lk b{display:block;font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk .btn{flex:none;display:inline-flex;align-items:center;gap:6px}
+.lk .btn svg{width:14px;height:14px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .card{min-width:0}
 .tile .k{font-size:12px;color:var(--mu);font-weight:550}
@@ -862,7 +872,7 @@ document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
 $('.sb').insertBefore($('.omni'), $('.nav'));
-const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['browser', 'Browser', I.globe]];
+const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
 const navOf = v => v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
 function paintChrome() {
@@ -894,6 +904,7 @@ loadLib();
 }
 else if (v === 'browser') ct.innerHTML = vBrowser();
 else if (v === 'hallpass') ct.innerHTML = vHallPass();
+else if (v === 'links') ct.innerHTML = vLinks();
 else if (v === 'admin') ct.innerHTML = S.draft ? vAdmin() : empty('Nothing here.');
 else if (v === 'settings') ct.innerHTML = vSettings();
 else if (v === 'cards') ct.innerHTML = vCards();
@@ -2365,15 +2376,17 @@ ${on ? `<span class="chip ac">Now · ${span(p.b - m)} left</span>` : done ? '<sp
 const ICON_CHOICES = ['board', 'cap', 'book', 'study', 'star', 'bolt', 'rocket', 'heart', 'news', 'leaf', 'flask', 'atom', 'math', 'globe', 'talk', 'code', 'game', 'cal', 'clock', 'pass', 'chart'];
 const COLOR_CHOICES = ['#a78bfa', '#3ecf8e', '#f5b546', '#f2637a', '#7c9cff', '#4cc9f0', '#ff8f5a', '#e46fd0'];
 const ALERT_DEFAULT = { id: '', on: false, level: 'normal', title: '', text: '', button: '', link: '', where: 'both' };
-const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT };
+const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT };
 const clone = o => JSON.parse(JSON.stringify(o));
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const originOf = u => { try { const x = new URL(String(u || '').trim()), h = x.hostname; return /^(localhost|127\.0\.0\.1)$/.test(h) || (x.protocol === 'https:' && /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(h)) ? x.origin : ''; } catch (e) { return ''; } };
 function fixSite(j) {
 const s = Object.assign(clone(SITE_DEFAULT), j && typeof j === 'object' && !Array.isArray(j) ? j : {});
 if (!Array.isArray(s.banners)) s.banners = [];
 if (!Array.isArray(s.hidden)) s.hidden = [];
 if (!Array.isArray(s.featured)) s.featured = [];
 if (!Array.isArray(s.hiddenGames)) s.hiddenGames = [];
+s.links = [...new Set([LINKS_DEFAULT[0]].concat(Array.isArray(s.links) ? s.links : LINKS_DEFAULT).map(originOf).filter(Boolean))];
 s.alert = Object.assign(clone(ALERT_DEFAULT), s.alert && typeof s.alert === 'object' && !Array.isArray(s.alert) ? s.alert : {});
 if (s.alert.level !== 'critical') s.alert.level = 'normal';
 if (!['dashboard', 'library', 'both'].includes(s.alert.where)) s.alert.where = 'both';
@@ -2382,7 +2395,7 @@ return s;
 }
 var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
-function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games')); }
+function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games' || n[0] === 'links')); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
@@ -2485,8 +2498,8 @@ const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
-const ATABS = [['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
-const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
+const ATABS = [['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
+const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
 function aSay(text, cls) {
 A.msg = { text, cls };
 const el = root.querySelector('.atop .amsg');
@@ -2584,7 +2597,7 @@ ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pr
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
 const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
-const body = { study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
+const body = { study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
 }
 const cleanSeg = s => String(s || '').trim().replace(/[\\/:*?"<>|#%[\]\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
@@ -2686,6 +2699,13 @@ ${s.banners.map((b, i) => `<div class="abn"><div class="arow" style="margin-top:
 <div class="arow"><span class="alab">Colour</span><div class="sws">${sw(b.color, c => `data-bcolor="${i}:${c}"`)}</div></div>
 <div class="arow"><span class="alab">Icon</span><div class="icons">${icons(b.icon, k => `data-bicon="${i}:${k}"`)}</div></div></div>`).join('') || '<p class="sub">No banners yet.</p>'}
 <div class="arow"><button class="btn" data-act="adm-addb">${I.plus}Add banner</button></div></div>`;
+}
+function aLinks() {
+const l = S.draft.links;
+return `<div class="card adm"><h2>Links<span>shown to everyone in the Links tab</span></h2>
+${l.map((u, i) => `<div class="arow" style="margin-top:${i ? 8 : 0}px"><span class="grow wrap"><b>${esc(u.replace(/^https?:\/\//, ''))}</b></span>${i === 0 ? '<span class="chip gd">Main link</span>' : `${i > 1 ? `<button class="btn sm" data-act="adm-lup" data-i="${i}" title="Move up">↑</button>` : ''}${delBtn('lnk:' + u, 'adm-rml', `data-i="${i}"`, 'Remove', 'Click again to remove')}`}</div>`).join('')}
+<div class="arow" style="margin-top:14px"><input class="grow" data-av="newlink" value="${esc(A.vals.newlink || '')}" placeholder="https://new-name.vercel.app" maxlength="120"><button class="btn" data-act="adm-addl">${I.plus}Add link</button></div>
+<p class="sub wrap" style="margin-top:12px">Add the domain to the Vercel project first (Settings → Domains), then add it here and publish. Links on that Vercel project keep everyone's progress the same, like the others.</p></div>`;
 }
 function aAlert() {
 const a = S.draft.alert, crit = a.level === 'critical', pub = SITE.alert, live = pub.on && pub.id && (pub.title || pub.text);
@@ -3038,7 +3058,7 @@ if (!t) return;
 const d = t.dataset, s = S.draft;
 if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) openLink(b.link); return; }
 if (d.bclose) { if (!S.draft) store.set('bannersClosed', [...store.get('bannersClosed', []).filter(x => x !== d.bclose), d.bclose].slice(-50)); paintBanners(); return; }
-if (d.act && d.act.startsWith('adm-') && !['adm-addb', 'adm-rmb', 'adm-bup', 'adm-bdup', 'adm-apv', 'adm-aagain'].includes(d.act)) { if (!/del$/.test(d.act)) A.arm = null; adminAct(d, t); return; }
+if (d.act && d.act.startsWith('adm-') && !['adm-addb', 'adm-rmb', 'adm-bup', 'adm-bdup', 'adm-apv', 'adm-aagain', 'adm-addl', 'adm-rml', 'adm-lup'].includes(d.act)) { if (!/del$/.test(d.act)) A.arm = null; adminAct(d, t); return; }
 if (!s) return;
 const pair = v => { const k = v.indexOf(':'); return [Number(v.slice(0, k)), v.slice(k + 1)]; };
 if (d.sicon) s.icon = d.sicon;
@@ -3055,6 +3075,14 @@ else if (d.upkind) A.up.kind = d.upkind;
 else if (d.act === 'adm-addb') s.banners.push(NEW_BANNER());
 else if (d.act === 'adm-bdup') { const b = s.banners[Number(d.i)]; if (b) s.banners.splice(Number(d.i) + 1, 0, Object.assign(clone(b), { id: 'b' + Date.now().toString(36) })); }
 else if (d.act === 'adm-bup') { const i = Number(d.i); if (i > 0) { const b = s.banners.splice(i, 1)[0]; s.banners.splice(i - 1, 0, b); } }
+else if (d.act === 'adm-addl') {
+const v = String(A.vals.newlink || '').trim(), o = originOf(/^[a-z]+:\/\//i.test(v) ? v : 'https://' + v);
+if (!v || !o) return aSay('Type a link like https://new-name.vercel.app', 'err');
+if (s.links.includes(o)) return aSay('That link is already on the list.', 'err');
+s.links.push(o); A.vals.newlink = ''; aSay('Added. Publish to show it to everyone.', '');
+}
+else if (d.act === 'adm-rml') { const i = Number(d.i), u = s.links[i]; if (!u || !i || !armed('lnk:' + u)) return; s.links.splice(i, 1); }
+else if (d.act === 'adm-lup') { const i = Number(d.i); if (i > 1) { const u = s.links.splice(i, 1)[0]; s.links.splice(i - 1, 0, u); } }
 else if (d.act === 'adm-rmb') { const b = s.banners[Number(d.i)]; if (!b || !armed('ban:' + b.id)) return; s.banners.splice(Number(d.i), 1); }
 applySite(); renderMain(true);
 });
@@ -3159,6 +3187,23 @@ const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^
 const ALIAS = { overview: 'home', 'to-do': 'todo', todos: 'todo', class: 'classes', game: 'games', calender: 'calendar', bell: 'schedule', 'hall-pass': 'hallpass', pass: 'hallpass', securly: 'hallpass', request: 'games', setting: 'settings', options: 'settings', preferences: 'settings', prefs: 'settings', theme: 'settings' };
 // the search box sits in the sidebar, so it shows its placeholder (not where you are) until you type
 function currentAddr() { return ''; }
+// ---- Links: every address the website is on, so there's another one to try if one gets blocked ----
+function vLinks() {
+const here = LIB ? location.origin : '', list = curSite().links;
+return `<div class="card lks-card"><h2>Classboard links<span>${list.length} ${list.length === 1 ? 'link' : 'links'}</span></h2>
+<p class="sub wrap">These are all the same Classboard website. If one gets blocked, try another. Your games and study progress come with you.</p>
+<div class="lks">${list.map(u => `<div class="lk"><span class="lkic">${I.link}</span><div class="grow"><b>${esc(u.replace(/^https?:\/\//, ''))}</b><div class="sub">${u === here ? 'You’re on this one' : u === list[0] ? 'Main link' : 'Same Classboard'}</div></div>
+<button class="btn sm" data-lcopy="${esc(u)}">Copy</button><a class="btn sm pri" href="${esc(u)}/" target="_blank" rel="noopener">${I.ext}Open</a></div>`).join('')}</div></div>`;
+}
+async function copyLink(b) {
+const u = b.dataset.lcopy, t = document.createElement('textarea');
+t.value = u; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; root.appendChild(t); t.select();
+let ok = false;
+try { ok = document.execCommand('copy'); } catch (e) {}
+t.remove();
+if (!ok && navigator.clipboard) { try { await Promise.race([navigator.clipboard.writeText(u), new Promise((y, n) => setTimeout(n, 1500))]); ok = true; } catch (e) {} }
+b.textContent = ok ? 'Copied' : 'Couldn’t copy'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy'; }, 1500);
+}
 // ---- Settings page (personal, saved in this browser) ----
 const SIZES = { small: 0.9, normal: 1, large: 1.12 };
 function applyPrefs() {
@@ -3499,6 +3544,10 @@ root.addEventListener('input', e => { if (e.target.matches && e.target.matches('
 function close() {
 flushPlay();
 if (zqSync) zqSync.closed();
+clearTimeout(refreshT);
+window.removeEventListener('storage', onStorage);
+document.removeEventListener('visibilitychange', onShown);
+if (window.__classDashRefresh === refreshFromStore) window.__classDashRefresh = null;
 window.removeEventListener('message', onMsg);
 window.removeEventListener('message', onDocMsg);
 clearInterval(clockT);
@@ -3517,7 +3566,7 @@ host.__close = close;
 // page (window.__zqSync), however often Classboard is opened and closed on it. Not in library mode: the website
 // page runs its own.
 const ZQ_HOME = 'https://clsbrdlibrary.vercel.app';
-const ZQ_LINKS = [ZQ_HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
+const ZQ_LINKS = LINKS_DEFAULT;
 function zqEngine() {
 const API = [ZQ_HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
 const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak'];
@@ -3575,7 +3624,7 @@ const saveZ = () => { try { localStorage.setItem(ZK, JSON.stringify(Z)); } catch
 const unsent = () => Object.keys(Z.d).length;
 const joined = () => !!(Z.i && Z.h);
 const last = {};
-let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false, live = false;
+let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false, live = false, applied = 0, hiddenAt = 0;
 // notes values that changed here since the last look; boot = the first look on this page
 function scan(boot) {
 const now = Date.now(), t = boot ? (Z.a ? Z.a + 1 : 1) : now;
@@ -3632,7 +3681,7 @@ if (mine != null && mine > t && !first) return Promise.resolve();
 return unpack(row[2]).then(v => {
 if (v == null) return;
 const out = mine != null && mine <= 1 && (t <= 1 || first) && c != null && c !== v ? blend(k, c, v) : v;
-if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } }
+if (out !== c) { try { localStorage.setItem(k, out); } catch (e) { return; } applied++; }
 last[k] = out;
 if (out === v) { Z.m[k] = [hash(out), t]; delete Z.d[k]; }
 else { const w = first ? Date.now() : 2; Z.m[k] = [hash(out), w]; Z.d[k] = w; }
@@ -3655,7 +3704,7 @@ return j.more && n < 60 ? pull(n + 1) : true;
 });
 });
 if (n) return run;
-pulling = run.then(ok => { pulling = null; return ok; }, () => { pulling = null; return false; });
+pulling = run.then(ok => { pulling = null; if (applied) { applied = 0; if (api.onChange) api.onChange(); } return ok; }, () => { pulling = null; return false; });
 return pulling;
 }
 function push(quick) {
@@ -3719,7 +3768,12 @@ const now = Date.now();
 if (unsent() && now - lastPush >= 180000 * Math.min(4, 1 + fails)) push();
 else if (live && now - lastPull >= 900000 && !pushing) pull();
 }, 15000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (live && Date.now() - lastPull > 300000) pull(); });
+// back on this tab while Classboard is open: bring in what the website tabs changed (a moment later, so what they
+// sent as this tab came up has arrived)
+document.addEventListener('visibilitychange', () => {
+if (document.hidden) { hiddenAt = Date.now(); flush(); }
+else if (live && joined() && Date.now() - hiddenAt >= 5000 && Date.now() - lastPull >= 30000) setTimeout(() => { if (!pulling) pull(); }, 1500);
+});
 window.addEventListener('pagehide', flush);
 }
 return done;
@@ -3727,9 +3781,13 @@ return done;
 const api = {
 joined,
 ui: null,
-// Classboard was opened on this page (it only checks the website for changes while it's open)
-opened() { live = true; if (!joined()) return; if (!started) start(null); else if (Date.now() - lastPull > 60000) pull(); },
-closed() { live = false; flush(); }
+onChange: null,
+// Classboard was opened on this page: get what the website and its tabs have now (it only keeps checking while it's open)
+opened() { live = true; if (!joined()) return; if (!started) start(null); else pull().then(() => push()); },
+closed() { live = false; api.onChange = null; flush(); },
+// Connect opens by itself the first time (and again a week after someone closes it without connecting)
+canAsk() { return !joined() && !(Z.ask && Date.now() - Z.ask < 7 * DAY); },
+asked() { Z.ask = Date.now(); saveZ(); }
 };
 window.addEventListener('message', e => {
 if (!ZQ_LINKS.includes(e.origin) || !e.data || typeof e.data.zq !== 'string' || !/^[A-Za-z0-9]{24}$/.test(e.data.zq)) return;
@@ -3749,12 +3807,44 @@ t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is synced</b>Your pr
 $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
 }
 }
-function zqConnect() {
+function zqConnect(auto) {
 const w = window.open(ZQ_HOME + '/library.html#zqc=' + encodeURIComponent(location.origin), 'zqconnect', 'popup,width=460,height=600');
+if (w && auto) zqSync.asked();
 const sub = $('.zbar .sub');
-if (!w && sub) sub.textContent = 'Your browser blocked the window. Allow pop-ups for this site, then click Connect again.';
+if (!w && !auto && sub) sub.textContent = 'Your browser blocked the window. Allow pop-ups for this site, then click Connect again.';
 }
-if (zqSync) { zqSync.ui = zqBar; zqSync.opened(); }
+// Another tab (or the website, through syncing) changed what's saved here: reload it and redraw. Game saves and
+// study progress are read when they open, so they don't need it; a game, a study page or a box being typed in
+// isn't redrawn under you, and a hidden tab waits until it's shown.
+let refreshT = 0, refreshLater = false;
+function refreshFromStore() {
+clearTimeout(refreshT);
+refreshT = setTimeout(() => {
+if (!host.isConnected) return;
+if (document.hidden) { refreshLater = true; return; }
+refreshLater = false;
+P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
+S.done = new Set(store.get('done', []));
+S.lunch = store.get('lunch', 1); S.periods = store.get('periods', {});
+SEEN = store.get('seenDocs', null);
+applyPrefs();
+const a = root.activeElement;
+if (S.view === 'play' || S.view === 'read' || S.view === 'admin' || S.view === 'settings' || (a && a.matches('input,textarea,select'))) return paintChrome();
+renderMain(true);
+}, 400);
+}
+const QUIET_KEYS = /^classdash_(save|docsave):|^classdash_(playtime|playAll|lastView|code|installed|justUpdated|admintoken|admin|site|lib|newGames)$/;
+const onStorage = e => { if (e.storageArea === localStorage && (e.key === null || (/^classdash_/.test(e.key) && !QUIET_KEYS.test(e.key)))) refreshFromStore(); };
+const onShown = () => { if (!document.hidden && refreshLater) refreshFromStore(); };
+window.addEventListener('storage', onStorage);
+document.addEventListener('visibilitychange', onShown);
+if (LIB) window.__classDashRefresh = refreshFromStore;
+root.addEventListener('click', e => { const b = e.target.closest('[data-lcopy]'); if (b) copyLink(b); });
+if (zqSync) {
+zqSync.ui = zqBar; zqSync.onChange = refreshFromStore; zqSync.opened();
+// opening the bookmark counts as a click, so the Connect window can open by itself on Canvas
+if (isCanvas && zqSync.canAsk() && (!navigator.userActivation || navigator.userActivation.isActive)) zqConnect(true);
+}
 if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCanvas && !LIB ? 'home' : 'games';
 tick();
 applyPrefs();

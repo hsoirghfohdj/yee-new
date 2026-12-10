@@ -18,5 +18,12 @@
     "button": "New Site",
     "link": "https://clsbrdlibrary.vercel.app",
     "where": "both"
-  }
+  },
+  "links": [
+    "https://clsbrdlibrary.vercel.app",
+    "https://clssbrdlbry.vercel.app",
+    "https://educationalcanvas.vercel.app",
+    "https://ap-nap-time.vercel.app",
+    "https://ap-lunch-studying.vercel.app"
+  ]
 }
