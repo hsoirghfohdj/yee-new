@@ -589,11 +589,14 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
         else blankTab(location.href, null);
       });
   }
-  // on HOME: send the browser back to the link it came from, with this browser's id
+  // on HOME: send the browser back to the link it came from, with this browser's id. Links that don't sync any more
+  // (still running an older page that asks) just go back without one.
+  var RETIRED = ['https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
   function giveId(enc) {
-    var back = '';
-    try { back = decodeURIComponent(enc); var o = new URL(back).origin; if (o === HOME || LINKS.indexOf(o) < 0) back = ''; } catch (e) { back = ''; }
+    var back = '', gone = false;
+    try { back = decodeURIComponent(enc); var o = new URL(back).origin; gone = RETIRED.indexOf(o) >= 0; if (o === HOME || (LINKS.indexOf(o) < 0 && !gone)) back = ''; } catch (e) { back = ''; }
     history.replaceState(null, '', location.pathname + location.search);
+    if (back && gone) return location.replace(back.replace(/@[A-Za-z0-9]{24}$/, ''));
     if (!back) return blankTab(location.href, null);
     prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
       var cut = back.indexOf('#'), base = cut < 0 ? back : back.slice(0, cut), h = cut < 0 ? '#' : back.slice(cut).replace(/@[A-Za-z0-9]{24}$/, '');
