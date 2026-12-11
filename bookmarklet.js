@@ -35,6 +35,9 @@ return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
 const WHATSNEW = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
+// A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
+// The next release with a new WHATSNEW asks again as usual.
+const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
 // The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
 // the installed copy runs instead and shows an "Update available" bar.
@@ -48,7 +51,7 @@ const inst = store.get('installed', null);
 if (fresh && (!inst || !inst.code)) store.set('installed', { code: fresh, at: Date.now() });
 else if (fresh && inst.code !== fresh) {
 let run = null;
-try { run = new Function(inst.code); } catch (e) {}
+if (WHATSNEW !== QUIET_UPDATE) try { run = new Function(inst.code); } catch (e) {}
 if (run) { window.__classDashUpdate = { code: fresh }; window.__classDashPinned = true; run(); return; }
 store.set('installed', { code: fresh, at: Date.now() });
 }
