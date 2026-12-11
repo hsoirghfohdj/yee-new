@@ -169,7 +169,7 @@ footer a:hover { color: var(--tx); }
       <span class="slot" id="slot"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 3v18M3 12h18"/></svg>Classboard</b></span>
     </div>
     <div class="field">
-      <a class="bm" id="bm" href="#" aria-disabled="true"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 3v18M3 12h18"/></svg></span>Classboard</a>
+      <a class="bm" id="bm" href="#" aria-disabled="true" data-count="bm.try" data-count-drag="bm.drag"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 3v18M3 12h18"/></svg></span>Classboard</a>
       <div class="status" id="status">Loading the latest version…</div>
     </div>
     <div class="ghost" id="ghost" aria-hidden="true"><span class="mk"></span>Classboard<svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#fff" stroke="#0b0910" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -185,7 +185,7 @@ footer a:hover { color: var(--tx); }
     <div>
       <span class="kick">Can't drag it?</span>
       <h2>Copy it in instead.</h2>
-      <div class="row"><button class="btn" id="copy" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy code</button><span class="ok" id="copied" role="status"></span></div>
+      <div class="row"><button class="btn" id="copy" disabled data-count="bm.copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy code</button><span class="ok" id="copied" role="status"></span></div>
     </div>
     <ol>
       <li><span>Click <b>Copy code</b>.</span></li>
@@ -317,5 +317,6 @@ footer a:hover { color: var(--tx); }
   requestAnimationFrame(function () { cv.classList.add('on'); });
 })();
 </script>
+<script src="px.js" data-m="i" defer></script>
 </body>
 </html>

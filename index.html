@@ -368,8 +368,8 @@ footer a:hover { color: var(--tx); }
     <a href="#inside">What's inside</a>
     <a href="#games">Games</a>
     <a href="#request">Request</a>
-    <a href="library.html">Library</a>
-    <a class="get" href="install.html">Get Classboard</a>
+    <a href="library.html" data-count="cta.library">Library</a>
+    <a class="get" href="install.html" data-count="cta.install">Get Classboard</a>
   </nav>
 </header>
 
@@ -384,9 +384,9 @@ footer a:hover { color: var(--tx); }
     </h1>
     <p class="sub lead" data-r style="--d:.45s">Classboard opens right on top of Canvas with your grades, what's due, study guides and <span id="gcount">hundreds of games</span>. No account, nothing to download.</p>
     <div class="cta" data-r style="--d:.58s">
-      <a class="btn pri mag" href="install.html">Get Classboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn pri mag" href="install.html" data-count="cta.install">Get Classboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn ghost mag" href="#inside">See what's inside</a>
-      <a class="btn ghost mag" href="library.html" title="Every study guide, practice test and game, right here in your browser">Study + game library</a>
+      <a class="btn ghost mag" href="library.html" data-count="cta.library" title="Every study guide, practice test and game, right here in your browser">Study + game library</a>
     </div>
     <p class="meta" data-r style="--d:.7s"><span>Free</span><span>Works on Chromebooks</span><span>Updates itself</span></p>
   </section>
@@ -606,14 +606,14 @@ footer a:hover { color: var(--tx); }
   <section class="end">
     <span class="kick" data-r>Ten seconds to set up</span>
     <h2 class="h2"><span class="ln"><span>Make Canvas</span></span><span class="ln" style="--d:.1s"><span><em>feel lighter.</em></span></span></h2>
-    <div data-r style="--d:.2s"><a class="btn pri mag" href="install.html">Get Classboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div data-r style="--d:.2s"><a class="btn pri mag" href="install.html" data-count="cta.install">Get Classboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="giant" aria-hidden="true" data-name>Classboard</div>
   </section>
 </main>
 
 <footer>
   <span>© <span data-name>Classboard</span> · works on any Canvas school site</span>
-  <nav aria-label="Footer"><a href="install.html">Install</a><a href="#request">Request</a><a href="#games">Games</a><a id="repo" href="https://github.com/hsoirghfohdj/yee-new" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav aria-label="Footer"><a href="install.html" data-count="cta.install">Install</a><a href="#request">Request</a><a href="#games">Games</a><a id="repo" href="https://github.com/hsoirghfohdj/yee-new" target="_blank" rel="noopener">GitHub</a></nav>
 </footer>
 
 <script>
@@ -686,6 +686,7 @@ footer a:hover { color: var(--tx); }
       sendRequest(data, 'Classboard request: ' + (type === 'Game' ? what : cls))
         .then(function () {
           try { localStorage.setItem('classdash_fb', Date.now()); } catch (err) {}
+          if (window.cbCount) window.cbCount('cta.request');
           done();
         })
         .catch(function (err) {
@@ -1001,5 +1002,6 @@ footer a:hover { color: var(--tx); }
   }).catch(function () {});
 })();
 </script>
+<script src="px.js" data-m="h" defer></script>
 </body>
 </html>

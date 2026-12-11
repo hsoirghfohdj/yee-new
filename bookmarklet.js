@@ -34,7 +34,7 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'New Links tab with every Classboard link. Classboard now connects by itself the first time, and your progress stays the same in every tab and on the Classboard website.';
+const WHATSNEW = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
 // The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
 // the installed copy runs instead and shows an "Update available" bar.
@@ -53,6 +53,89 @@ if (run) { window.__classDashUpdate = { code: fresh }; window.__classDashPinned 
 store.set('installed', { code: fresh, at: Date.now() });
 }
 }
+}
+// ---- Usage counts for Admin > Stats (api/hx.js on the website). A random id for this browser, where Classboard was
+// opened, the kind of device, and how often things get used. No names, Canvas details or anything typed, except
+// short searches. Browsers with Admin unlocked aren't counted. Batches go out a few seconds after opening, every
+// 10 minutes while open, and when the page is hidden or Classboard closes.
+const ST_API = ['https://clsbrdlibrary.vercel.app/api/hx', 'https://clssbrdlbry.vercel.app/api/hx'];
+const ST_MODE = LIB ? 'l' : isCanvas ? 'c' : 'p';
+const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', preset: 'settings.reset' };
+const ST = { id: '', on: false, open: null, c: {}, t: 0, p: {}, s: {}, q: [], last: 0, timer: 0 };
+const pacDay = (t = new Date()) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
+const stat = (name, n) => { if (ST.on) ST.c[name] = (ST.c[name] || 0) + (n || 1); };
+const statGame = (id, plays, secs) => { if (!ST.on || !id) return; const g = ST.p[id] || (ST.p[id] = [0, 0]); g[0] += plays; g[1] += secs; };
+const statDoc = id => { if (ST.on && id) ST.s[id] = (ST.s[id] || 0) + 1; };
+const searchT = {};
+function statSearch(kind, raw, hits) {
+clearTimeout(searchT[kind]);
+const q = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 40);
+if (!ST.on || q.length < 2) return;
+searchT[kind] = setTimeout(async () => {
+if (kind === 'o' && ((await sealed(String(raw))) || (await sealed(String(raw).trim())))) return;
+ST.q.push([kind, q, hits ? 1 : 0]); if (ST.q.length > 20) ST.q.shift();
+}, 2500);
+}
+function uaInfo() {
+const u = navigator.userAgent || '', touchMac = /Macintosh/.test(u) && navigator.maxTouchPoints > 1;
+const os = /CrOS/.test(u) ? 'chromeos' : /iPhone|iPad|iPod/.test(u) || touchMac ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : /Mac OS X/.test(u) ? 'mac' : /Linux/.test(u) ? 'linux' : 'other';
+const br = /Edg\//.test(u) ? 'edge' : /OPR\/|Opera/.test(u) ? 'opera' : /Firefox\/|FxiOS/.test(u) ? 'firefox' : /SamsungBrowser/.test(u) ? 'samsung' : /Chrome\/|CriOS/.test(u) ? 'chrome' : /Safari\//.test(u) ? 'safari' : 'other';
+const dev = /iPad/.test(u) || touchMac || (os === 'android' && !/Mobile/.test(u)) ? 'tablet' : /Mobi|iPhone|iPod/.test(u) ? 'phone' : 'desktop';
+return dev + '|' + os + '|' + br;
+}
+const dayGap = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / DAY)) || 0;
+function statOpen(view) {
+if (store.get('admin', false)) return;
+const day = pacDay(), info = {};
+let v = store.get('vid', null);
+if (!v || typeof v.id !== 'string' || !/^[A-Za-z0-9]{16,24}$/.test(v.id)) {
+const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(20));
+v = { id: [...r].map(x => abc[x % 62]).join(''), f: day, l: '' }; info.w = 1;
+}
+if (v.l !== day) { info.d = 1; if (v.l) info.g = dayGap(v.l, day); info.a = dayGap(v.f || day, day); v.l = day; store.set('vid', v); }
+Object.assign(ST, { id: v.id, on: true, open: Object.assign({ h: (location.hostname || '').toLowerCase().slice(0, 80), u: uaInfo() }, info) });
+stat('v.' + view);
+setTimeout(statFlush, 3000);
+ST.timer = setInterval(() => { if (Date.now() - ST.last >= 10 * 6e4) statFlush(); }, 6e4);
+document.addEventListener('visibilitychange', statHidden);
+window.addEventListener('pagehide', statBye);
+}
+const statHidden = () => { if (document.hidden && (ST.open || Date.now() - ST.last >= 2 * 6e4)) statFlush(true); };
+const statBye = () => statFlush(true);
+function statStop() {
+statFlush(true);
+ST.on = false; clearInterval(ST.timer);
+document.removeEventListener('visibilitychange', statHidden);
+window.removeEventListener('pagehide', statBye);
+}
+function statFlush(quick) {
+if (!ST.id) return;
+const b = { o: 'e', v: ST.id, m: ST_MODE }, t = Math.floor(ST.t);
+const p = Object.keys(ST.p).map(k => [k, ST.p[k][0], Math.round(ST.p[k][1])]).filter(x => x[1] || x[2]), s = Object.keys(ST.s).map(k => [k, ST.s[k]]);
+if (ST.open) b.n = ST.open;
+if (Object.keys(ST.c).length) b.c = ST.c;
+if (t >= 5) b.t = t;
+if (p.length) b.p = p;
+if (s.length) b.s = s;
+if (ST.q.length) b.q = ST.q;
+if (!b.n && !b.c && !b.t && !b.p && !b.s && !b.q) return;
+const sent = { open: ST.open, c: ST.c, t: b.t || 0, p: ST.p, s: ST.s, q: ST.q };
+Object.assign(ST, { open: null, c: {}, t: ST.t - (b.t || 0), p: {}, s: {}, q: [], last: Date.now() });
+const text = JSON.stringify(b);
+if (quick && navigator.sendBeacon) { try { if (navigator.sendBeacon(ST_API[0], new Blob([text], { type: 'text/plain' }))) return; } catch (e) {} }
+const put = () => {
+if (quick) return;
+if (sent.open && !ST.open) ST.open = sent.open;
+Object.keys(sent.c).forEach(k => { ST.c[k] = (ST.c[k] || 0) + sent.c[k]; });
+ST.t += sent.t;
+Object.keys(sent.p).forEach(k => { const g = ST.p[k] || (ST.p[k] = [0, 0]); g[0] += sent.p[k][0]; g[1] += sent.p[k][1]; });
+Object.keys(sent.s).forEach(k => { ST.s[k] = (ST.s[k] || 0) + sent.s[k]; });
+ST.q = sent.q.concat(ST.q).slice(-20);
+};
+const send = i => fetch(ST_API[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text, credentials: 'omit', cache: 'no-store', keepalive: text.length < 60000 })
+.then(r => { if (r.status >= 500) throw new Error(r.status); })
+.catch(() => i + 1 < ST_API.length ? send(i + 1) : put());
+send(0);
 }
 const S = {
 view: startView(), back: 'classes', seg: 'all',
@@ -85,6 +168,8 @@ cap: svg('<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'
 search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
 shuffle: svg('<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
 ext: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+up: svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
+down: svg('<path d="M12 5v14M19 12l-7 7-7-7"/>'),
 link: svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
 clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
 study: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
@@ -561,6 +646,43 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .atabs button:hover{color:var(--tx)}
 .atabs button.on{background:var(--ac);border-color:var(--ac);color:#0b0a10}
 .atabs .badge{margin-left:2px}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin-bottom:16px}
+.stile{padding:12px 14px;border-radius:14px;background:var(--p1);border:1px solid var(--ln);cursor:default}
+.stile .stl{font-size:12px;color:var(--mu);font-weight:600}
+.stile .sv{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.stile .ss{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mu);min-height:16px;flex-wrap:wrap}
+.sdel{display:inline-flex;align-items:center;gap:2px;font-weight:650}
+.sdel svg{width:11px;height:11px}
+.sdel.sup{color:var(--gd)}
+.sdel.sdn{color:var(--bad)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:16px}
+.sgrid.three{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.sgrid.three .sbr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'n v p' 'b b b';row-gap:6px}
+.sgrid.three .snm{grid-area:n}.sgrid.three .sbt{grid-area:b}.sgrid.three .sbr b{grid-area:v}.sgrid.three .spc{grid-area:p}
+.sbr{display:grid;grid-template-columns:minmax(0,2fr) minmax(50px,1fr) auto auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--ln);font-size:13px;cursor:default}
+.adm h2+.sbr,.adm .arow+.sbr{border-top:0}
+.snm{display:flex;flex-direction:column;min-width:0}
+.snm .t,.snm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snm .sub{font-size:11.5px}
+.sbt{height:8px;border-radius:4px;background:var(--p2);overflow:hidden}
+.sbt i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ac)}
+.sbr b{font-variant-numeric:tabular-nums;font-weight:650;text-align:right;min-width:34px}
+.sbr .spc{font-size:11.5px;color:var(--mu);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.sbr:hover .sbt i{filter:brightness(1.15)}
+.sempty{padding:6px 0}
+.snote{margin-top:10px;font-size:12px}
+.scol{position:relative;padding-top:18px}
+.smax{position:absolute;top:0;left:0;font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.sbars{display:flex;align-items:flex-end;gap:2px;height:var(--h);border-top:1px dashed var(--ln);border-bottom:1px solid var(--p3)}
+.sbw{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0;cursor:default}
+.sbw i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--ac)}
+.sbw:hover i{filter:brightness(1.2)}
+.sxl{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mu)}
+.srate{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.srate span{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:9px;background:var(--p2);font-size:12px;font-variant-numeric:tabular-nums}
+.srate b{color:var(--wn);font-weight:400;letter-spacing:-1px}
+.sttip{position:fixed;z-index:90;pointer-events:none;padding:6px 9px;border-radius:8px;background:var(--p3);color:var(--tx);font-size:12px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:320px;transform:translate(-50%,calc(-100% - 8px))}
+@media (max-width:560px){.sbr{grid-template-columns:minmax(0,1.5fr) minmax(36px,1fr) auto}.sbr .spc{display:none}.stile .sv{font-size:21px}}
 .adraft{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:14px;background:color-mix(in srgb,var(--wn) 14%,transparent);border:1px solid color-mix(in srgb,var(--wn) 45%,transparent)}
 .adrop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;margin-top:12px;border-radius:12px;border:2px dashed var(--p3);text-align:center;cursor:pointer;color:var(--mu)}
 .adrop:hover{border-color:var(--ac)}
@@ -762,6 +884,7 @@ const keyMatch = (a, k) => !!k && !!a && a.code === k.code && !!a.alt === !!k.al
 const KEYNAMES = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Space: 'Space', Escape: 'Esc', Enter: 'Enter', Tab: 'Tab', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right' };
 const keyLabel = k => !k ? 'Not set' : [k.ctrl && 'Ctrl', k.alt && 'Alt', k.shift && 'Shift', k.meta && 'Cmd'].filter(Boolean).concat(KEYNAMES[k.code] || String(k.code).replace(/^(Key|Digit|Numpad)/, '')).join(' + ');
 function quickSwitch() {
+stat('qswitch');
 const pool = isCanvas && !LIB && S.loadedAt ? assignPool() : store.get('assignPool', []);
 const url = pool.length ? pool[Math.floor(Math.random() * pool.length)].u : isCanvas && !LIB ? location.origin + '/' : store.get('canvasHome', '');
 if (!LIB) close();
@@ -918,7 +1041,7 @@ ct.scrollTop = keepScroll ? top : 0;
 }
 const BROWSER_URL = 'https://invisiproxyltsl.onrender.com/mycs?cache=943449902';
 const vBrowser = () => `<div class="browser-page"><div class="browser-bar"><span class="sub">InvisiProxy</span><a href="${BROWSER_URL}" target="_blank" rel="noopener noreferrer">${I.ext} Open in new tab</a></div><iframe class="browser-frame" title="InvisiProxy Browser" src="${BROWSER_URL}" allow="fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe></div>`;
-const go = v => { if (S.view === 'play') flushPlay(); S.view = v; if (VIEWS.includes(v)) store.set('lastView', v); renderMain(); };
+const go = v => { if (S.view === 'play') flushPlay(); if (v !== S.view && v !== 'play' && v !== 'read') stat('v.' + v); S.view = v; if (VIEWS.includes(v)) store.set('lastView', v); renderMain(); };
 const tile = (k, v, s, color, g) => `<div class="card tile${g ? ' gtile' : ''}"><div class="k">${k}</div><div class="v" style="color:${color || 'var(--tx)'}">${v}</div><div class="sub">${s}</div></div>`;
 function status(x) {
 const now = Date.now(), d = x.due ? new Date(x.due) : null;
@@ -1295,6 +1418,7 @@ if (!p) return;
 if (!S.rep.why) return say('Pick what\'s wrong first.', 'err');
 if (Date.now() - store.get('reqAt', 0) < 30000) return say('Thanks! Give it a few seconds before sending another.', 'err');
 say('Sending…');
+stat('report');
 fetch('https://api.web3forms.com/submit', {
 method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 body: JSON.stringify({ access_key: W3F_KEY, subject: 'Classboard: broken game - ' + p.name, from_name: 'Classboard', Request: 'Broken game', Game: p.name, Problem: S.rep.why, File: p.id, 'Loaded from': REPORT_SRC[S.gameMode] || 'unknown', Browser: navigator.userAgent.slice(0, 160), Details: 'Sent from the Report button on the game page' })
@@ -1316,7 +1440,7 @@ renderMain();
 // A game from the repo reported that its files didn't load: switch it to the full copy on Vercel (once per game)
 function autoAlt(why) {
 if (S.view !== 'play' || S.gameMode !== 'repo' || !S.game || S.altTried === S.game) return;
-S.altTried = S.game; S.altWhy = why || '';
+S.altTried = S.game; S.altWhy = why || ''; stat('game.autoalt');
 rememberSrc(S.game, S.game === GEO_DASH_GAME ? 'pages' : 'vercel');
 renderMain();
 }
@@ -1330,6 +1454,7 @@ const p = playStats();
 p.ms += playPending; p.games[S.game] = (p.games[S.game] || 0) + playPending;
 store.set('playtime', p);
 const all = store.get('playAll', {}); all[S.game] = (all[S.game] || 0) + playPending; store.set('playAll', all);
+statGame(S.game, 0, playPending / 1000);
 playPending = 0;
 }
 const fmtPlay = ms => { const m = Math.floor(ms / 6e4); return m < 1 ? 'under a minute' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
@@ -1736,6 +1861,7 @@ function sendRating() {
 const p = DOCS.find(x => x.id === S.doc), r = S.rate, say = (t, c) => { const m = root.querySelector('.rate .amsg'); if (m) { m.textContent = t; m.className = 'amsg ' + (c || ''); } };
 if (!p || !r || r.id !== p.id || !r.stars) return;
 if (Date.now() - store.get('rateAt', 0) < 10000) return say('Give it a few seconds before sending another.', 'err');
+stat('rate.' + r.stars);
 const mine = isCanvas ? S.courses.find(c => clsMatch(p.cls, c.name)) : null;
 const btn = root.querySelector('[data-act="ratesend"]'); if (btn) btn.disabled = true;
 say('Sending…');
@@ -1896,6 +2022,7 @@ const docLabel = p => p.kind === 'html' ? (/test|quiz|exam|practice|study|review
 : p.kind === 'pdf' ? 'PDF' : p.kind === 'link' ? 'Website link' : p.kind === 'image' ? 'Image' : (p.ext ? p.ext.toUpperCase() + ' file' : 'File');
 const recentDocs = () => store.get('recentDocs', []).map(r => ({ r, p: DOCS.find(d => d.id === r.id) })).filter(x => x.p);
 function openDoc(id, key) {
+statDoc(id); if (key) stat('doc.key');
 store.set('recentDocs', [{ id, at: Date.now() }, ...store.get('recentDocs', []).filter(x => x.id !== id)].slice(0, 6));
 S.doc = id; S.docKey = !!key; S.rate = null;
 go('read');
@@ -2066,6 +2193,7 @@ const what = [q && '"' + S.sq.trim() + '"', S.skind !== 'all' && (STUDY_KINDS.fi
 nm.querySelector('.nmtxt').textContent = what ? 'No study resources for ' + what + ' yet. Ask for it and we\'ll most likely add it.' : '';
 }
 packStudy();
+return shown;
 }
 // Class panels pack like a masonry wall: each one spans as many 2px grid rows as it is tall, so a folded class never
 // leaves a hole under it and an open one drops into whichever column has the most room. Re-packs whenever a panel
@@ -2167,6 +2295,7 @@ fields = { Request: 'Study resource', Class: c, Teacher: tch, Topic: (r.stopic |
 }
 if (Date.now() - store.get('reqAt', 0) < 30000) return reqSay(kind, 'Thanks! Give it a few seconds before sending another.', 'err');
 reqSay(kind, 'Sending…', '');
+stat(kind === 'games' ? 'req.game' : 'req.study');
 fetch('https://api.web3forms.com/submit', {
 method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 body: JSON.stringify(Object.assign({ access_key: W3F_KEY, subject, from_name: 'Classboard' }, fields))
@@ -2258,6 +2387,7 @@ S.soundOn = !P.gameMute;
 S.rep = { open: false, why: '' };
 addRecent('pack:' + id);
 S.game = id;
+statGame(id, 1, 0);
 const p = PACK.find(x => x.id === id);
 if (P.gameOpen === 'tab' && !LIB && p && openBlank(p)) { if (S.view === 'games') renderMain(true); return; }
 go('play');
@@ -2307,6 +2437,7 @@ ct.querySelectorAll('.tgrid.all .gt').forEach(t => { t.hidden = !!q && !t.datase
 ct.querySelectorAll('.rec').forEach(rec => { rec.hidden = !!q; });
 const nm = ct.querySelector('.nomatch');
 if (nm) { nm.hidden = !q || shown > 0; nm.textContent = 'No games match "' + S.q.trim() + '".'; }
+return shown;
 }
 const visibleTiles = () => [...$('.ct').querySelectorAll('.tgrid.all .gt')].filter(t => !t.hidden);
 const SCHEDULES = {
@@ -2449,6 +2580,7 @@ showAlert(a);
 }
 function showAlert(a, preview) {
 if (S.alr) { S.alr.ov.remove(); S.alr = null; }
+if (!preview) stat('alert.shown');
 const crit = a.level === 'critical', wait = crit ? (still() ? 800 : 1600) : 0;
 const ov = document.createElement('div');
 ov.className = 'alr-ov' + (crit ? ' crit' : '');
@@ -2492,13 +2624,13 @@ const SEAL = 'b1b303b405163284c0f00b8e4bd9e1e85816f6e6b882e11d49dab44868b39375';
 async function sealed(v) {
 try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === SEAL; } catch (e) { return false; }
 }
-const A = { tab: 'study', msg: null, busy: '', arm: null, edit: null, vals: {}, gq: '', gshow: 80, up: { kind: 'file', cat: '' }, log: null, logErr: '', coverFor: null };
+const A = { tab: 'stats', st: { range: '7', metric: 'o', gsort: 'p', data: null, busy: false, err: '', more: {} }, msg: null, busy: '', arm: null, edit: null, vals: {}, gq: '', gshow: 80, up: { kind: 'file', cat: '' }, log: null, logErr: '', coverFor: null };
 const hasKey = () => !!store.get('admintoken', '');
 const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE);
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
-const ATABS = [['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
+const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
 const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
 function aSay(text, cls) {
 A.msg = { text, cls };
@@ -2597,7 +2729,7 @@ ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pr
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
 const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
-const body = { study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
+const body = { stats: aStats, study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
 }
 const cleanSeg = s => String(s || '').trim().replace(/[\\/:*?"<>|#%[\]\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
@@ -2730,6 +2862,176 @@ return `<div class="card adm"><h2>Pages<span>untick to hide a page from the side
 ${NAV.map(([v, label]) => `<label class="chk"><input type="checkbox" data-shide="${v}"${(s.hidden || []).includes(v) ? '' : ' checked'}>${esc(label)}</label>`).join('')}</div>
 <div class="card adm" style="margin-top:16px"><h2>Links</h2><label class="alab" style="margin-top:0">Hall pass link</label><input data-site="hallpass" value="${esc(s.hallpass)}" style="width:100%;max-width:460px"></div>`;
 }
+// ---- Stats: what api/hx.js has counted. Past days are kept on this computer (localStorage "cbst") so only today
+// and yesterday are fetched again. Unique visitors are browsers, counted by the server across the whole range.
+const STK = 'cbst';
+const ST_RANGES = [['today', 'Today'], ['yday', 'Yesterday'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']];
+const ST_WHERE = { c: 'Classboard on Canvas', p: 'Classboard on other sites', l: 'Library website', h: 'Homepage', i: 'Install page' };
+const ST_DEV = { desktop: 'Computer', phone: 'Phone', tablet: 'Tablet', other: 'Other' };
+const ST_OS = { chromeos: 'Chromebook', windows: 'Windows', mac: 'Mac', ios: 'iPhone / iPad', android: 'Android', linux: 'Linux', other: 'Other' };
+const ST_BR = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', samsung: 'Samsung Internet', opera: 'Opera', other: 'Other' };
+const ST_GAP = [['1', 'The next day'], ['2-6', 'After 2–6 days'], ['7-29', 'After 1–4 weeks'], ['30+', 'After a month or more']];
+const ST_AGE = [['0', 'First day'], ['1-6', 'Under a week'], ['7-29', '1–4 weeks'], ['30+', 'Over a month']];
+const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', admin: 'Admin' };
+const ST_ACT = {
+'req.game': 'Game requests sent', 'req.study': 'Study requests sent', report: 'Broken-game reports sent', 'report.open': 'Opened "Report a problem"',
+newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
+'game.altsrc': 'Clicked "Try another way"', 'game.autoalt': 'Games that switched to Vercel by themselves', 'game.full': 'Full screen clicks', 'game.sound': 'Sound button clicks', 'game.random': 'Random game clicks', 'game.license': 'Game licenses opened',
+'sync.click': 'Clicked Connect on the sync bar', 'sync.later': 'Clicked Later on the sync bar', 'sync.done': 'Synced with the website',
+'alert.shown': 'Alert pop-ups shown', 'alert.click': 'Alert button clicks', 'banner.click': 'Banner button clicks', 'banner.close': 'Banners closed',
+hallpass: 'Hall pass opened', checkupd: 'Checked for updates', update: 'Clicked Update', refresh: 'Refresh button clicks', qswitch: 'Quick switch used', 'link.copy': 'Links copied (Links tab)',
+'cards.new': 'Flashcard sets made', 'cards.share': 'Flashcard sets shared', 'cards.import': 'Flashcard codes imported', 'cards.study': 'Flashcard study sessions',
+'save.get': 'Save codes made', 'save.load': 'Save codes entered', 'rate.hide': 'Rating bars hidden', 'settings.reset': 'Settings reset to defaults',
+'cta.install': 'Homepage: Get Classboard clicks', 'cta.library': 'Homepage: Library clicks', 'cta.request': 'Homepage: requests sent',
+'bm.drag': 'Install page: bookmark dragged', 'bm.copy': 'Install page: code copied', 'bm.try': 'Install page: tried it on the page'
+};
+const shiftDay = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
+const dayRun = (end, n) => Array.from({ length: n }, (_, i) => shiftDay(end, i - n + 1));
+function stSpan(r) {
+const T = pacDay();
+if (r === 'today') return { cur: [T], prev: [], hourly: true, vs: '' };
+if (r === 'yday') return { cur: [shiftDay(T, -1)], prev: [shiftDay(T, -2)], hourly: true, vs: 'the day before' };
+const n = Number(r) || 7;
+return { cur: dayRun(T, n), prev: n <= 30 ? dayRun(shiftDay(T, -n), n) : [], vs: 'the ' + n + ' days before' };
+}
+function stCache() { try { const c = JSON.parse(localStorage.getItem(STK) || 'null'); return c && c.v === 1 && c.days ? c : { v: 1, days: {} }; } catch (e) { return { v: 1, days: {} }; } }
+async function loadStats() {
+const st = A.st, range = st.range, span = stSpan(range), soon = shiftDay(pacDay(), -1), cache = stCache();
+const all = [...new Set([...span.cur, ...span.prev])], need = all.filter(d => d >= soon || !cache.days[d]), tok = st.tok = (st.tok || 0) + 1;
+st.busy = true; st.err = '';
+const body = JSON.stringify({ o: 'r', k: store.get('admintoken', ''), d: need, r: [span.cur, span.prev].filter(x => x.length) });
+let res = null, code = 0;
+for (const url of ST_API) {
+try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, credentials: 'omit', cache: 'no-store' }); code = r.status; if (r.ok) { res = await r.json(); break; } if (r.status === 401) break; } catch (e) { code = 0; }
+}
+if (tok !== st.tok) return;
+st.busy = false;
+if (!res) { st.err = code === 401 ? "The stats server didn't accept your GitHub key. Check it in the GitHub key tab." : code === 503 ? "Stats aren't set up on the website yet (the database isn't connected)." : "Couldn't load stats. Check your connection and try Refresh."; }
+else {
+need.forEach(d => { if (res.days[d] && d < res.today) cache.days[d] = res.days[d]; });
+const keep = {}; Object.keys(cache.days).sort().slice(-200).forEach(d => { keep[d] = cache.days[d]; });
+try { localStorage.setItem(STK, JSON.stringify({ v: 1, days: keep })); } catch (e) {}
+st.data = { span, res, days: Object.assign({}, keep, res.days), at: Date.now() };
+}
+if (S.view === 'admin' && A.tab === 'stats') renderMain(true);
+}
+function stAgg(days) {
+const D = A.st.data.days, o = { c: {}, g: {}, d: {}, q: {} };
+days.forEach(day => { const x = D[day]; if (x) ['c', 'g', 'd', 'q'].forEach(k => { const m = x[k] || {}; for (const f in m) o[k][f] = (o[k][f] || 0) + (Number(m[f]) || 0); }); });
+return o;
+}
+const stSum = (m, pre) => Object.keys(m).reduce((n, k) => !pre || k.startsWith(pre) ? n + m[k] : n, 0);
+const stGroup = (m, pre, fn) => { const out = {}; for (const k in m) if (k.startsWith(pre)) { const key = fn ? fn(k.slice(pre.length)) : k.slice(pre.length); out[key] = (out[key] || 0) + m[k]; } return out; };
+const stN = n => Math.round(n || 0).toLocaleString();
+const stDur = s => { s = Math.round(s || 0); if (s < 60) return s + 's'; const m = Math.round(s / 60); if (m < 60) return m + 'm'; const h = Math.floor(m / 60); return h < 100 ? h + 'h ' + (m % 60) + 'm' : stN(h) + 'h'; };
+const stPct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+function stKpi(label, val, cur, prev, help, fmt) {
+let delta = '';
+if (prev != null && (cur || prev)) {
+const ch = prev ? Math.round((cur - prev) / prev * 100) : null;
+delta = ch == null ? `<span class="sdel sup">${I.up}new</span>` : ch === 0 ? `<span class="sdel">no change</span>` : `<span class="sdel ${ch > 0 ? 'sup' : 'sdn'}">${ch > 0 ? I.up : I.down}${Math.abs(ch)}%</span>`;
+}
+return `<div class="stile" title="${esc(help || '')}"><div class="stl">${esc(label)}</div><div class="sv">${val}</div><div class="ss">${delta}${prev != null && (cur || prev) ? `<span>vs ${esc(fmt || A.st.data.span.vs)}</span>` : ''}</div></div>`;
+}
+function stList(key, rows, opt = {}) {
+rows = rows.filter(r => r[1] > 0);
+if (!opt.keep) rows.sort((a, b) => b[1] - a[1]);
+if (!rows.length) return `<p class="sub sempty">${esc(opt.empty || 'Nothing yet.')}</p>`;
+const top = Math.max(...rows.map(r => r[1])), total = opt.total || rows.reduce((n, r) => n + r[1], 0), lim = A.st.more[key] ? 60 : (opt.n || 8);
+return rows.slice(0, lim).map(r => `<div class="sbr" data-tip="${esc(r[0] + ': ' + (opt.fmt ? opt.fmt(r[1]) : stN(r[1])) + (opt.pct === false ? '' : ' (' + stPct(r[1], total) + ')') + '')}"><span class="snm"><span class="t">${esc(r[0])}</span>${r[2] || r[3] ? `<span class="sub">${esc([r[2], r[3]].filter(Boolean).join(' · '))}</span>` : ''}</span><span class="sbt"><i style="width:${Math.max(1.5, r[1] / top * 100)}%"></i></span><b>${opt.fmt ? opt.fmt(r[1]) : stN(r[1])}</b>${opt.pct === false ? '' : `<span class="spc">${stPct(r[1], total)}</span>`}</div>`).join('')
++ (rows.length > (opt.n || 8) ? `<div class="arow"><button class="btn sm" data-act="adm-stmore" data-k="${key}">${A.st.more[key] ? 'Show less' : 'Show all ' + Math.min(rows.length, 60)}</button></div>` : '');
+}
+function stCols(vals, labels, tipOf, h) {
+const top = Math.max(1, ...vals);
+return `<div class="scol" style="--h:${h || 150}px"><span class="smax">${stN(top)}</span><div class="sbars">${vals.map((v, i) => `<span class="sbw" data-tip="${esc(tipOf(i, v))}"><i style="height:${v ? Math.max(2, v / top * 100) : 0}%"></i></span>`).join('')}</div>
+<div class="sxl">${labels.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`;
+}
+const stDayName = d => new Date(Date.parse(d)).toLocaleDateString([], { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+const stHour = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
+function aStats() {
+const st = A.st;
+if (!st.data && !st.busy && !st.err) loadStats();
+else if (st.data && !st.busy && Date.now() - st.data.at > 6e4 && st.data.span.cur[0] !== stSpan(st.range).cur[0]) loadStats();
+const seg = `<div class="seg mini">${ST_RANGES.map(([k, l]) => `<button data-act="adm-strange" data-r="${k}" class="${st.range === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const head = (live) => `<div class="card adm"><div class="arow" style="margin-top:0">${seg}<span class="grow"></span>${live || ''}<button class="btn sm" data-act="adm-strefresh"${st.busy ? ' disabled' : ''}>${st.busy ? '<span class="aspin"></span>' : I.refresh}Refresh</button></div>
+${st.err ? `<p class="amsg err" style="margin-top:10px">${esc(st.err)}</p>` : ''}</div>`;
+if (!st.data) return head() + (st.err ? '' : '<div class="card adm"><div class="spin"></div></div>');
+const { span, res } = st.data, a = stAgg(span.cur), b = span.prev.length ? stAgg(span.prev) : null;
+const ru = res.ranges[0] || { u: 0, um: {} }, rp = b ? res.ranges[1] || { u: 0, um: {} } : null;
+const live = `<span class="chip gd" title="Browsers that sent something in the last 12 minutes">● ${stN(res.live)} online now</span><span class="chip" title="Browsers seen in the last hour">${stN(res.hour)} in the last hour</span>`;
+const k = x => ({ o: x.c.o || 0, n: x.c.new || 0, t: stSum(x.c, 't:'), p: stSum(x.g, 'p|'), gs: stSum(x.g, 's|'), d: stSum(x.d), q: stSum(x.q), vd: x.c.vd || 0 });
+const A1 = k(a), B1 = b ? k(b) : null, P = (f) => B1 ? B1[f] : null;
+const per = (x, y) => y ? (x / y) : 0;
+const kpis = `<div class="stiles">
+${stKpi('Opens', stN(A1.o), A1.o, P('o'), 'Every time Classboard, the library site, the homepage or the install page was opened')}
+${stKpi('Unique visitors', stN(ru.u), ru.u, rp && rp.u, 'Different browsers. One person on two computers counts twice.')}
+${stKpi('New visitors', stN(A1.n), A1.n, P('n'), 'Browsers opening Classboard for the very first time')}
+${stKpi('Returning visitors', stN(Math.max(0, ru.u - A1.n)), Math.max(0, ru.u - A1.n), rp ? Math.max(0, rp.u - B1.n) : null, 'Unique visitors who had been here before this period')}
+${stKpi('Opens per visitor', per(A1.o, ru.u).toFixed(1), per(A1.o, ru.u), rp ? per(B1.o, rp.u) : null)}
+${stKpi('Time spent', stDur(A1.t), A1.t, P('t'), 'Time Classboard or the website was open and on screen')}
+${stKpi('Avg time per open', stDur(per(A1.t, A1.o)), per(A1.t, A1.o), B1 ? per(B1.t, B1.o) : null)}
+${stKpi('Avg time per visitor', stDur(per(A1.t, ru.u)), per(A1.t, ru.u), rp ? per(B1.t, rp.u) : null)}
+${stKpi('Game plays', stN(A1.p), A1.p, P('p'), 'Times a game was opened')}
+${stKpi('Time in games', stDur(A1.gs), A1.gs, P('gs'))}
+${stKpi('Study opens', stN(A1.d), A1.d, P('d'), 'Study guides, tests and worksheets opened')}
+${stKpi('Searches', stN(A1.q), A1.q, P('q'), 'Searches people finished typing')}
+</div>`;
+let main;
+if (span.hourly) {
+const hrs = Array.from({ length: 24 }, (_, h) => a.c['hr:' + String(h).padStart(2, '0')] || 0);
+main = `<div class="card adm"><h2>Opens by hour<span>${esc(stDayName(span.cur[0]))} · Pacific time</span></h2>${stCols(hrs, ['12am', '6am', '12pm', '6pm', '11pm'], (h, v) => stHour(h) + ': ' + stN(v) + ' opens', 160)}</div>`;
+} else {
+const M = st.metric, D = st.data.days;
+const val = d => { const x = D[d] || { c: {}, g: {}, d: {}, u: 0 }; return M === 'u' ? x.u || 0 : M === 't' ? Math.round(stSum(x.c || {}, 't:') / 60) : M === 'p' ? stSum(x.g || {}, 'p|') : M === 'd' ? stSum(x.d || {}) : (x.c || {}).o || 0; };
+const unit = { o: 'opens', u: 'visitors', t: 'minutes', p: 'plays', d: 'study opens' }[M];
+const vals = span.cur.map(val), n = span.cur.length, lab = [span.cur[0], span.cur[Math.floor(n / 2)], span.cur[n - 1]].map(d => new Date(Date.parse(d)).toLocaleDateString([], { timeZone: 'UTC', month: 'short', day: 'numeric' }));
+main = `<div class="card adm"><h2>Every day<span>${esc(unit)} per day · Pacific time</span></h2>
+<div class="arow" style="margin-top:0;margin-bottom:12px"><div class="seg mini">${[['o', 'Opens'], ['u', 'Visitors'], ['t', 'Time'], ['p', 'Game plays'], ['d', 'Study opens']].map(([m, l]) => `<button data-act="adm-stmetric" data-m="${m}" class="${M === m ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+${stCols(vals, lab, (i, v) => stDayName(span.cur[i]) + ': ' + stN(v) + ' ' + unit)}</div>`;
+}
+const wOpens = stGroup(a.c, 'w:', x => x.split('|')[0]), wTime = stGroup(a.c, 't:'), hostRows = Object.entries(stGroup(a.c, 'w:', x => x.split('|').slice(1).join('|'))).map(([h, n]) => [h === '-' ? 'New tab (about:blank)' : h, n, /instructure\.com$/.test(h) ? 'Canvas' : '']);
+const where = `<div class="sgrid"><div class="card adm"><h2>Where it was opened<span>opens · visitors · time</span></h2>
+${Object.keys(ST_WHERE).filter(m => wOpens[m] || ru.um[m]).map(m => `<div class="sbr"><span class="snm"><span class="t">${ST_WHERE[m]}</span><span class="sub">${stN(ru.um[m])} visitors · ${stDur(wTime[m])}</span></span><span class="sbt"><i style="width:${Math.max(1.5, (wOpens[m] || 0) / Math.max(1, ...Object.values(wOpens)) * 100)}%"></i></span><b>${stN(wOpens[m])}</b><span class="spc">${stPct(wOpens[m] || 0, A1.o)}</span></div>`).join('') || '<p class="sub sempty">Nothing yet.</p>'}</div>
+<div class="card adm"><h2>Links and sites<span>opens by address</span></h2>${stList('host', hostRows, { n: 6 })}</div></div>`;
+const dv = stGroup(a.c, 'u:', x => x.split('|')[0]), os = stGroup(a.c, 'u:', x => x.split('|')[1]), br = stGroup(a.c, 'u:', x => x.split('|')[2]);
+const devices = `<div class="sgrid three"><div class="card adm"><h2>Devices</h2>${stList('dev', Object.entries(dv).map(([x, n]) => [ST_DEV[x] || x, n]))}</div>
+<div class="card adm"><h2>Systems</h2>${stList('os', Object.entries(os).map(([x, n]) => [ST_OS[x] || x, n]))}</div>
+<div class="card adm"><h2>Browsers</h2>${stList('br', Object.entries(br).map(([x, n]) => [ST_BR[x] || x, n]))}</div></div>`;
+let when = '';
+if (!span.hourly) {
+const hrs = Array.from({ length: 24 }, (_, h) => a.c['hr:' + String(h).padStart(2, '0')] || 0), wk = [0, 0, 0, 0, 0, 0, 0], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+span.cur.forEach(d => { const x = st.data.days[d]; if (x && x.c) wk[(new Date(Date.parse(d)).getUTCDay() + 6) % 7] += x.c.o || 0; });
+when = `<div class="sgrid"><div class="card adm"><h2>Busiest hours<span>opens · Pacific time</span></h2>${stCols(hrs, ['12am', '6am', '12pm', '6pm', '11pm'], (h, v) => stHour(h) + ': ' + stN(v) + ' opens', 120)}</div>
+<div class="card adm"><h2>Busiest days<span>opens</span></h2>${stCols(wk, WD, (i, v) => WD[i] + ': ' + stN(v) + ' opens', 120)}</div></div>`;
+}
+const people = `<div class="sgrid"><div class="card adm"><h2>Coming back<span>gap since their last visit</span></h2>${stList('gap', ST_GAP.map(([x, l]) => [l, a.c['rt:' + x] || 0]), { keep: true, empty: 'No returning visitors yet.' })}
+<p class="sub wrap snote">${stN(A1.n)} new · ${stN(stSum(a.c, 'rt:'))} came back · counted once per visitor per day</p></div>
+<div class="card adm"><h2>How long they’ve used it<span>days since their first visit</span></h2>${stList('age', ST_AGE.map(([x, l]) => [l, a.c['ag:' + x] || 0]), { keep: true })}</div></div>`;
+const views = Object.entries(stGroup(a.c, 'c:v.')).map(([v, n]) => [ST_VIEW[v] || v, n]);
+const tabs = `<div class="card adm"><h2>Pages people open<span>sidebar tabs, counted each time someone goes to one</span></h2>${stList('views', views, { n: 14 })}</div>`;
+const gp = stGroup(a.g, 'p|'), gsec = stGroup(a.g, 's|'), gameName = id => { const p = PACK.find(x => x.id === id); return p ? p.name : pretty(id.split('/').filter(x => !/^index\.html?$/i.test(x)).pop().replace(/\.html?$/i, '')); };
+const gIds = [...new Set([...Object.keys(gp), ...Object.keys(gsec)])];
+const byTime = st.gsort === 't';
+const gRows = gIds.map(id => [gameName(id), byTime ? gsec[id] || 0 : gp[id] || 0, byTime ? stN(gp[id] || 0) + ' plays' : stDur(gsec[id] || 0) + ' played', (gp[id] ? stDur((gsec[id] || 0) / gp[id]) + ' per play' : '')]);
+const games = `<div class="card adm"><h2>Top games<span>${stN(gIds.length)} different games played</span></h2>
+<div class="arow" style="margin-top:0;margin-bottom:10px"><div class="seg mini"><button data-act="adm-stgsort" data-s="p" class="${byTime ? '' : 'on'}">By plays</button><button data-act="adm-stgsort" data-s="t" class="${byTime ? 'on' : ''}">By time played</button></div></div>
+${stList('games', gRows, { n: 10, fmt: byTime ? stDur : stN, empty: 'No games played yet.' })}</div>`;
+const dRows = Object.entries(a.d).map(([id, n]) => { const p = DOCS.find(x => x.id === id); return [p ? p.name : pretty(id.split('/').pop().replace(/\.[a-z0-9]+$/i, '')), n, p ? p.cls : pretty(id.split('/')[1] || '')]; });
+const study = `<div class="card adm"><h2>Top study resources<span>${stN(dRows.length)} different resources opened</span></h2>${stList('docs', dRows, { n: 10, empty: 'No study resources opened yet.' })}</div>`;
+const KIND = { g: 'Games search', s: 'Study search', o: 'Search box' }, qs = {}, miss = {};
+Object.entries(a.q).forEach(([f, n]) => { const i = f.indexOf('|'), kd = f[0], no = f[1] === '!', text = f.slice(i + 1), key = kd + '|' + text; qs[key] = (qs[key] || 0) + n; if (no) miss[key] = (miss[key] || 0) + n; });
+const qRow = (m) => Object.entries(m).map(([key, n]) => ['“' + key.slice(2) + '”', n, KIND[key[0]]]);
+const search = `<div class="sgrid"><div class="card adm"><h2>Top searches</h2>${stList('q', qRow(qs), { n: 10, empty: 'No searches yet.' })}</div>
+<div class="card adm"><h2>Searched but not found<span>ideas for what to add next</span></h2>${stList('miss', qRow(miss), { n: 10, empty: 'Every search found something.' })}</div></div>`;
+const acts = stGroup(a.c, 'c:'), rate = [1, 2, 3, 4, 5].map(n => acts['rate.' + n] || 0), rated = rate.reduce((x, y) => x + y, 0);
+const actRows = Object.keys(acts).filter(x => !/^v\.|^rate\.[1-5]$/.test(x)).map(x => [ST_ACT[x] || x, acts[x]]);
+if (rated) actRows.push(['Study ratings sent', rated, '', 'average ' + (rate.reduce((s2, n, i) => s2 + n * (i + 1), 0) / rated).toFixed(1) + ' stars']);
+const actions = `<div class="card adm"><h2>Everything else people did<span>buttons, requests, syncing and more</span></h2>${stList('acts', actRows, { n: 12, pct: false, empty: 'Nothing yet.' })}
+${rated ? `<div class="srate">${rate.map((n, i) => `<span data-tip="${i + 1} star${i ? 's' : ''}: ${stN(n)}"><b>${'★'.repeat(i + 1)}</b>${stN(n)}</span>`).join('')}</div>` : ''}</div>`;
+const foot = `<p class="sub wrap snote">Tracking since ${res.start ? esc(stDayName(res.start)) : 'today'} · ${stN(res.ever)} unique visitors ever · updated ${esc(new Date(st.data.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}.
+Counts only: each browser gets a random id, nothing about who people are. Canvas users show up once they accept the update. Computers with Admin unlocked (like this one) aren’t counted.</p>`;
+return head(live) + kpis + main + where + devices + when + people + tabs + games + study + search + actions + foot;
+}
 function aActivity() {
 if (!A.log && !A.logErr) loadLog();
 return `<div class="card adm"><h2>Recent changes<span>the last 20 saves to the repo</span></h2>
@@ -2829,7 +3131,7 @@ async function adminAct(d, t) {
 const doc = d.path && DOCS.find(x => x.id === d.path);
 const game = d.id && toPack(d.id);
 switch (d.act) {
-case 'adm-tab': A.tab = d.t; A.arm = null; A.edit = null; if (d.t === 'activity') A.log = null, A.logErr = ''; return renderMain(true);
+case 'adm-tab': A.tab = d.t; A.arm = null; A.edit = null; if (d.t === 'activity') A.log = null, A.logErr = ''; if (d.t === 'stats' && A.st.data && !A.st.busy && Date.now() - A.st.data.at > 6e4) loadStats(); return renderMain(true);
 case 'adm-cancel': A.edit = null; A.arm = null; return renderMain(true);
 case 'adm-publish': return aRun('Publishing', publishSite);
 case 'adm-discard': S.draft = clone(SITE); A.msg = { text: 'Changes discarded.', cls: '' }; applySite(); return renderMain(true);
@@ -2839,6 +3141,11 @@ case 'adm-testkey': return aRun('Testing the key', async () => { await ghHead();
 case 'adm-lock': store.set('admin', false); paintAdminLink(); S.draft = null; applySite(); return go(isCanvas ? 'home' : 'games');
 case 'adm-json': try { S.draft = fixSite(JSON.parse(root.querySelector('[data-sitejson]').value)); A.msg = { text: 'Applied. Publish to save it for everyone.', cls: 'ok' }; } catch (err) { return aSay("That isn't valid JSON: " + err.message, 'err'); } applySite(); return renderMain(true);
 case 'adm-logrefresh': A.log = null; A.logErr = ''; return renderMain(true);
+case 'adm-strange': if (A.st.range !== d.r) { A.st.range = d.r; A.st.data = null; A.st.err = ''; A.st.more = {}; loadStats(); } return renderMain(true);
+case 'adm-strefresh': if (!A.st.busy) loadStats(); return renderMain(true);
+case 'adm-stmetric': A.st.metric = d.m; return renderMain(true);
+case 'adm-stgsort': A.st.gsort = d.s; return renderMain(true);
+case 'adm-stmore': A.st.more[d.k] = !A.st.more[d.k]; return renderMain(true);
 // Study
 case 'adm-addto': A.up = Object.assign({}, A.up, { cat: d.dir, kind: 'file' }); renderMain(true); { const z = root.querySelector('.adrop'); if (z) { z.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' }); z.classList.add('pulse'); } } return;
 case 'adm-upload': {
@@ -3056,8 +3363,8 @@ root.addEventListener('click', e => {
 const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
 if (!t) return;
 const d = t.dataset, s = S.draft;
-if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) openLink(b.link); return; }
-if (d.bclose) { if (!S.draft) store.set('bannersClosed', [...store.get('bannersClosed', []).filter(x => x !== d.bclose), d.bclose].slice(-50)); paintBanners(); return; }
+if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) { stat('banner.click'); openLink(b.link); } return; }
+if (d.bclose) { stat('banner.close'); if (!S.draft) store.set('bannersClosed', [...store.get('bannersClosed', []).filter(x => x !== d.bclose), d.bclose].slice(-50)); paintBanners(); return; }
 if (d.act && d.act.startsWith('adm-') && !['adm-addb', 'adm-rmb', 'adm-bup', 'adm-bdup', 'adm-apv', 'adm-aagain', 'adm-addl', 'adm-rml', 'adm-lup'].includes(d.act)) { if (!/del$/.test(d.act)) A.arm = null; adminAct(d, t); return; }
 if (!s) return;
 const pair = v => { const k = v.indexOf(':'); return [Number(v.slice(0, k)), v.slice(k + 1)]; };
@@ -3196,6 +3503,7 @@ return `<div class="card lks-card"><h2>Classboard links<span>${list.length} ${li
 <button class="btn sm" data-lcopy="${esc(u)}">Copy</button><a class="btn sm pri" href="${esc(u)}/" target="_blank" rel="noopener">${I.ext}Open</a></div>`).join('')}</div></div>`;
 }
 async function copyLink(b) {
+stat('link.copy');
 const u = b.dataset.lcopy, t = document.createElement('textarea');
 t.value = u; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; root.appendChild(t); t.select();
 let ok = false;
@@ -3320,7 +3628,7 @@ function omniClose() { $('.odrop').hidden = true; }
 const omniBox = $('[data-omni]');
 omniBox.addEventListener('focus', () => { S.omniFrom = omniBox.value; S.omniSel = 0; omniBox.select(); loadLib(); paintOmni(); });
 omniBox.addEventListener('blur', () => { omniClose(); omniBox.value = currentAddr(); });
-omniBox.addEventListener('input', () => { S.omniFrom = null; S.omniSel = 0; paintOmni(); });
+omniBox.addEventListener('input', () => { S.omniFrom = null; S.omniSel = 0; paintOmni(); statSearch('o', omniBox.value, (S.omni || []).length); });
 $('.odrop').addEventListener('mousedown', e => e.preventDefault());
 $('.odrop').addEventListener('click', e => { const it = e.target.closest('[data-oi]'); if (it) omniOpen(Number(it.dataset.oi)); });
 $('.odrop').addEventListener('mousemove', e => {
@@ -3336,6 +3644,7 @@ if (n) { S.omniSel = (S.omniSel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; pain
 } else if (e.key === 'Enter') {
 e.preventDefault();
 const v = omniBox.value, sel = S.omniSel || 0;
+clearTimeout(searchT.o);
 sealed(v).then(ok => { if (ok) { omniBox.blur(); omniClose(); openAdmin(); } else omniOpen(sel); });
 }
 else if (e.key === 'Escape') { e.preventDefault(); omniBox.blur(); omniClose(); omniBox.value = currentAddr(); }
@@ -3349,11 +3658,12 @@ if (why) { S.rep.why = why.dataset.why; root.querySelectorAll('[data-why]').forE
 const t = e.target.closest('[data-go],[data-course],[data-done],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
 if (!t) return;
 const d = t.dataset;
+if (d.act && ST_ACTS[d.act]) stat(ST_ACTS[d.act]);
 const toReq = sel => { const el = root.querySelector(sel) || root.querySelector('[data-req="scls"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' }); el.focus({ preventScroll: true }); } };
 if (d.docnew) {
 const p = DOCS.find(x => x.id === d.docnew);
 store.set('recentDocs', [{ id: d.docnew, at: Date.now() }, ...store.get('recentDocs', []).filter(x => x.id !== d.docnew)].slice(0, 6));
-if (!p || !openBlank(p)) openDoc(d.docnew);
+if (p && openBlank(p)) { statDoc(d.docnew); stat('doc.newtab'); } else openDoc(d.docnew);
 }
 else if (d.dockey) openDoc(d.dockey, true);
 else if (d.rstar) { S.rate = { id: S.doc, stars: Number(d.rstar), text: S.rate && S.rate.id === S.doc ? S.rate.text : '', focus: !(S.rate && S.rate.stars) }; paintRate(); }
@@ -3458,7 +3768,7 @@ paintSched();
 return;
 }
 if (!e.target.matches('[data-search]')) return;
-if (S.view === 'study') { S.sq = e.target.value; filterStudy(); } else { S.q = e.target.value; filterGames(); }
+if (S.view === 'study') { S.sq = e.target.value; statSearch('s', S.sq, filterStudy()); } else { S.q = e.target.value; statSearch('g', S.q, filterGames()); }
 });
 function onKey(e) {
 const down = e.type === 'keydown', study = S.view === 'study';
@@ -3516,6 +3826,7 @@ e.stopPropagation();
 }
 const tick = () => {
 const n = new Date();
+if (document.visibilityState === 'visible') ST.t++;
 if (S.view === 'play' && S.game && document.visibilityState === 'visible') {
 playPending += 1000;
 if (playPending >= 15000) { flushPlay(); const el = root.querySelector('.gbar .ptime'); if (el) el.textContent = ptimeText(); }
@@ -3543,6 +3854,7 @@ window.addEventListener('message', onDocMsg);
 root.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rtext]') && S.rate) S.rate.text = e.target.value; });
 function close() {
 flushPlay();
+statStop();
 if (zqSync) zqSync.closed();
 clearTimeout(refreshT);
 window.removeEventListener('storage', onStorage);
@@ -3802,6 +4114,7 @@ const b = $('.zbar');
 if (!b) return;
 b.hidden = !zqSync || zqSync.joined() || !!S.zqLater;
 if (justDone) {
+stat('sync.done');
 const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
 t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is synced</b>Your progress is the same here and on the Classboard website.</span>`;
 $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
@@ -3840,12 +4153,26 @@ window.addEventListener('storage', onStorage);
 document.addEventListener('visibilitychange', onShown);
 if (LIB) window.__classDashRefresh = refreshFromStore;
 root.addEventListener('click', e => { const b = e.target.closest('[data-lcopy]'); if (b) copyLink(b); });
+{
+const hideTip = () => { const t = root.querySelector('.sttip'); if (t) t.hidden = true; };
+root.addEventListener('mouseover', e => {
+const el = e.target.closest && e.target.closest('[data-tip]');
+if (!el) return hideTip();
+let t = root.querySelector('.sttip');
+if (!t) { t = document.createElement('div'); t.className = 'sttip'; t.setAttribute('role', 'tooltip'); $('.bd').appendChild(t); }
+const m = el.classList.contains('sbw') && el.querySelector('i') && el.querySelector('i').offsetHeight ? el.querySelector('i') : el, r = m.getBoundingClientRect();
+t.textContent = el.dataset.tip; t.hidden = false;
+t.style.left = Math.min(innerWidth - 120, Math.max(120, r.left + r.width / 2)) + 'px'; t.style.top = r.top + 'px';
+});
+root.addEventListener('scroll', hideTip, true);
+}
 if (zqSync) {
 zqSync.ui = zqBar; zqSync.onChange = refreshFromStore; zqSync.opened();
 // opening the bookmark counts as a click, so the Connect window can open by itself on Canvas
 if (isCanvas && zqSync.canAsk() && (!navigator.userActivation || navigator.userActivation.isActive)) zqConnect(true);
 }
 if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCanvas && !LIB ? 'home' : 'games';
+statOpen(S.view);
 tick();
 applyPrefs();
 paintAdminLink();
