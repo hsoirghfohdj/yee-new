@@ -34,7 +34,7 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Add your own to-dos on the To-Do page, like “bring permission slip”. New grades get a dot so you can see what changed since last time, and the GPA tile has a Weighted switch (+1 for AP and Honors).';
+const WHATSNEW = 'Click any assignment or grade to open it right in Classboard: the instructions, your work, your score, the rubric and teacher comments, all on one page. Ctrl-click still opens it in Canvas.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
@@ -144,7 +144,7 @@ const S = {
 view: startView(), back: 'classes', seg: 'all',
 loading: false, error: null, loadedAt: null,
 me: null, courses: [], work: [], grades: [], ann: [],
-done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null,
+done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null, asg: null, asgFrom: 'home', asgCache: {}, asgUrl: {},
 game: null,
 lib: store.get('lib', null), libLoading: false, libError: null, libTried: 0, q: '', cat: 'All',
 lunch: store.get('lunch', 1), schedKey: null,
@@ -421,6 +421,57 @@ a.row:hover,.row.click:hover{background:var(--p2);border-radius:10px;border-top-
 .tdx{all:unset;cursor:pointer;flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--mu);opacity:.5}
 .tdx:hover,.tdx:focus-visible{opacity:1;color:var(--bad);background:var(--p2)}
 .tdx svg{width:14px;height:14px}
+.asgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.asgtop .btn svg,.asgcta svg{width:14px;height:14px}
+.ch .t.asgt{font-size:20px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.ch .sub a{color:var(--act);cursor:pointer}
+.asgchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.asgfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px 20px;margin-bottom:16px}
+.asgfacts .k{font-size:12px;color:var(--mu);font-weight:550}
+.asgfacts .v{font-size:14px;font-weight:650;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asgwarn{display:flex;gap:10px;align-items:center;margin-bottom:16px;color:var(--wn);font-size:13px}
+.asgwarn svg{width:16px;height:16px;flex:none}
+.asgcta{margin-top:12px}
+.asub{font-size:13px;font-weight:600;margin-bottom:2px}
+.adesc{font-size:14px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere}
+.adesc p,.adesc ul,.adesc ol,.adesc table,.adesc blockquote,.adesc pre{margin:0 0 .8em}
+.adesc ul,.adesc ol{padding-left:1.4em}
+.card .adesc h1,.card .adesc h2,.card .adesc h3,.card .adesc h4,.card .adesc h5{display:block;font-size:15px;font-weight:700;color:var(--tx);text-transform:none;letter-spacing:0;margin:1em 0 .4em}
+.card .adesc h1{font-size:17px}
+.adesc>:first-child{margin-top:0}
+.adesc>:last-child{margin-bottom:0}
+.adesc a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.adesc img{max-width:100%;height:auto;border-radius:6px}
+.adesc img[data-eq]{background:#fff;padding:1px 3px;border-radius:3px;vertical-align:middle}
+.adesc table{border-collapse:collapse;display:block;max-width:100%;overflow-x:auto}
+.adesc td,.adesc th{border:1px solid var(--ln);padding:6px 8px;vertical-align:top}
+.adesc iframe,.adesc video{max-width:100%;border:0;border-radius:8px}
+.adesc pre,.adesc code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--p2);border-radius:6px}
+.adesc pre{padding:10px;white-space:pre-wrap}
+.adesc hr{border:0;border-top:1px solid var(--ln);margin:1em 0}
+.adesc blockquote{padding-left:12px;border-left:3px solid var(--p3);color:var(--mu)}
+.adesc.abox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--p2);font-size:13px}
+.afile{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:var(--p2);margin-top:8px}
+.afile:hover{background:var(--p3)}
+.afile svg{width:16px;height:16px;color:var(--act);flex:none}
+.afile .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcr{padding:12px 0;border-top:1px solid var(--ln)}
+.rcr:first-of-type{border-top:0;padding-top:2px}
+.rch{display:flex;gap:12px;align-items:flex-start}
+.rch .t{white-space:normal}
+.rpts{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.rrts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rrt{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--p2);color:var(--mu);border:1px solid transparent}
+.rrt b{color:var(--tx);margin-right:5px}
+.rrt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--tx)}
+.rcm{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--p2);white-space:pre-wrap}
+.cmt{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--ln)}
+.cmt:first-of-type{border-top:0;padding-top:2px}
+.cmt .t{white-space:normal}
+.cmt .t .sub{display:inline;font-weight:500;margin-left:4px}
+.cav{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;color:#0b0a10;background:var(--ac);overflow:hidden}
+.cav img{width:100%;height:100%;object-fit:cover}
+.ctx{font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
 .gnew{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
 .card h2 .gnc{color:var(--act);font-weight:650}
 .gpsw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mu);vertical-align:middle}
@@ -873,7 +924,8 @@ const ms = new Date(iso) - Date.now(), a = Math.abs(ms), h = a / 36e5;
 const s = h < 1 ? Math.max(1, Math.round(a / 6e4)) + 'm' : h < 48 ? Math.round(h) + 'h' : Math.round(h / 24) + 'd';
 return ms < 0 ? s + ' ago' : 'in ' + s;
 };
-const link = (url, cls, inner) => url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+const link = (url, cls, inner, extra = '') => url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener"${extra}>${inner}</a>` : `<div class="${cls}"${extra}>${inner}</div>`;
+const asgAt = (cid, aid) => cid && aid ? ` data-asg="${Number(cid)}:${Number(aid)}"` : '';
 const empty = t => `<div class="empty">${t}</div>`;
 const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7], [77, 'C+', 2.3], [73, 'C', 2], [70, 'C-', 1.7], [67, 'D+', 1.3], [63, 'D', 1], [60, 'D-', 0.7], [-1e9, 'F', 0]];
 const letterOf = s => LETTERS.find(l => s >= l[0]);
@@ -993,7 +1045,8 @@ work.set(p.plannable_type + ':' + p.plannable_id, {
 key: p.plannable_type + ':' + p.plannable_id, title: pl.title || pl.name || 'Untitled', type: p.plannable_type,
 due: pl.due_at || pl.todo_date || p.plannable_date, url: p.html_url, course: c, courseName: c ? c.name : (p.context_name || 'Personal'),
 points: pl.points_possible, submitted: !!sb.submitted, graded: !!sb.graded, missing: !!sb.missing, late: !!sb.late, excused: !!sb.excused,
-cdone: !!(p.planner_override && p.planner_override.marked_complete)
+cdone: !!(p.planner_override && p.planner_override.marked_complete),
+aid: p.plannable_type === 'assignment' ? p.plannable_id : pl.assignment_id || null
 });
 });
 missing.forEach(a => {
@@ -1001,13 +1054,14 @@ const k = 'assignment:' + a.id;
 const same = work.get(k) || [...work.values()].find(w => w.title === a.name && w.course && w.course.id === Number(a.course_id));
 if (same) { same.missing = true; return; }
 const c = byId(a.course_id);
-if (c) work.set(k, { key: k, title: a.name, type: 'assignment', due: a.due_at, url: a.html_url, course: c, courseName: c.name, points: a.points_possible, missing: true });
+if (c) work.set(k, { key: k, title: a.name, type: 'assignment', due: a.due_at, url: a.html_url, course: c, courseName: c.name, points: a.points_possible, missing: true, aid: a.id });
 });
 S.work = [...work.values()].concat(mineItems());
 refreshOpen();
 S.grades = stream.filter(s => s.type === 'Submission' && s.score != null && byId(s.course_id)).map(s => ({
 title: (s.assignment && s.assignment.name) || s.title, course: byId(s.course_id), score: s.score,
-points: s.assignment && s.assignment.points_possible, grade: s.grade, url: s.html_url, at: s.graded_at || s.updated_at
+points: s.assignment && s.assignment.points_possible, grade: s.grade, url: s.html_url, at: s.graded_at || s.updated_at,
+aid: s.assignment_id || (s.assignment && s.assignment.id) || null
 })).sort((a, b) => new Date(b.at) - new Date(a.at));
 if (S.gradeSince == null) S.gradeSince = store.get('gradeSeen', 0) || Date.now() - 2 * DAY;
 S.grades.forEach(g => { g.isNew = +new Date(g.at) > S.gradeSince; });
@@ -1051,13 +1105,13 @@ if (!document.getElementById('classboard-font')) { const fl = document.createEle
 const $ = s => root.querySelector(s);
 $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
-const navOf = v => v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
+const navOf = v => v === 'asg' ? navOf(S.asgFrom === 'asg' ? 'home' : S.asgFrom) : v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
 function paintChrome() {
 const overdue = S.work.filter(x => x.open && x.due && new Date(x.due) < Date.now()).length;
 $('.nav').innerHTML = shownNav().map(([v, label, icon]) => `<button data-go="${v}" class="${navOf(S.view) === v ? 'on' : ''}">${icon}${label}${v === 'todo' && overdue ? `<span class="badge">${overdue}</span>` : ''}</button>`).join('');
-const c = S.view === 'course' && byId(S.courseId), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
-$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : (NAV.find(n => n[0] === S.view) || [, ''])[1];
+const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
+$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
 root.querySelectorAll('[data-act="admin"]').forEach(b => b.classList.toggle('on', S.view === 'admin'));
 $('.qsw').title = 'Jump to a Canvas assignment' + (P.qsKey ? ' (' + keyLabel(P.qsKey) + ')' : '');
@@ -1092,7 +1146,7 @@ else if (v === 'read') { ct.innerHTML = vRead(); startDoc(ct, S.doc); }
 else if (v === 'schedule') ct.innerHTML = vSchedule();
 else if (!isCanvas) ct.innerHTML = vNoCanvas();
 else if (!S.loadedAt) ct.innerHTML = S.error ? vError() : '<div class="spin"></div>';
-else ct.innerHTML = { home: vHome, todo: vTodo, grades: vGrades, classes: vClasses, calendar: vCal, course: vCourse }[v]();
+else ct.innerHTML = { home: vHome, todo: vTodo, grades: vGrades, classes: vClasses, calendar: vCal, course: vCourse, asg: vAsg }[v]();
 ct.scrollTop = keepScroll ? top : 0;
 if (tdKeep) { const el = $(tdKeep); if (el) el.focus(); }
 if ((v === 'home' || v === 'grades') && S.loadedAt && S.grades.length) { const at = +new Date(S.grades[0].at) || 0; if (at > store.get('gradeSeen', 0)) store.set('gradeSeen', at); }
@@ -1117,13 +1171,13 @@ const st = status(x), canCheck = check && !x.submitted && !x.graded && !x.excuse
 const box = !check ? '' : canCheck ? `<button class="cb ${x.local ? 'on' : ''}" data-done="${esc(x.key)}" title="${x.local ? 'Mark as not done' : 'Mark as done'}">${x.local ? I.tick : ''}</button>` : '<span class="cbx"></span>';
 const del = check && x.mine ? `<button type="button" class="tdx" data-tddel="${esc(x.mine)}" title="Delete this to-do" aria-label="Delete this to-do">${I.x}</button>` : '';
 return `<div class="row">${box}<span class="dot" style="background:${x.course ? esc(x.course.color) : x.mine ? 'var(--ac)' : 'var(--mu)'}"></span>
-${link(x.url, 'grow', `<div class="t">${esc(x.title)}</div><div class="sub">${esc(x.courseName)}${x.points ? ' · ' + fmtNum(x.points) + ' pts' : ''}</div>`)}
+${link(x.url, 'grow', `<div class="t">${esc(x.title)}</div><div class="sub">${esc(x.courseName)}${x.points ? ' · ' + fmtNum(x.points) + ' pts' : ''}</div>`, x.course ? asgAt(x.course.id, x.aid) : '')}
 ${del}<span class="chip ${st[0]}">${st[1]}</span><div class="due">${fmtDue(x.due, x.mine)}<div class="sub">${x.mine ? '' : rel(x.due)}</div></div></div>`;
 }
 const gradeRow = g => {
 const pct = g.points ? g.score / g.points * 100 : null;
 return link(g.url, 'row', `<span class="dot" style="background:${esc(g.course.color)}"></span><div class="grow"><div class="t">${esc(g.title)}</div><div class="sub">${esc(g.course.name)} · ${rel(g.at)}</div></div>${g.isNew ? '<span class="gnew" title="New since your last visit"></span>' : ''}
-<div class="gr"><div class="t" style="color:${scoreColor(pct)}">${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}</div><div class="sub">${pct == null ? esc(g.grade || '') : Math.round(pct) + '%'}</div></div>`);
+<div class="gr"><div class="t" style="color:${scoreColor(pct)}">${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}</div><div class="sub">${pct == null ? esc(g.grade || '') : Math.round(pct) + '%'}</div></div>`, asgAt(g.course.id, g.aid));
 };
 const annRow = a => link(a.url, 'row ann', `<span class="dot" style="background:${a.course ? esc(a.course.color) : 'var(--mu)'}"></span><div class="grow"><div class="t">${esc(a.title)}</div><div class="sub">${esc(a.course ? a.course.name : '')}${a.author ? ' · ' + esc(a.author) : ''} · ${rel(a.at)}</div><div class="sub" style="margin-top:2px">${esc(a.text)}</div></div>`);
 // Weighted GPA: +1 for AP and Honors classes (not Pre-AP), going by the class name
@@ -1233,7 +1287,7 @@ const row = a => {
 const s = a.submission || {}, pct = s.score != null && a.points_possible ? s.score / a.points_possible * 100 : null, d = a.due_at ? new Date(a.due_at) : null;
 const st = s.excused ? ['', 'Excused'] : s.score != null && s.workflow_state === 'graded' ? ['gd', 'Graded'] : s.missing ? ['bad', 'Missing']
 : s.submitted_at ? (s.late ? ['wn', 'Late'] : ['ac', 'Submitted']) : offline(a) ? ['', 'In class'] : d && d < now ? ['bad', 'Overdue'] : ['', 'To do'];
-return `<div class="row">${link(a.html_url, 'grow', `<div class="t">${esc(a.name)}</div><div class="sub">${fmtDue(a.due_at)}${a.points_possible ? ' · ' + fmtNum(a.points_possible) + ' pts' : ''}</div>`)}
+return `<div class="row">${link(a.html_url, 'grow', `<div class="t">${esc(a.name)}</div><div class="sub">${fmtDue(a.due_at)}${a.points_possible ? ' · ' + fmtNum(a.points_possible) + ' pts' : ''}</div>`, asgAt(c.id, a.id))}
 <span class="chip ${st[0]}">${st[1]}</span><div class="gr"><div class="t" style="color:${scoreColor(pct)}">${s.score != null ? fmtNum(s.score) + (a.points_possible ? '/' + fmtNum(a.points_possible) : '') : '—'}</div><div class="sub">${pct == null ? '' : Math.round(pct) + '%'}</div></div></div>`;
 };
 const up = A.filter(a => !a.due_at || new Date(a.due_at) >= now).sort((a, b) => (a.due_at ? +new Date(a.due_at) : 9e15) - (b.due_at ? +new Date(b.due_at) : 9e15));
@@ -1252,6 +1306,135 @@ return `<button class="btn" data-go="${S.back}">← Back</button>
 <div class="card"><h2>Needs work</h2>${todo.map(x => workRow(x)).join('') || empty('Nothing due for this class')}</div>
 <div class="card"><h2>Announcements</h2>${ann.map(annRow).join('') || empty('No recent announcements')}</div></div></div>`;
 }
+// Classboard's own assignment page: everything Canvas has on one assignment (instructions, your submission,
+// score, rubric, teacher comments), opened from grades, to-dos, class pages and the calendar.
+function openAsg(key, url) {
+if (url) S.asgUrl[key] = url;
+if (S.view !== 'asg') S.asgFrom = S.view;
+S.asg = key;
+if (S.asgCache[key] && S.asgCache[key].error) delete S.asgCache[key];
+go('asg');
+}
+function loadAsg(key) {
+const [cid, aid] = key.split(':'), base = '/api/v1/courses/' + cid + '/assignments/' + aid;
+S.asgCache[key] = { loading: true };
+Promise.all([
+api(base + '?include[]=submission&include[]=score_statistics'),
+api(base + '/submissions/self?include[]=submission_comments&include[]=rubric_assessment').catch(() => null)
+]).then(([a, sub]) => { S.asgCache[key] = { a, s: sub || a.submission || {} }; })
+.catch(e => { S.asgCache[key] = { error: e.message || String(e) }; })
+.then(() => { if (S.view === 'asg' && S.asg === key) renderMain(true); });
+}
+// teacher-written HTML from Canvas, made safe to show inside Classboard (no scripts, styles, handlers or page colours)
+function cleanHtml(html) {
+let box;
+try { box = new DOMParser().parseFromString(String(html || ''), 'text/html').body; } catch (e) { return esc(plain(html)); }
+if (!box) return '';
+box.querySelectorAll('script,style,link,meta,base,object,embed,form,input,button,textarea,select,frame,frameset,noscript,template').forEach(el => el.remove());
+box.querySelectorAll('*').forEach(el => {
+[...el.attributes].forEach(at => {
+const n = at.name.toLowerCase();
+if (n.startsWith('on') || n === 'srcdoc' || n === 'id' || n === 'bgcolor' || (n === 'color' && el.tagName === 'FONT') || (/^(href|src|xlink:href|action|formaction|poster|background)$/.test(n) && /^\s*(javascript|vbscript|data:(?!image\/))/i.test(at.value))) el.removeAttribute(at.name);
+});
+if (el.classList.contains('equation_image')) el.setAttribute('data-eq', '');
+el.removeAttribute('class');
+if (el.style) ['color', 'background', 'background-color', 'background-image', 'position', 'z-index', 'font-family'].forEach(k => el.style.removeProperty(k));
+if (el.tagName === 'A') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+if (el.tagName === 'IFRAME') { const src = el.getAttribute('src') || ''; if (/^(https:\/\/|\/(?!\/))/i.test(src)) el.setAttribute('loading', 'lazy'); else el.remove(); }
+});
+return box.innerHTML.trim();
+}
+const SUBT = { online_upload: 'File upload', online_text_entry: 'Text entry', online_url: 'Website link', media_recording: 'Media recording', online_quiz: 'Quiz', discussion_topic: 'Discussion post', external_tool: 'Outside tool', student_annotation: 'Annotate a document', on_paper: 'On paper', none: 'Nothing online', not_graded: 'Not graded' };
+const fmtSize = b => !b ? '' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+function asgStatus(a, s) {
+const now = Date.now(), d = a.due_at ? new Date(a.due_at) : null, types = a.submission_types || [];
+if (s.excused) return ['', 'Excused'];
+if (s.workflow_state === 'graded' && (s.score != null || s.grade != null)) return ['gd', 'Graded'];
+if (s.workflow_state === 'pending_review') return ['wn', 'Pending review'];
+if (s.missing) return ['bad', 'Missing'];
+if (s.submitted_at) return s.late ? ['wn', 'Late'] : ['ac', 'Submitted'];
+if (types.some(t => t === 'none' || t === 'on_paper' || t === 'not_graded')) return ['', 'In class'];
+if (a.locked_for_user) return ['', 'Locked'];
+if (d && d < now) return ['bad', 'Overdue'];
+if (d && d - now < DAY) return ['wn', 'Due soon'];
+return ['', 'To do'];
+}
+function vAsg() {
+const key = String(S.asg || ''), cid = key.split(':')[0], c = byId(cid), cache = S.asgCache[key];
+if (!cache) loadAsg(key);
+const back = `<button class="btn" data-act="asgback">← Back</button>`, fallback = S.asgUrl[key];
+const top = url => `<div class="asgtop">${back}${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
+if (!cache || cache.loading) return top(fallback) + '<div class="spin"></div>';
+if (cache.error) return top(fallback) + `<div class="card">${empty('Couldn’t load this assignment: ' + esc(cache.error))}</div>`;
+const a = cache.a || {}, s = cache.s || {}, pp = a.points_possible, types = a.submission_types || [], now = Date.now();
+const quiz = !!(a.is_quiz_assignment || a.quiz_id), disc = !!a.discussion_topic;
+const online = types.some(t => !['none', 'on_paper', 'not_graded'].includes(t));
+const st = asgStatus(a, s), pct = s.score != null && pp ? s.score / pp * 100 : null;
+const passFail = a.grading_type === 'pass_fail', letter = /letter_grade|gpa_scale/.test(a.grading_type || '');
+const big = s.excused ? 'EX' : s.score != null ? fmtNum(s.score) + (pp ? '/' + fmtNum(pp) : '') : passFail && s.grade ? (s.grade === 'complete' ? 'Complete' : s.grade === 'incomplete' ? 'Incomplete' : esc(s.grade)) : '—';
+const bigSub = s.excused ? 'excused, doesn’t count' : pct != null ? fmtNum(pct) + '%' + (letter && s.grade ? ' · ' + esc(s.grade) : '') : s.submitted_at ? 'not graded yet' : pp ? fmtNum(pp) + ' points possible' : a.grading_type === 'not_graded' ? 'not graded' : '';
+const chips = [st].concat(s.late && st[1] !== 'Late' && s.submitted_at ? [['wn', 'Late']] : []).concat(s.points_deducted > 0 ? [['bad', '−' + fmtNum(s.points_deducted) + ' late penalty']] : []).concat(a.omit_from_final_grade ? [['', 'Doesn’t count toward your grade']] : []);
+const kind = quiz ? 'Quiz' : disc ? 'Discussion' : 'Assignment';
+const fact = (k, v, sub) => `<div><div class="k">${k}</div><div class="v" title="${esc(String(v).replace(/<[^>]+>/g, ''))}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+const facts = [fact('Due', a.due_at ? fmtDue(a.due_at) : 'No due date', a.due_at ? rel(a.due_at) : '')];
+facts.push(fact('Points', pp ? fmtNum(pp) : '—', passFail ? 'complete / incomplete' : a.grading_type === 'percent' ? 'shown as a percent' : letter ? 'letter grade' : ''));
+facts.push(fact('Turn in', esc(types.map(t => SUBT[t] || t.replace(/_/g, ' ')).join(', ') || '—'), (a.allowed_extensions || []).length ? esc(a.allowed_extensions.map(x => '.' + x).join(' ')) : ''));
+if (online && !quiz && !disc && a.allowed_attempts != null) facts.push(fact('Attempts', `${s.attempt || 0} of ${a.allowed_attempts > 0 ? a.allowed_attempts : 'unlimited'}`, ''));
+if (a.unlock_at && new Date(a.unlock_at) > now) facts.push(fact('Opens', fmtDue(a.unlock_at), rel(a.unlock_at)));
+else if (a.lock_at) facts.push(fact(new Date(a.lock_at) > now ? 'Closes' : 'Closed', fmtDue(a.lock_at), rel(a.lock_at)));
+const ss = a.score_statistics;
+if (ss && ss.mean != null) facts.push(fact('Class average', fmtNum(ss.mean) + (pp ? '/' + fmtNum(pp) : ''), `high ${fmtNum(ss.max)} · low ${fmtNum(ss.min)}`));
+const desc = cleanHtml(a.description);
+const url = a.html_url || fallback;
+// your submission
+let mine = '';
+if (s.submitted_at) {
+const head = `<div class="asub">Turned in ${fmtDue(s.submitted_at)}${s.attempt > 1 ? ' · attempt ' + s.attempt : ''}</div>`;
+let body = '';
+const files = (s.attachments || []).map(f => `<a class="afile" href="${esc(f.url || f.preview_url || url)}" target="_blank" rel="noopener">${I.file}<div class="grow"><div class="t">${esc(f.display_name || f.filename || 'File')}</div><div class="sub">${esc(fmtSize(f.size))}</div></div>${I.ext}</a>`).join('');
+if (files) body = files;
+else if (s.submission_type === 'online_text_entry' && s.body) body = `<div class="adesc abox">${cleanHtml(s.body)}</div>`;
+else if (s.submission_type === 'online_url' && s.url) body = `<a class="afile" href="${esc(s.url)}" target="_blank" rel="noopener">${I.link}<div class="grow"><div class="t">${esc(s.url)}</div></div>${I.ext}</a>`;
+else if (s.submission_type === 'online_quiz') body = `<div class="sub wrap">Quiz submitted.</div>`;
+else if (s.submission_type === 'discussion_topic') body = `<div class="sub wrap">Posted in the discussion.</div>`;
+else if (s.submission_type === 'media_recording') body = `<div class="sub wrap">Media recording. Open it in Canvas to watch.</div>`;
+else if (s.submission_type) body = `<div class="sub wrap">${esc(SUBT[s.submission_type] || 'Submitted')}.</div>`;
+mine = head + body;
+} else if (!online) mine = `<div class="sub wrap">Nothing to turn in online. This one is done in class or on paper.</div>`;
+else if (a.locked_for_user) mine = `<div class="sub wrap">This is locked right now, so it can’t be turned in.</div>`;
+else mine = `<div class="sub wrap">You haven’t turned this in yet.</div><a class="btn pri asgcta" href="${esc(url)}" target="_blank" rel="noopener">${quiz ? 'Take the quiz' : disc ? 'Reply' : 'Submit'} in Canvas ${I.ext}</a>`;
+// rubric
+const ra = s.rubric_assessment || {};
+const rubric = (a.rubric || []).map(cr => {
+const r = ra[cr.id] || {};
+const pick = rt => r.rating_id ? r.rating_id === rt.id : r.points != null && rt.points === r.points;
+return `<div class="rcr"><div class="rch"><div class="grow"><div class="t">${esc(cr.description || 'Criterion')}</div>${cr.long_description ? `<div class="sub wrap">${esc(cr.long_description)}</div>` : ''}</div><div class="rpts">${r.points != null ? fmtNum(r.points) : '–'} / ${fmtNum(cr.points || 0)}</div></div>
+${(cr.ratings || []).length ? `<div class="rrts">${cr.ratings.map(rt => `<span class="rrt${pick(rt) ? ' on' : ''}" title="${esc(rt.long_description || '')}"><b>${fmtNum(rt.points)}</b>${esc(rt.description || '')}</span>`).join('')}</div>` : ''}
+${r.comments ? `<div class="rcm">${esc(r.comments)}</div>` : ''}</div>`;
+}).join('');
+const rTotal = Object.values(ra).reduce((t, r) => t + (r && r.points != null ? r.points : 0), 0);
+// teacher comments
+const cms = (s.submission_comments || []).slice().sort((x, y) => new Date(x.created_at) - new Date(y.created_at));
+const comments = cms.map(m => {
+const who = m.author_name || (m.author && m.author.display_name) || 'Someone', av = m.author && m.author.avatar_image_url;
+const att = (m.attachments || []).map(f => `<a class="afile" href="${esc(f.url)}" target="_blank" rel="noopener">${I.file}<div class="grow"><div class="t">${esc(f.display_name || 'File')}</div></div>${I.ext}</a>`).join('');
+return `<div class="cmt"><span class="cav">${av && !/avatar-50\.png/.test(av) ? `<img src="${esc(av)}" alt="">` : esc(who.trim().charAt(0).toUpperCase())}</span><div class="grow"><div class="t">${esc(who)} <span class="sub">${rel(m.created_at)}</span></div>
+<div class="ctx">${esc(m.comment || '')}</div>${m.media_comment ? `<div class="sub wrap">Voice or video comment. Open in Canvas to play it.</div>` : ''}${att}</div></div>`;
+}).join('');
+return `${top(url)}
+<div class="card ch" style="border-left-color:${c ? esc(c.color) : 'var(--ac)'}"><div class="grow"><div class="t asgt">${esc(a.name || 'Assignment')}</div>
+<div class="sub">${c ? `<a data-course="${c.id}">${esc(c.name)}</a> · ` : ''}${kind}</div><div class="asgchips">${chips.map(x => `<span class="chip ${x[0]}">${x[1]}</span>`).join('')}</div></div>
+<div class="gr"><div class="big" style="font-size:34px;color:${scoreColor(pct)}">${big}</div><div class="sub">${bigSub}</div></div></div>
+<div class="card asgfacts">${facts.join('')}</div>
+${a.locked_for_user && a.lock_explanation ? `<div class="card asgwarn">${I.lock}<span>${esc(plain(a.lock_explanation))}</span></div>` : ''}
+<div class="cols"><div class="stack">
+<div class="card"><h2>Instructions</h2>${desc ? `<div class="adesc">${desc}</div>` : empty('No instructions on this one.')}</div>
+${rubric ? `<div class="card"><h2>Rubric${Object.keys(ra).length ? `<span>${fmtNum(rTotal)} / ${fmtNum(a.rubric.reduce((t, cr) => t + (cr.points || 0), 0))}</span>` : ''}</h2>${rubric}</div>` : ''}
+</div><div class="stack">
+<div class="card"><h2>Your work</h2>${mine}</div>
+${comments ? `<div class="card"><h2>Comments<span>${cms.length}</span></h2>${comments}</div>` : ''}
+</div></div>`;
+}
 function vCal() {
 const start = sod(new Date());
 start.setDate(start.getDate() - start.getDay());
@@ -1262,7 +1445,7 @@ for (let i = 0; i < 21; i++) {
 const d = new Date(start); d.setDate(start.getDate() + i);
 const k = d.getTime(), items = sortWork(byDay[k] || []);
 days.push(`<div class="day ${k === t0 ? 'today' : k < t0 ? 'past' : ''}"><div class="dn">${d.getDate() === 1 || i === 0 ? d.toLocaleDateString([], { month: 'short' }) + ' ' : ''}${d.getDate()}${k === t0 ? ' · Today' : ''}</div>
-${items.map(x => link(x.url, 'ev' + (x.open ? '' : ' dn2'), esc(x.title)).replace('class="ev', `title="${esc(x.title + ' — ' + x.courseName + ', ' + fmtDue(x.due))}" style="border-left-color:${x.course ? esc(x.course.color) : 'var(--mu)'}" class="ev`)).join('')}</div>`);
+${items.map(x => link(x.url, 'ev' + (x.open ? '' : ' dn2'), esc(x.title), x.course ? asgAt(x.course.id, x.aid) : '').replace('class="ev', `title="${esc(x.title + ' — ' + x.courseName + ', ' + fmtDue(x.due))}" style="border-left-color:${x.course ? esc(x.course.color) : 'var(--mu)'}" class="ev`)).join('')}</div>`);
 }
 return `<div class="calh">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal">${days.join('')}</div>
 <p class="note" style="margin-top:8px">Faded and crossed out = already done. Hover an item for details.</p>`;
@@ -2942,7 +3125,7 @@ const ST_OS = { chromeos: 'Chromebook', windows: 'Windows', mac: 'Mac', ios: 'iP
 const ST_BR = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', samsung: 'Samsung Internet', opera: 'Opera', other: 'Other' };
 const ST_GAP = [['1', 'The next day'], ['2-6', 'After 2–6 days'], ['7-29', 'After 1–4 weeks'], ['30+', 'After a month or more']];
 const ST_AGE = [['0', 'First day'], ['1-6', 'Under a week'], ['7-29', '1–4 weeks'], ['30+', 'Over a month']];
-const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', admin: 'Admin' };
+const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', admin: 'Admin' };
 const ST_ACT = {
 'req.game': 'Game requests sent', 'req.study': 'Study requests sent', report: 'Broken-game reports sent', 'report.open': 'Opened "Report a problem"',
 newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
@@ -3725,10 +3908,11 @@ const gm = root.querySelector('.gmenu');
 if (gm && !gm.hidden && !e.target.closest('[data-act="gmore"]')) gm.hidden = true;
 const why = e.target.closest('[data-why]');
 if (why) { S.rep.why = why.dataset.why; root.querySelectorAll('[data-why]').forEach(b => b.classList.toggle('on', b === why)); return; }
-const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
+const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-asg],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
 if (!t) return;
 const d = t.dataset;
 if (d.act && ST_ACTS[d.act]) stat(ST_ACTS[d.act]);
+if (d.asg && !d.act) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openAsg(d.asg, t.getAttribute('href')); return; }
 const toReq = sel => { const el = root.querySelector(sel) || root.querySelector('[data-req="scls"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' }); el.focus({ preventScroll: true }); } };
 if (d.docnew) {
 const p = DOCS.find(x => x.id === d.docnew);
@@ -3754,6 +3938,7 @@ else if (d.act === 'bnrall') { S.bnrAll = true; paintBanners(); }
 else if (d.act === 'admin') openAdmin();
 else if (d.act === 'qswitch') quickSwitch();
 else if (d.act === 'tdadd') addMine();
+else if (d.act === 'asgback') go(S.asgFrom && S.asgFrom !== 'asg' ? S.asgFrom : 'home');
 else if (d.act === 'qsrec') { S.qsRec = !S.qsRec; renderMain(true); }
 else if (d.act === 'qsclear') { S.qsRec = false; setPref('qsKey', null); }
 else if (d.act === 'sound') { S.soundOn = !S.soundOn; const gf = root.querySelector('.gframe'); try { if (gf && gf.contentWindow) gf.contentWindow.postMessage({ cdMute: !S.soundOn }, '*'); } catch (err) {} paintSound(); }
@@ -3801,7 +3986,7 @@ else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAc
 else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
 else if (d.act === 'update') applyUpdate();
-else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; load(); } }
+else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; load(); } }
 });
 root.addEventListener('input', e => {
 const t = e.target;
@@ -3895,7 +4080,7 @@ return;
 }
 if (down && e.key === 'Escape') {
 e.preventDefault(); e.stopPropagation();
-if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (!LIB) close();
+if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (S.view === 'asg') go(S.asgFrom && S.asgFrom !== 'asg' ? S.asgFrom : 'home'); else if (!LIB) close();
 return;
 }
 e.stopPropagation();
