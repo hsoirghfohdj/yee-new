@@ -21,7 +21,7 @@ get(k, d) { try { const v = localStorage.getItem('classdash_' + k); return v == 
 set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
-const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
+const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
@@ -34,7 +34,7 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
+const WHATSNEW = 'Add your own to-dos on the To-Do page, like “bring permission slip”. New grades get a dot so you can see what changed since last time, and the GPA tile has a Weighted switch (+1 for AP and Honors).';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
@@ -63,7 +63,7 @@ store.set('installed', { code: fresh, at: Date.now() });
 // 10 minutes while open, and when the page is hidden or Classboard closes.
 const ST_API = ['https://clsbrdlibrary.vercel.app/api/hx', 'https://clssbrdlbry.vercel.app/api/hx'];
 const ST_MODE = LIB ? 'l' : isCanvas ? 'c' : 'p';
-const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', preset: 'settings.reset' };
+const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', tdadd: 'todo.add', preset: 'settings.reset' };
 const ST = { id: '', on: false, open: null, c: {}, t: 0, p: {}, s: {}, q: [], last: 0, timer: 0 };
 const pacDay = (t = new Date()) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
 const stat = (name, n) => { if (ST.on) ST.c[name] = (ST.c[name] || 0) + (n || 1); };
@@ -144,7 +144,7 @@ const S = {
 view: startView(), back: 'classes', seg: 'all',
 loading: false, error: null, loadedAt: null,
 me: null, courses: [], work: [], grades: [], ann: [],
-done: new Set(store.get('done', [])), courseCache: {}, courseId: null,
+done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null,
 game: null,
 lib: store.get('lib', null), libLoading: false, libError: null, libTried: 0, q: '', cat: 'All',
 lunch: store.get('lunch', 1), schedKey: null,
@@ -408,6 +408,28 @@ a.row:hover,.row.click:hover{background:var(--p2);border-radius:10px;border-top-
 .cb{all:unset;cursor:pointer;width:18px;height:18px;border-radius:6px;border:2px solid var(--p3);flex:none;display:grid;place-items:center;color:#0b0a10}
 .cb:hover{border-color:var(--gd)}
 .cb.on{background:var(--gd);border-color:var(--gd)}
+.tdadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 7px 7px 12px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);margin:0 0 12px}
+.tdadd:focus-within{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln))}
+.tdadd .tdi{color:var(--act);display:grid;place-items:center;flex:none}
+.tdadd .tdi svg{width:16px;height:16px}
+.tdadd input{all:unset;box-sizing:border-box;height:34px;padding:0 8px;border-radius:9px;color:var(--tx);font-size:13px;min-width:0}
+.tdadd input[data-tdin]{flex:1 1 220px}
+.tdadd input[type=date]{flex:none;padding:0 10px;background:var(--p2);border:1px solid var(--ln);color:var(--mu);font-size:12px;color-scheme:dark}
+.tdadd input[type=date]:focus{border-color:var(--ac)}
+.bd.th-light .tdadd input[type=date]{color-scheme:light}
+.tdadd .btn{box-sizing:border-box;height:34px;padding:0 16px;margin:0;display:inline-flex;align-items:center}
+.tdx{all:unset;cursor:pointer;flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--mu);opacity:.5}
+.tdx:hover,.tdx:focus-visible{opacity:1;color:var(--bad);background:var(--p2)}
+.tdx svg{width:14px;height:14px}
+.gnew{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.card h2 .gnc{color:var(--act);font-weight:650}
+.gpsw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mu);vertical-align:middle}
+.gpsw:hover,.gpsw.on{color:var(--tx)}
+.gpsw i{position:relative;flex:none;width:24px;height:14px;border-radius:8px;background:var(--p3);transition:background .15s}
+.gpsw i::after{content:'';position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--mu);transition:transform .15s,background .15s}
+.gpsw.on i{background:var(--ac)}
+.gpsw.on i::after{transform:translateX(10px);background:#0b0a10}
+.gpsw:focus-visible i{outline:2px solid var(--ac);outline-offset:2px}
 .cbx{width:18px;flex:none}
 .calh,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .calh{font-size:12px;color:var(--mu);font-weight:650;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;padding-left:4px}
@@ -838,12 +860,12 @@ const plain = html => { try { return new DOMParser().parseFromString(html || '',
 const sod = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 const fmtTime = (d, sec) => d.toLocaleTimeString([], Object.assign({ hour: 'numeric', minute: '2-digit', hour12: !P.clock24 }, sec ? { second: '2-digit' } : {}));
 const fmtNum = n => Math.round(n * 100) / 100;
-const fmtDue = iso => {
+const fmtDue = (iso, noTime) => {
 if (!iso) return 'No due date';
 const d = new Date(iso), diff = Math.round((sod(d) - sod(new Date())) / DAY);
 const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday'
 : diff > 1 && diff < 7 ? d.toLocaleDateString([], { weekday: 'long' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-return day + ', ' + fmtTime(d);
+return noTime ? day : day + ', ' + fmtTime(d);
 };
 const rel = iso => {
 if (!iso) return '';
@@ -857,7 +879,7 @@ const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [
 const letterOf = s => LETTERS.find(l => s >= l[0]);
 const scoreColor = s => s == null ? 'var(--mu)' : s >= 90 ? 'var(--gd)' : s >= 80 ? 'var(--ac)' : s >= 70 ? 'var(--wn)' : 'var(--bad)';
 const PAL = ['#a78bfa', '#3ecf8e', '#f5b546', '#f2637a', '#7c9cff', '#4cc9f0', '#ff8f5a', '#e46fd0'];
-const TYPE = { assignment: 'Assignment', quiz: 'Quiz', discussion_topic: 'Discussion', wiki_page: 'Page', planner_note: 'Note' };
+const TYPE = { assignment: 'Assignment', quiz: 'Quiz', discussion_topic: 'Discussion', wiki_page: 'Page', planner_note: 'Note', mine: 'Personal' };
 const byId = id => S.courses.find(c => c.id === Number(id));
 const sortWork = l => l.slice().sort((a, b) => (a.due ? +new Date(a.due) : 9e15) - (b.due ? +new Date(b.due) : 9e15));
 async function api(path, pages = 10) {
@@ -907,11 +929,39 @@ color: colors['course_' + c.id] || PAL[Number(c.id) % PAL.length], hidden: !!c.h
 }
 function refreshOpen() {
 S.work.forEach(x => {
-x.local = S.done.has(x.key);
+x.local = x.mine ? !!x.doneAt : S.done.has(x.key);
 x.done = x.cdone || x.local;
 x.open = !x.submitted && !x.excused && !x.graded && !x.done;
 });
 }
+// Your own to-dos (the box at the top of To-Do), saved as classdash_todos and listed with the Canvas work:
+// {id, t: text, d: 'YYYY-MM-DD' or '', at: last change, x: when it was checked off}. Checked-off ones go after 14 days.
+function readMine() {
+const l = store.get('todos', []), by = {}, old = Date.now() - 14 * DAY;
+(Array.isArray(l) ? l : []).forEach(m => { if (m && typeof m.id === 'string' && typeof m.t === 'string' && (!by[m.id] || (m.at || 0) > (by[m.id].at || 0))) by[m.id] = m; });
+return Object.values(by).filter(m => !(m.x && m.x < old));
+}
+const dayEnd = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], m[2] - 1, +m[3], 23, 59, 59) : null; };
+const mineItems = () => readMine().map(m => { const d = dayEnd(m.d); return { key: 'mine:' + m.id, mine: m.id, doneAt: m.x || 0, title: m.t, type: 'mine', due: d ? d.toISOString() : null, url: null, course: null, courseName: 'Your to-do' }; });
+function saveMine(l) {
+if (l.length > 200) l = l.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 200);
+store.set('todos', l);
+S.work = S.work.filter(x => !x.mine).concat(mineItems());
+refreshOpen();
+renderMain(true);
+}
+function addMine() {
+const t = (S.tdDraft || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+if (!t) { const box = root.querySelector('[data-tdin]'); if (box) box.focus(); return; }
+const now = Date.now(), l = readMine();
+l.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), t, d: /^\d{4}-\d{2}-\d{2}$/.test(S.tdDate || '') ? S.tdDate : '', at: now });
+S.tdDraft = ''; S.tdDate = '';
+saveMine(l);
+const box = root.querySelector('[data-tdin]');
+if (box) box.focus();
+}
+function toggleMine(id) { const l = readMine(), m = l.find(x => x.id === id); if (!m) return; m.x = m.x ? 0 : Date.now(); m.at = Date.now(); saveMine(l); }
+function delMine(id) { saveMine(readMine().filter(x => x.id !== id)); }
 async function load() {
 if (!isCanvas || S.loading) return;
 S.loading = true; S.error = null; paintChrome();
@@ -953,12 +1003,14 @@ if (same) { same.missing = true; return; }
 const c = byId(a.course_id);
 if (c) work.set(k, { key: k, title: a.name, type: 'assignment', due: a.due_at, url: a.html_url, course: c, courseName: c.name, points: a.points_possible, missing: true });
 });
-S.work = [...work.values()];
+S.work = [...work.values()].concat(mineItems());
 refreshOpen();
 S.grades = stream.filter(s => s.type === 'Submission' && s.score != null && byId(s.course_id)).map(s => ({
 title: (s.assignment && s.assignment.name) || s.title, course: byId(s.course_id), score: s.score,
 points: s.assignment && s.assignment.points_possible, grade: s.grade, url: s.html_url, at: s.graded_at || s.updated_at
 })).sort((a, b) => new Date(b.at) - new Date(a.at));
+if (S.gradeSince == null) S.gradeSince = store.get('gradeSeen', 0) || Date.now() - 2 * DAY;
+S.grades.forEach(g => { g.isNew = +new Date(g.at) > S.gradeSince; });
 S.ann = ann.map(a => ({
 title: a.title, text: plain(a.message).slice(0, 220), at: a.posted_at, url: a.html_url,
 author: a.author && a.author.display_name, course: byId((a.context_code || '').replace('course_', ''))
@@ -1018,6 +1070,7 @@ paintOmni();
 }
 function renderMain(keepScroll) {
 const ct = $('.ct'), top = ct.scrollTop, v = S.view;
+const ae = root.activeElement, tdKeep = ae && ae.matches && ae.matches('[data-tdin],[data-tddate]') ? (ae.matches('[data-tdin]') ? '[data-tdin]' : '[data-tddate]') : null;
 paintChrome();
 if (v === 'games' || v === 'study') {
 // keep the cursor in the search box or a request box when the list re-renders
@@ -1041,6 +1094,8 @@ else if (!isCanvas) ct.innerHTML = vNoCanvas();
 else if (!S.loadedAt) ct.innerHTML = S.error ? vError() : '<div class="spin"></div>';
 else ct.innerHTML = { home: vHome, todo: vTodo, grades: vGrades, classes: vClasses, calendar: vCal, course: vCourse }[v]();
 ct.scrollTop = keepScroll ? top : 0;
+if (tdKeep) { const el = $(tdKeep); if (el) el.focus(); }
+if ((v === 'home' || v === 'grades') && S.loadedAt && S.grades.length) { const at = +new Date(S.grades[0].at) || 0; if (at > store.get('gradeSeen', 0)) store.set('gradeSeen', at); }
 }
 const BROWSER_URL = 'https://invisiproxyltsl.onrender.com/mycs?cache=943449902';
 const vBrowser = () => `<div class="browser-page"><div class="browser-bar"><span class="sub">InvisiProxy</span><a href="${BROWSER_URL}" target="_blank" rel="noopener noreferrer">${I.ext} Open in new tab</a></div><iframe class="browser-frame" title="InvisiProxy Browser" src="${BROWSER_URL}" allow="fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe></div>`;
@@ -1060,16 +1115,25 @@ return ['', TYPE[x.type] || 'Assignment'];
 function workRow(x, check) {
 const st = status(x), canCheck = check && !x.submitted && !x.graded && !x.excused && !x.cdone;
 const box = !check ? '' : canCheck ? `<button class="cb ${x.local ? 'on' : ''}" data-done="${esc(x.key)}" title="${x.local ? 'Mark as not done' : 'Mark as done'}">${x.local ? I.tick : ''}</button>` : '<span class="cbx"></span>';
-return `<div class="row">${box}<span class="dot" style="background:${x.course ? esc(x.course.color) : 'var(--mu)'}"></span>
+const del = check && x.mine ? `<button type="button" class="tdx" data-tddel="${esc(x.mine)}" title="Delete this to-do" aria-label="Delete this to-do">${I.x}</button>` : '';
+return `<div class="row">${box}<span class="dot" style="background:${x.course ? esc(x.course.color) : x.mine ? 'var(--ac)' : 'var(--mu)'}"></span>
 ${link(x.url, 'grow', `<div class="t">${esc(x.title)}</div><div class="sub">${esc(x.courseName)}${x.points ? ' · ' + fmtNum(x.points) + ' pts' : ''}</div>`)}
-<span class="chip ${st[0]}">${st[1]}</span><div class="due">${fmtDue(x.due)}<div class="sub">${rel(x.due)}</div></div></div>`;
+${del}<span class="chip ${st[0]}">${st[1]}</span><div class="due">${fmtDue(x.due, x.mine)}<div class="sub">${x.mine ? '' : rel(x.due)}</div></div></div>`;
 }
 const gradeRow = g => {
 const pct = g.points ? g.score / g.points * 100 : null;
-return link(g.url, 'row', `<span class="dot" style="background:${esc(g.course.color)}"></span><div class="grow"><div class="t">${esc(g.title)}</div><div class="sub">${esc(g.course.name)} · ${rel(g.at)}</div></div>
+return link(g.url, 'row', `<span class="dot" style="background:${esc(g.course.color)}"></span><div class="grow"><div class="t">${esc(g.title)}</div><div class="sub">${esc(g.course.name)} · ${rel(g.at)}</div></div>${g.isNew ? '<span class="gnew" title="New since your last visit"></span>' : ''}
 <div class="gr"><div class="t" style="color:${scoreColor(pct)}">${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}</div><div class="sub">${pct == null ? esc(g.grade || '') : Math.round(pct) + '%'}</div></div>`);
 };
 const annRow = a => link(a.url, 'row ann', `<span class="dot" style="background:${a.course ? esc(a.course.color) : 'var(--mu)'}"></span><div class="grow"><div class="t">${esc(a.title)}</div><div class="sub">${esc(a.course ? a.course.name : '')}${a.author ? ' · ' + esc(a.author) : ''} · ${rel(a.at)}</div><div class="sub" style="margin-top:2px">${esc(a.text)}</div></div>`);
+// Weighted GPA: +1 for AP and Honors classes (not Pre-AP), going by the class name
+const WEIGHTED = /(^|[^a-z-])(ap|apush|honors?|hon)(?![a-z])|advanced placement/i;
+const isWeighted = c => WEIGHTED.test(c.name || '');
+const gpaTile = s => {
+const v = P.gpaW ? s.gpaW : s.gpa, tip = s.boosted.length ? '+1 for ' + s.boosted.map(c => c.name).join(', ') : 'No graded AP or Honors classes found';
+return tile(P.gpaW ? 'Weighted GPA' : 'Estimated GPA', v == null ? '—' : v.toFixed(2), `<button type="button" class="gpsw${P.gpaW ? ' on' : ''}" data-pref="gpaW" data-val="${!P.gpaW}" role="switch" aria-checked="${P.gpaW}" title="${esc(P.gpaW ? tip : 'Turn on to add +1 for AP and Honors classes')}"><i></i>Weighted</button>${P.gpaW ? ` · ${s.boosted.length} AP/Honors` : ''}`, '', 1);
+};
+const newGrades = n => { const k = S.grades.slice(0, n).filter(g => g.isNew).length; return k ? `<span class="gnc">${k} new</span>` : ''; };
 function stats() {
 const now = Date.now(), open = S.work.filter(x => x.open);
 const overdue = open.filter(x => x.due && new Date(x.due) < now);
@@ -1077,8 +1141,10 @@ const week = open.filter(x => x.due && new Date(x.due) >= now && new Date(x.due)
 const today = open.filter(x => x.due && new Date(x.due) >= now && sod(x.due).getTime() === sod(now).getTime());
 const graded = S.courses.filter(c => c.score != null);
 const avg = graded.length ? graded.reduce((a, c) => a + c.score, 0) / graded.length : null;
-const gpa = graded.length ? graded.reduce((a, c) => a + letterOf(c.score)[2], 0) / graded.length : null;
-return { open, overdue, week, today, graded, avg, gpa };
+const pts = c => letterOf(c.score)[2], plus = c => isWeighted(c) && pts(c) > 0 ? 1 : 0;
+const gpa = graded.length ? graded.reduce((a, c) => a + pts(c), 0) / graded.length : null;
+const gpaW = graded.length ? graded.reduce((a, c) => a + pts(c) + plus(c), 0) / graded.length : null;
+return { open, overdue, week, today, graded, avg, gpa, gpaW, boosted: graded.filter(plus) };
 }
 function vHome() {
 const s = stats(), hr = new Date().getHours();
@@ -1090,7 +1156,7 @@ const classes = S.courses.map(c => `<div class="row click" data-course="${c.id}"
 return `<div class="hello"><div class="h">${hi}${name ? ', ' + esc(name) : ''}</div><div class="sub">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })} · ${line}</div></div>
 <div class="tiles">
 ${tile('Average grade', s.avg == null ? '—' : s.avg.toFixed(1) + '%', s.graded.length + ' of ' + S.courses.length + ' classes graded', scoreColor(s.avg), 1)}
-${tile('Estimated GPA', s.gpa == null ? '—' : s.gpa.toFixed(2), 'unweighted, 4.0 scale', '', 1)}
+${gpaTile(s)}
 ${tile('Due this week', s.week.length, s.week.length ? 'next: ' + esc(sortWork(s.week)[0].title) : 'nothing due', s.week.length ? 'var(--wn)' : 'var(--tx)')}
 ${tile('Overdue', s.overdue.length, s.overdue.length ? 'needs your attention' : 'all caught up', s.overdue.length ? 'var(--bad)' : 'var(--gd)')}
 </div>
@@ -1099,7 +1165,7 @@ ${tile('Overdue', s.overdue.length, s.overdue.length ? 'needs your attention' : 
 <div class="card"><h2>Announcements <span>last 3 weeks</span></h2>${S.ann.slice(0, 4).map(annRow).join('') || empty('No recent announcements')}</div>
 </div><div class="stack">
 <div class="card"><h2>Classes <a data-go="grades">Grades</a></h2>${classes || empty('No active classes')}</div>
-<div class="card"><h2>Recent grades</h2>${S.grades.slice(0, 5).map(gradeRow).join('') || empty('No recent grades')}</div>
+<div class="card"><h2>Recent grades${newGrades(5)}</h2>${S.grades.slice(0, 5).map(gradeRow).join('') || empty('No recent grades')}</div>
 </div></div>`;
 }
 function vTodo() {
@@ -1116,22 +1182,23 @@ done: ['Done & submitted', sortWork(S.work.filter(x => !x.open)).reverse()]
 const segs = [['all', 'All', open.length]].concat(Object.keys(groups).map(k => [k, groups[k][0], groups[k][1].length]));
 const show = S.seg === 'all' ? ['overdue', 'today', 'week', 'later'] : [S.seg];
 const body = show.filter(k => groups[k][1].length).map(k => `<div class="grp">${groups[k][0]}</div><div>${groups[k][1].map(x => workRow(x, true)).join('')}</div>`).join('');
+const add = S.seg === 'done' ? '' : `<div class="tdadd"><span class="tdi">${I.plus}</span><input data-tdin maxlength="120" value="${esc(S.tdDraft)}" placeholder="Add your own to-do, like bring permission slip" autocomplete="off" aria-label="New to-do"><input type="date" data-tddate value="${esc(S.tdDate)}" title="Due date (optional)" aria-label="Due date (optional)"><button type="button" class="btn pri" data-act="tdadd">Add</button></div>`;
 return `<div class="seg">${segs.map(([k, l, n]) => `<button data-seg="${k}" class="${S.seg === k ? 'on' : ''}">${l}<b>${n}</b></button>`).join('')}</div>
-<div class="card">${body || empty(S.seg === 'done' ? 'Nothing finished yet' : 'Nothing here. Enjoy the free time!')}</div>
+${add}<div class="card">${body || empty(S.seg === 'done' ? 'Nothing finished yet' : 'Nothing here. Enjoy the free time!')}</div>
 <p class="note" style="margin-top:12px">Checking something off only hides it on this dashboard. It doesn't submit anything in Canvas.</p>`;
 }
 function vGrades() {
 const s = stats();
-const rows = S.courses.map(c => `<div class="row click" data-course="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div class="grow"><div class="t">${esc(c.name)}</div><div class="sub">${esc(c.teachers.join(', ') || c.code || '')}</div><div class="bar" style="margin-top:8px"><i style="width:${c.score == null ? 0 : Math.min(100, c.score)}%;background:${scoreColor(c.score)}"></i></div></div>
+const rows = S.courses.map(c => `<div class="row click" data-course="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div class="grow"><div class="t">${esc(c.name)}</div><div class="sub">${esc(c.teachers.join(', ') || c.code || '')}</div><div class="bar" style="margin-top:8px"><i style="width:${c.score == null ? 0 : Math.min(100, c.score)}%;background:${scoreColor(c.score)}"></i></div></div>${P.gpaW && isWeighted(c) ? '<span class="chip ac" title="Counts +1 in your weighted GPA">+1 GPA</span>' : ''}
 <div class="gr"><div class="big" style="color:${scoreColor(c.score)}">${c.score == null ? '—' : esc(c.grade || '')}</div><div class="sub">${c.score == null ? (c.hidden ? 'hidden' : 'no grade yet') : c.score + '%'}</div></div></div>`).join('');
 return `<div class="tiles">
 ${tile('Average', s.avg == null ? '—' : s.avg.toFixed(1) + '%', 'across graded classes', scoreColor(s.avg), 1)}
-${tile('Estimated GPA', s.gpa == null ? '—' : s.gpa.toFixed(2), 'unweighted, 4.0 scale', '', 1)}
+${gpaTile(s)}
 ${tile('Highest', s.graded.length ? Math.max(...s.graded.map(c => c.score)) + '%' : '—', s.graded.length ? esc(s.graded.reduce((a, c) => c.score > a.score ? c : a).name) : '', 'var(--gd)', 1)}
 ${tile('Lowest', s.graded.length ? Math.min(...s.graded.map(c => c.score)) + '%' : '—', s.graded.length ? esc(s.graded.reduce((a, c) => c.score < a.score ? c : a).name) : '', s.graded.length ? scoreColor(Math.min(...s.graded.map(c => c.score))) : '', 1)}
 </div>
 <div class="cols"><div class="card"><h2>Current grades <span>click a class for details</span></h2>${rows || empty('No active classes')}</div>
-<div class="card"><h2>Recently graded</h2>${S.grades.slice(0, 12).map(gradeRow).join('') || empty('No recent grades')}</div></div>`;
+<div class="card"><h2>Recently graded${newGrades(12)}</h2>${S.grades.slice(0, 12).map(gradeRow).join('') || empty('No recent grades')}</div></div>`;
 }
 function vClasses() {
 const now = Date.now();
@@ -3658,7 +3725,7 @@ const gm = root.querySelector('.gmenu');
 if (gm && !gm.hidden && !e.target.closest('[data-act="gmore"]')) gm.hidden = true;
 const why = e.target.closest('[data-why]');
 if (why) { S.rep.why = why.dataset.why; root.querySelectorAll('[data-why]').forEach(b => b.classList.toggle('on', b === why)); return; }
-const t = e.target.closest('[data-go],[data-course],[data-done],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
+const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
 if (!t) return;
 const d = t.dataset;
 if (d.act && ST_ACTS[d.act]) stat(ST_ACTS[d.act]);
@@ -3686,6 +3753,7 @@ else if (d.act === 'altsrc') altSource();
 else if (d.act === 'bnrall') { S.bnrAll = true; paintBanners(); }
 else if (d.act === 'admin') openAdmin();
 else if (d.act === 'qswitch') quickSwitch();
+else if (d.act === 'tdadd') addMine();
 else if (d.act === 'qsrec') { S.qsRec = !S.qsRec; renderMain(true); }
 else if (d.act === 'qsclear') { S.qsRec = false; setPref('qsKey', null); }
 else if (d.act === 'sound') { S.soundOn = !S.soundOn; const gf = root.querySelector('.gframe'); try { if (gf && gf.contentWindow) gf.contentWindow.postMessage({ cdMute: !S.soundOn }, '*'); } catch (err) {} paintSound(); }
@@ -3698,6 +3766,8 @@ S.resetArm = false; S.setMsg = { text: 'Settings reset to the defaults.', cls: '
 }
 else if (d.go) go(d.go);
 else if (d.course) { S.back = navOf(S.view); S.courseId = Number(d.course); go('course'); }
+else if (d.tddel) delMine(d.tddel);
+else if (d.done && d.done.startsWith('mine:')) toggleMine(d.done.slice(5));
 else if (d.done) {
 if (S.done.has(d.done)) S.done.delete(d.done); else S.done.add(d.done);
 store.set('done', [...S.done]);
@@ -3739,6 +3809,8 @@ if (t.matches('[data-fct]')) fcUpdate(S.fc.id, x => { x.title = t.value; });
 else if (t.matches('[data-fcc]')) { const [i, f] = t.dataset.fcc.split(':'); fcUpdate(S.fc.id, x => { if (x.cards[i]) x.cards[i][f] = t.value; }); }
 else if (t.matches('[data-fcimp]')) S.fc.imp = t.value;
 else if (t.matches('[data-xin]')) S.xfer.inCode = t.value;
+else if (t.matches('[data-tdin]')) S.tdDraft = t.value;
+else if (t.matches('[data-tddate]')) S.tdDate = t.value;
 });
 root.addEventListener('change', e => {
 const t = e.target;
@@ -3802,6 +3874,7 @@ if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
 if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); omniBox.focus(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-xin]')) { e.preventDefault(); e.stopPropagation(); xferAct({ act: 'xferload' }); return; }
+if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-tdin],[data-tddate]')) { e.preventDefault(); e.stopPropagation(); addMine(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-unlock] [data-tok]')) { e.preventDefault(); e.stopPropagation(); unlockAdmin(); return; }
 if (down && (e.key === 'Enter' || e.key === ' ') && root.activeElement && root.activeElement.matches('.rr,.ccard,.cph[data-sfold]')) { e.preventDefault(); e.stopPropagation(); root.activeElement.click(); return; }
 const box = usesLib(S.view) && $('[data-search]'), typing = box && root.activeElement === box;
@@ -4141,6 +4214,8 @@ if (document.hidden) { refreshLater = true; return; }
 refreshLater = false;
 P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 S.done = new Set(store.get('done', []));
+if (S.loadedAt) S.work = S.work.filter(x => !x.mine).concat(mineItems());
+refreshOpen();
 S.lunch = store.get('lunch', 1); S.periods = store.get('periods', {});
 SEEN = store.get('seenDocs', null);
 applyPrefs();
