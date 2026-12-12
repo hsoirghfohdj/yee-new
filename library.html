@@ -82,12 +82,13 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 // tab, and keeps progress the same on every link in LINKS. #import first shows "Import data from Classboard", which
 // reads a classboard-data-*.json file from the old "Classboard is deprecated" screen. The site is index.html.
 // Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
-// progress is kept on the sync store, the same on all five LINKS (see "Same progress on every link").
+// progress is kept on the sync store, the same on all the LINKS (see "Same progress on every link").
 (function () {
   var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
-  var HOME = 'https://clsbrdlibrary.vercel.app';
-  var LINKS = [HOME, 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
-  var SYNC = [HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
+  // HOME = the sync window: it hands out each browser's id, and isn't one of the links people are given
+  var HOME = 'https://yee-new.firebaseapp.com';
+  var LINKS = [HOME, 'https://ap-lunch.web.app', 'https://classboard-study.web.app', 'https://educationalcanvas.vercel.app'];
+  var SYNC = ['https://educationalcanvas.vercel.app/api/zq'];
   var boot = document.getElementById('boot'), imp = document.getElementById('imp'), card = document.getElementById('card'), input = document.getElementById('file');
   var get = function (url) {
     return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
@@ -340,7 +341,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     scan(true);
     if (!Z.i) { Z.i = arrived || newId(); Z.s = 0; }
     else if (arrived && arrived !== Z.i) Z.l = arrived;
-    if (arrived) Z.h = 1;
+    if (arrived) Z.h = HOME;
     saveZ();
     if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
     return call({ o: 'l', a: Z.i, b: Z.l }).then(function (j) {
@@ -588,31 +589,39 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   // ---- Joining the links ----
   // Each link keeps its own storage, so the first time a browser opens a link other than HOME, the page goes to
   // HOME for a moment (#zqj=<way back>), HOME sends it straight back with its id (#…@id), and this link joins that
-  // id: from then on every link saves to the same progress. Once per link per browser (zq.s h); if HOME doesn't
+  // id: from then on every link saves to the same progress. Once per link per browser (zq.s h = the HOME it joined,
+  // so a link joins again after HOME moves, taking its id along so HOME learns it); if HOME doesn't
   // answer, the link just opens as usual and tries again next time.
   function needsJoin() {
-    if (location.origin === HOME || LINKS.indexOf(location.origin) < 0 || Z.h) return false;
+    if (location.origin === HOME || LINKS.indexOf(location.origin) < 0 || Z.h === HOME) return false;
     try { if (sessionStorage.getItem('zq.b')) return false; sessionStorage.setItem('zq.b', '1'); } catch (e) { return false; }
     return true;
   }
+  // HOME answering = its zq.svg loads (an image, because HOME's host doesn't let other sites read its files)
   function join() {
-    fetch(HOME + '/zq.txt?' + Date.now(), { cache: 'no-store', signal: limit(3500) })
-      .then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
-      .then(function (t) {
-        if (t.trim() === '1') location.replace(HOME + '/library.html#zqj=' + encodeURIComponent(location.href));
-        else blankTab(location.href, null);
-      });
+    var img = new Image(), done = false;
+    var then = function (up) {
+      if (done) return;
+      done = true;
+      if (up) location.replace(HOME + '/library.html#zqj=' + encodeURIComponent(location.href) + (Z.i ? '&i=' + Z.i : ''));
+      else blankTab(location.href, null);
+    };
+    img.onload = function () { then(true); };
+    img.onerror = function () { then(false); };
+    setTimeout(function () { then(false); }, 3500);
+    img.src = HOME + '/zq.svg?' + Date.now();
   }
-  // on HOME: send the browser back to the link it came from, with this browser's id. Links that don't sync any more
-  // (still running an older page that asks) just go back without one.
+  // on HOME: send the browser back to the link it came from, with this browser's id. If the link already had an id
+  // (theirs), HOME takes it, or joins it with its own. Links that don't sync any more (still running an older page
+  // that asks) just go back without one.
   var RETIRED = ['https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app'];
-  function giveId(enc) {
+  function giveId(enc, theirs) {
     var back = '', gone = false;
     try { back = decodeURIComponent(enc); var o = new URL(back).origin; gone = RETIRED.indexOf(o) >= 0; if (o === HOME || (LINKS.indexOf(o) < 0 && !gone)) back = ''; } catch (e) { back = ''; }
     history.replaceState(null, '', location.pathname + location.search);
     if (back && gone) return location.replace(back.replace(/@[A-Za-z0-9]{24}$/, ''));
     if (!back) return blankTab(location.href, null);
-    prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+    prepare(theirs || null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
       var cut = back.indexOf('#'), base = cut < 0 ? back : back.slice(0, cut), h = cut < 0 ? '#' : back.slice(cut).replace(/@[A-Za-z0-9]{24}$/, '');
       location.replace(base + (h || '#') + '@' + Z.i);
     }, function () { blankTab(location.href, null); });
@@ -620,9 +629,10 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 
   // ---- Classboard on Canvas ----
   // Classboard's Connect button opens HOME/#zqc=<its site> in a small window. This sends that window's opener
-  // this browser's id, so Classboard on Canvas saves to the same progress as the website. Canvas sites
+  // this browser's id (taking Classboard's own id first if it has one), so Classboard on Canvas saves to the same
+  // progress as the website. Canvas sites
   // (*.instructure.com) get it straight away; any other site has to be okayed with a click first.
-  function connectFor(enc) {
+  function connectFor(enc, theirs) {
     var to = '';
     try { var u = new URL(decodeURIComponent(enc)); if (u.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(u.hostname)) to = u.origin; } catch (e) {}
     history.replaceState(null, '', location.pathname + location.search);
@@ -636,7 +646,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     var send = function () {
       card.onclick = null;
       card.innerHTML = LOGO + '<h1>Connecting…</h1>';
-      prepare(null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
+      prepare(theirs || null).then(function () { return unsent() ? Promise.race([push(true), later(4000)]) : null; }).then(function () {
         try { window.opener.postMessage({ zq: Z.i }, to); } catch (e) {}
         card.innerHTML = LOGO + '<h1>Classboard is synced</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> now has the same progress as this website. You can close this window.</p>';
         setTimeout(function () { try { window.close(); } catch (e) {} }, 900);
@@ -654,7 +664,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 
   // ---- Start ----
   // #…@id at the end of the address = HOME sent us back here with this browser's id
-  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=(.+)$/.exec(location.hash), canvasFor = /^#zqc=(.+)$/.exec(location.hash);
+  var tag = /@([A-Za-z0-9]{24})$/.exec(location.hash), joinFor = /^#zqj=([^&]+)(?:&i=([A-Za-z0-9]{24}))?$/.exec(location.hash), canvasFor = /^#zqc=([^&]+)(?:&i=([A-Za-z0-9]{24}))?$/.exec(location.hash);
   if (tag) {
     var rest = location.hash.slice(0, -tag[0].length);
     history.replaceState(null, '', location.pathname + location.search + (rest.length > 1 ? rest : ''));
@@ -666,8 +676,8 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   // browser hasn't here yet, then open the about:blank tab
   var begin = function () {
     if (framed) settle(null);
-    else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1]);
-    else if (joinFor && location.origin === HOME) giveId(joinFor[1]);
+    else if (canvasFor && location.origin === HOME) connectFor(canvasFor[1], canvasFor[2]);
+    else if (joinFor && location.origin === HOME) giveId(joinFor[1], joinFor[2]);
     else if (!tag && needsJoin()) join();
     else {
       if (tag) prepare(tag[1]);

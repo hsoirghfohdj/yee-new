@@ -16,14 +16,12 @@
     "title": "NEW LINK!",
     "text": "The old Classboard link no longer works. Click the button \"New Site\" to see the new link. Sorry for any inconveniences!",
     "button": "New Site",
-    "link": "https://clsbrdlibrary.vercel.app",
+    "link": "https://ap-lunch.web.app",
     "where": "both"
   },
   "links": [
-    "https://clsbrdlibrary.vercel.app",
-    "https://clssbrdlbry.vercel.app",
-    "https://educationalcanvas.vercel.app",
-    "https://ap-nap-time.vercel.app",
-    "https://ap-lunch-studying.vercel.app"
+    "https://ap-lunch.web.app",
+    "https://classboard-study.web.app",
+    "https://educationalcanvas.vercel.app"
   ]
 }

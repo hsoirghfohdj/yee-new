@@ -21,11 +21,11 @@ get(k, d) { try { const v = localStorage.getItem('classdash_' + k); return v == 
 set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
-const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
+const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, glass: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
-const LINKS_DEFAULT = ['https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://educationalcanvas.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
+const LINKS_DEFAULT = ['https://ap-lunch.web.app', 'https://classboard-study.web.app', 'https://educationalcanvas.vercel.app'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
 function startView() {
 if (LIB) return window.__classDashStart === 'study' ? 'study' : 'games';
@@ -34,7 +34,7 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Click any assignment or grade to open it right in Classboard: the instructions, your work, your score, the rubric and teacher comments, all on one page. Ctrl-click still opens it in Canvas.';
+const WHATSNEW = 'Classboard has a new Liquid Glass look: a glass highlight that glides between buttons (you can drag it too), see-through panels and a soft colour background. Announcements, discussions, pages, quizzes, files and modules now open right inside Classboard, and every class has its own tabs. You can turn in work (text, links or files) and reply to discussions without leaving Classboard. Prefer the old look? Turn off Liquid Glass in Settings.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
@@ -61,7 +61,7 @@ store.set('installed', { code: fresh, at: Date.now() });
 // opened, the kind of device, and how often things get used. No names, Canvas details or anything typed, except
 // short searches. Browsers with Admin unlocked aren't counted. Batches go out a few seconds after opening, every
 // 10 minutes while open, and when the page is hidden or Classboard closes.
-const ST_API = ['https://clsbrdlibrary.vercel.app/api/hx', 'https://clssbrdlbry.vercel.app/api/hx'];
+const ST_API = ['https://educationalcanvas.vercel.app/api/hx'];
 const ST_MODE = LIB ? 'l' : isCanvas ? 'c' : 'p';
 const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', tdadd: 'todo.add', preset: 'settings.reset' };
 const ST = { id: '', on: false, open: null, c: {}, t: 0, p: {}, s: {}, q: [], last: 0, timer: 0 };
@@ -144,7 +144,7 @@ const S = {
 view: startView(), back: 'classes', seg: 'all',
 loading: false, error: null, loadedAt: null,
 me: null, courses: [], work: [], grades: [], ann: [],
-done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null, asg: null, asgFrom: 'home', asgCache: {}, asgUrl: {},
+done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null, asg: null, asgFrom: 'home', asgCache: {}, asgUrl: {}, cv: null, cvCache: {}, cvUrl: {}, stack: [], navFrom: 'home', ctab: 'home', ctCache: {}, cfolder: {}, tin: {}, drep: {}, drepOpen: {},
 game: null,
 lib: store.get('lib', null), libLoading: false, libError: null, libTried: 0, q: '', cat: 'All',
 lunch: store.get('lunch', 1), schedKey: null,
@@ -209,6 +209,7 @@ chev: svg('<path d="m6 9 6 6 6-6"/>'),
 lock: svg('<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/>'),
 bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
 warn: svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
+folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
 tick: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
 };
 const CSS = `
@@ -905,6 +906,212 @@ a.ares:hover .t{color:var(--act)}
 .bd.th-light .alr-ov{background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .bd.th-light .alr{box-shadow:0 24px 70px rgba(30,20,60,.2)}
 @keyframes cdtoast{0%{opacity:0;transform:translate(-50%,20px)}8%,88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
+.asgtop .grow{flex:1}
+.ctabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;margin:2px 0 14px}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{white-space:nowrap;flex:none}
+.ctools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px}
+.btn.sm{padding:5px 11px;font-size:12px}
+.mod{margin-bottom:14px}
+.mhd{display:flex;align-items:center;gap:10px;margin:-2px 0 6px}
+.mhd .t{font-weight:700;font-size:15px;white-space:normal}
+.msub{padding:12px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.mic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--p2);color:var(--act)}
+.mic svg{width:16px;height:16px}
+.mck{width:20px;height:20px;border-radius:50%;flex:none;border:2px solid var(--ln);display:grid;place-items:center;box-sizing:border-box}
+.mck.on{background:var(--gd);border-color:var(--gd);color:#0b0a10}
+.mck svg{width:12px;height:12px}
+.row .t .gnew{display:inline-block;margin:0 7px 1px 0;vertical-align:middle}
+.dents{display:flex;flex-direction:column}
+.dents>.dent+.dent{border-top:1px solid var(--ln);margin-top:4px;padding-top:4px}
+.dent .dent{margin:2px 0 0 18px;padding-left:14px;border-left:2px solid var(--ln)}
+.dent .dent.flat{margin-left:0;padding-left:0;border-left:0}
+.dent .cmt{border-top:0}
+.dreply{margin-top:14px}
+.afiles{margin-top:10px}
+.fprev{height:min(72vh,720px);border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:#fff}
+.fprev iframe{width:100%;height:100%;border:0;display:block}
+.fprev.fimg{height:auto;background:var(--p1);display:grid;place-items:center;padding:12px}
+.fprev.fimg img{max-width:100%;max-height:72vh;border-radius:10px;display:block}
+.fprev.fmed{height:auto;background:#000}
+.fprev.fmed video{width:100%;max-height:72vh;display:block}
+.fgo{display:grid;color:var(--mu);transform:rotate(-90deg)}
+.fgo svg{width:16px;height:16px}
+.fpath{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:600}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.pp{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--p2);min-width:0}
+.pp .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd.glass .fprev{border-color:var(--gb);border-radius:22px;box-shadow:var(--sh)}
+.bd.glass .pp{border-radius:14px}
+.bd.glass .mic{border-radius:10px}
+.bd.glass{--glint:rgba(255,255,255,.17)}
+.bd.glass.th-light{--glint:rgba(255,255,255,.95)}
+.bd.glass .lensed{position:relative;isolation:isolate}
+.bd.glass cb-lens{position:absolute;left:0;top:0;z-index:-1;display:block;pointer-events:none;border-radius:12px;transform-origin:50% 50%}
+.bd.glass .seg>cb-lens{border-radius:999px}
+.bd.glass .lhov{opacity:0;background:radial-gradient(150px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--tx) 9%,transparent),transparent 75%),color-mix(in srgb,var(--tx) 6%,transparent);transition:opacity .28s ease}
+.bd.glass .lhov.show{opacity:1}
+.bd.glass .lsel{background:var(--sel);box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--gb),0 4px 14px -6px rgba(0,0,0,.35);transition:scale .5s cubic-bezier(.34,1.56,.64,1),opacity .25s,background .3s,box-shadow .3s}
+.bd.glass .lsel::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(90px circle at var(--mx,50%) var(--my,0%),var(--glint),transparent 70%);opacity:0;transition:opacity .3s}
+.bd.glass .lsel.glow::after,.bd.glass .lsel.lift::after{opacity:1}
+.bd.glass .lsel.off{opacity:0}
+.bd.glass .lsel.lift{scale:1.05 1.16;background:color-mix(in srgb,var(--sel) 60%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 1.5px 1px -.5px rgba(255,255,255,.75),inset 0 -1.5px 1px -.5px rgba(255,255,255,.3),inset 7px 0 12px -9px rgba(255,255,255,.45),inset -7px 0 12px -9px rgba(255,255,255,.45),0 14px 34px -10px rgba(0,0,0,.5)}
+.bd.glass .seg>.lsel.lift{scale:1.08}
+.bd.glass .nav>.lsel.lift{scale:1.03 1.07}
+.bd.glass .nav.lensed>button,.bd.glass .seg.lensed>button{background:transparent!important;box-shadow:none!important;transition:color .25s}
+.bd.glass .nav.lensed>button.lit,.bd.glass .seg.lensed>button.lit{color:var(--tx)}
+.bd.glass .card.lensed a.row:hover,.bd.glass .card.lensed .row.click:hover{background:transparent}
+.bd.glass:not(.cd-still) :is(.btn,.ib,a.row,.row.click,.cc,.ccard,.oit,.atabs button,.sbar button){transition:transform .6s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s,border-color .25s,color .25s,filter .25s}
+.bd.glass:not(.cd-still) .prs{transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--ps,.95))!important;transition:transform .18s cubic-bezier(.2,.9,.3,1),background .25s,box-shadow .25s!important}
+.bd.glass .prs:is(a.row,.row.click,.oit){--ps:.985}
+.bd.glass .prs:is(.cc,.gt,.ccard){--ps:.975}
+.bd.glass :is(.btn,.ib,.cc,.ccard){position:relative;--gr:70px}
+.bd.glass :is(.cc,.ccard){--gr:240px}
+.bd.glass:not(.cd-still) :is(.btn,.ib,.cc,.ccard)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(var(--gr) circle at var(--mx,50%) var(--my,0%),var(--glint),transparent 72%);opacity:0;transition:opacity .3s}
+.bd.glass:not(.cd-still) :is(.btn,.ib,.cc,.ccard):hover::after{opacity:1}
+.bd.glass .stog i{transition:background .3s}
+.bd.glass .stog i::after{transition:transform .5s cubic-bezier(.34,1.56,.64,1),width .35s cubic-bezier(.34,1.56,.64,1)}
+.bd.glass:not(.cd-still) .stog:active i::after{width:25px}
+.bd.glass:not(.cd-still) .stog:active input:checked+i::after{transform:translateX(9px)}
+@media (max-width:780px){.fprev{height:62vh}}
+.tin{display:grid;gap:10px;margin-top:12px}
+.tin .seg{margin:0}
+.tfield{display:grid;gap:10px;align-content:start}
+.tfield.fill{min-height:190px}
+.tinp{box-sizing:border-box;width:100%;margin:0;font:inherit;font-size:14px;line-height:1.5;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;outline:none;resize:vertical;transition:border-color .18s,box-shadow .18s,background .18s}
+.tinp::placeholder{color:var(--mu)}
+.tinp:focus{border-color:color-mix(in srgb,var(--ac) 60%,var(--ln));box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
+.tinp:disabled{opacity:.6}
+textarea.tinp{min-height:150px}
+.dbox textarea.tinp{min-height:88px}
+.tinp.sm{font-size:13px;padding:8px 12px}
+.tmeta{text-align:right;margin-top:-6px}
+.tdrop{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:150px;box-sizing:border-box;padding:20px 14px;border:1.5px dashed color-mix(in srgb,var(--mu) 45%,transparent);border-radius:14px;color:var(--mu);font-size:13px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.tdrop svg{width:20px;height:20px;color:var(--act)}
+.tdrop b{color:var(--tx);font-weight:650}
+.tdrop u{color:var(--act);text-underline-offset:2px}
+.tdrop:hover,.tdrop:focus-within{border-color:var(--act);background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.tdrop.over{border-color:var(--act);background:color-mix(in srgb,var(--ac) 14%,transparent);transform:scale(1.015)}
+.tdrop.off{pointer-events:none;opacity:.55}
+.tdrop.has{min-height:0;padding:11px 14px;grid-auto-flow:column;justify-content:center;gap:8px}
+.tdrop.has svg{width:16px;height:16px}
+.tdrop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.tfile{display:flex;align-items:center;gap:10px;padding:7px 7px 7px 11px;border-radius:11px;background:var(--p2);animation:tpop .35s cubic-bezier(.34,1.56,.64,1)}
+.tfile>svg{width:16px;height:16px;color:var(--mu);flex:none}
+.tfile .ib{width:28px;height:28px;background:transparent}
+.tfile .ib svg{width:14px;height:14px}
+.tbtns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.tbtns .btn,.btn.tagain{display:inline-flex;align-items:center;gap:7px}
+.tbtns .btn svg,.btn.tagain svg{width:14px;height:14px}
+.tconf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 12px 12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 12%,var(--p2));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);animation:tpop .4s cubic-bezier(.34,1.56,.64,1)}
+.tconf b{font-size:14px}
+.tconf .grow{min-width:180px}
+.tconf .tbtns{margin-left:auto}
+.tsend{display:grid;gap:7px}
+.tbar{height:6px;border-radius:99px;background:var(--p3);overflow:hidden}
+.tbar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ac);transition:width .3s ease}
+.tbar.run i{width:40%;animation:trun 1.1s ease-in-out infinite}
+.terr{font-size:13px;line-height:1.45;color:var(--bad);padding:8px 11px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.tok{display:flex;align-items:center;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:11px;background:color-mix(in srgb,var(--gd) 14%,transparent);color:var(--gd);font-weight:600;font-size:13px;animation:tpop .4s cubic-bezier(.34,1.56,.64,1)}
+.tnote{margin-top:2px}
+.tnote a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.dact{margin-top:4px}
+.lnk{all:unset;cursor:pointer;font-size:12px;font-weight:650;color:var(--mu);padding:2px 0;transition:color .15s}
+.lnk:hover,.lnk:focus-visible{color:var(--act)}
+.dbox{display:grid;gap:8px}
+.dbox.inl{margin:2px 0 12px 42px}
+.dent.fresh>.cmt{border-radius:12px;animation:tfresh 3s ease}
+@keyframes tpop{0%{opacity:0;transform:translateY(4px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes trun{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes tfresh{0%,45%{background:color-mix(in srgb,var(--ac) 16%,transparent)}100%{background:transparent}}
+.bd.cd-still .tfile,.bd.cd-still .tconf,.bd.cd-still .tok,.bd.cd-still .dent.fresh>.cmt{animation:none}
+@media (max-width:780px){.dbox.inl{margin-left:0}}
+@media (min-width:781px) and (max-width:1020px){.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bd.glass{--g1:rgba(255,255,255,.095);--g2:rgba(255,255,255,.045);--gb:rgba(255,255,255,.11);--hi:rgba(255,255,255,.16);--sel:rgba(255,255,255,.13);--pop:rgba(28,26,38,.74);--solid:#15131d;--sh:0 12px 32px -14px rgba(0,0,0,.6);
+--bg:rgba(255,255,255,.04);--p1:rgba(255,255,255,.065);--p2:rgba(255,255,255,.085);--p3:rgba(255,255,255,.15);--ln:rgba(255,255,255,.09);--tx:#f5f5f7;--mu:rgba(235,235,245,.6);--gd:#30d158;--wn:#ff9f0a;--bad:#ff453a;
+--wall:radial-gradient(62% 58% at 8% 4%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 66%),radial-gradient(50% 54% at 96% 10%,rgba(64,140,255,.4),transparent 66%),radial-gradient(60% 64% at 86% 100%,rgba(255,84,160,.36),transparent 66%),radial-gradient(46% 50% at 12% 104%,rgba(255,168,84,.24),transparent 66%),radial-gradient(40% 40% at 50% 55%,rgba(90,200,250,.08),transparent 70%),linear-gradient(160deg,#151223,#0b0a12 55%,#110e19);
+background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),rgba(6,5,10,.38);backdrop-filter:blur(22px) saturate(1.4);
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI Variable",system-ui,sans-serif;letter-spacing:-.005em}
+.bd.glass.th-light{--g1:rgba(255,255,255,.82);--g2:rgba(255,255,255,.56);--gb:rgba(255,255,255,.7);--hi:rgba(255,255,255,.95);--sel:rgba(255,255,255,.92);--pop:rgba(250,250,253,.8);--solid:#f6f5fa;--sh:0 10px 30px -14px rgba(40,30,80,.28);
+--bg:rgba(255,255,255,.55);--p1:rgba(255,255,255,.6);--p2:rgba(118,118,128,.1);--p3:rgba(118,118,128,.18);--ln:rgba(60,60,67,.12);--tx:#1d1d1f;--mu:rgba(60,60,67,.68);--gd:#248a3d;--wn:#b25000;--bad:#d70015;
+--wall:radial-gradient(62% 58% at 8% 4%,color-mix(in srgb,var(--ac) 34%,transparent),transparent 66%),radial-gradient(48% 52% at 96% 12%,rgba(110,180,255,.42),transparent 66%),radial-gradient(58% 62% at 84% 100%,rgba(255,160,200,.45),transparent 66%),radial-gradient(44% 48% at 14% 102%,rgba(255,206,140,.42),transparent 66%),linear-gradient(160deg,#f3f1fa,#eceff7);
+background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 70%),rgba(235,235,242,.32)}
+.bd.glass.th-mid{--g1:rgba(255,255,255,.07);--g2:rgba(255,255,255,.03);--gb:rgba(255,255,255,.09);--p1:rgba(255,255,255,.05);--p2:rgba(255,255,255,.07);--p3:rgba(255,255,255,.13);--pop:rgba(16,15,22,.8);--solid:#0b0a10;
+--wall:radial-gradient(60% 55% at 8% 4%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 66%),radial-gradient(46% 50% at 96% 12%,rgba(64,140,255,.16),transparent 66%),radial-gradient(56% 60% at 84% 100%,rgba(255,84,160,.14),transparent 66%),#050507}
+.bd.glass .win{background:var(--wall);border:1px solid var(--gb);border-radius:28px;box-shadow:0 50px 120px -30px rgba(0,0,0,.65),inset 0 1px 0 var(--hi)}
+.bd.glass.th-light .win{box-shadow:0 40px 100px -30px rgba(40,30,80,.38),inset 0 1px 0 var(--hi)}
+.bd.glass.cd-full .win,.bd.glass.lib .win{border-radius:0;border:0;box-shadow:none}
+.bd.glass.lib{background:var(--solid);backdrop-filter:none}
+.bd.glass .sb{margin:10px 0 10px 10px;border-radius:22px;background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),var(--sh);padding:14px 10px;min-height:0;overflow:auto;scrollbar-width:none}
+.bd.glass .sb::-webkit-scrollbar{display:none}
+.bd.glass .logo,.bd.glass .upd-logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 12px -4px color-mix(in srgb,var(--ac) 70%,transparent)}
+.bd.glass .nav button{border-radius:12px;padding:8px 11px;color:var(--tx);font-weight:500}
+.bd.glass .nav button svg{color:var(--act);opacity:.9}
+.bd.glass .nav button:hover{background:var(--p2)}
+.bd.glass .nav button.on{background:var(--sel);font-weight:600;box-shadow:inset 0 1px 0 var(--hi),0 1px 3px rgba(0,0,0,.12)}
+.bd.glass .badge{border-radius:999px}
+.bd.glass .sched{border-radius:14px;background:var(--p2)}
+.bd.glass .hd{border-bottom:0;padding:16px 22px 8px 24px}
+.bd.glass .hd h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.bd.glass .ib{width:36px;height:36px;border-radius:50%;color:var(--tx);background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 1px var(--gb),inset 0 1px 0 var(--hi),0 4px 12px -6px rgba(0,0,0,.4)}
+.bd.glass .ib:hover{background:var(--p3)}
+.bd.glass .ib.bx,.bd.glass .ib.rx{background:transparent;box-shadow:none}
+.bd.glass .omni{border-radius:999px;background:var(--p2);border-color:transparent}
+.bd.glass .omni:focus-within{background:var(--p3);border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
+.bd.glass .odrop,.bd.glass .gmenu,.bd.glass .sttip{background:var(--pop);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid var(--gb);border-radius:18px;box-shadow:inset 0 1px 0 var(--hi),0 24px 60px -12px rgba(0,0,0,.45)}
+.bd.glass .oit{border-radius:11px}
+.bd.glass .ct{padding:14px 22px 24px 24px}
+.bd.glass .card,.bd.glass .cpan,.bd.glass .day,.bd.glass .req,.bd.glass .fcslim,.bd.glass .rep,.bd.glass .tdadd,.bd.glass .stile,.bd.glass .ccard,.bd.glass .alr,.bd.glass .fcf,.bd.glass .fcb{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
+.bd.glass .card,.bd.glass .cpan{border-radius:22px}
+.bd.glass .card{padding:17px 19px}
+.bd.glass .card.ch{border-left:1px solid var(--gb);background:radial-gradient(110% 150% at 0% 0%,color-mix(in srgb,var(--cc,var(--ac)) 26%,transparent),transparent 62%),linear-gradient(180deg,var(--g1),var(--g2))}
+.bd.glass .day{border-radius:16px}
+.bd.glass .day.today{border-color:color-mix(in srgb,var(--ac) 70%,transparent);box-shadow:inset 0 1px 0 var(--hi),0 0 0 1px color-mix(in srgb,var(--ac) 50%,transparent),var(--sh)}
+.bd.glass .ev{border-radius:8px}
+.bd.glass .req,.bd.glass .fcslim,.bd.glass .rep,.bd.glass .tdadd,.bd.glass .stile,.bd.glass .ccard{border-radius:18px}
+.bd.glass .card h2{font-size:12px;letter-spacing:.06em}
+.bd.glass .tile .v{font-weight:700;letter-spacing:-.03em}
+.bd.glass .row{border-top-color:var(--ln)}
+.bd.glass .btn{border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 1px var(--gb),inset 0 1px 0 var(--hi),0 4px 12px -8px rgba(0,0,0,.45);font-weight:600}
+.bd.glass .btn:hover{background:var(--p3)}
+.bd.glass .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 78%,#fff),var(--ac));color:#0b0a10;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px color-mix(in srgb,var(--ac) 60%,#fff),0 6px 18px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
+.bd.glass .btn.pri:hover{filter:brightness(1.06)}
+.bd.glass .seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--p2);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.bd.glass .seg button{background:transparent;border-radius:999px;padding:6px 13px;color:var(--mu);font-weight:550;transition:background .18s,color .18s,box-shadow .18s}
+.bd.glass .seg button:hover{color:var(--tx)}
+.bd.glass .seg button.on{background:var(--sel);color:var(--tx);box-shadow:inset 0 1px 0 var(--hi),0 2px 8px -2px rgba(0,0,0,.3)}
+.bd.glass .seg button.on b{color:var(--act);opacity:1}
+.bd.glass .seg.mini button{padding:4px 11px}
+.bd.glass .chip{border-radius:999px}
+.bd.glass .bar{background:var(--p2)}
+.bd.glass .ubar{border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 20%,var(--g1)),color-mix(in srgb,var(--ac) 10%,var(--g2)));border:1px solid color-mix(in srgb,var(--ac) 30%,var(--gb));box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
+.bd.glass .ubar .uic{border-radius:50%}
+.bd.glass .gt{border-radius:22px;box-shadow:0 0 0 1px var(--gb),0 10px 24px -12px rgba(0,0,0,.5)}
+.bd.glass .gt:hover,.bd.glass .gt:focus-visible{box-shadow:0 0 0 2px var(--ac),0 18px 36px -12px rgba(0,0,0,.55)}
+.bd.glass .gsearch{border-radius:999px;background:var(--p2);border-color:transparent}
+.bd.glass .gload,.bd.glass .lic{background:var(--solid)}
+.bd.glass .frame{border-radius:20px;border-color:var(--gb)}
+.bd.glass .upd-ov{background:var(--pop);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
+.bd.glass .alr-ov{background:color-mix(in srgb,var(--solid) 40%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.bd.glass .alr{background:var(--pop);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-radius:26px}
+.bd.glass .tabnote{background:var(--pop);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:999px}
+.bd.glass .atabs button,.bd.glass .sbar button{border-radius:999px;background:var(--p2);border-color:transparent}
+.bd.glass .thc{border-radius:16px}
+.bd.glass .stog i{background:var(--p3);box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.bd.glass .stog input:checked+i{background:var(--gd)}
+.bd.glass .adm input:not([type=checkbox]):not([type=color]):not([type=file]),.bd.glass .adm textarea,.bd.glass .adm select,.bd.glass .fcimp input,.bd.glass .rate input{border-radius:12px;background:var(--p2);border-color:transparent}
+.bd.glass .tdadd input[type=date]{border-radius:999px;background:var(--p2);border-color:transparent}
+.bd.glass .afile{border-radius:14px}
+.bd.glass .rrt,.bd.glass .rcm{border-radius:12px}
+.bd.glass ::-webkit-scrollbar{width:10px;height:10px}
+.bd.glass ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 22%,transparent);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.bd.glass ::-webkit-scrollbar-track{background:transparent}
+@media (max-width:780px){
+.bd.glass .win{border-radius:0;border:0}
+.bd.glass .sb{margin:8px 8px 0;border-radius:20px;padding:6px;overflow-x:auto;overflow-y:hidden}
+.bd.glass .hd{padding:10px 14px 4px}
+.bd.glass .ct{padding:12px 14px 18px}
+}
 `;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = html => { try { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -926,11 +1133,14 @@ return ms < 0 ? s + ' ago' : 'in ' + s;
 };
 const link = (url, cls, inner, extra = '') => url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener"${extra}>${inner}</a>` : `<div class="${cls}"${extra}>${inner}</div>`;
 const asgAt = (cid, aid) => cid && aid ? ` data-asg="${Number(cid)}:${Number(aid)}"` : '';
+const itemAt = x => x.type === 'planner_note' && x.pid ? ` data-cv="note::${Number(x.pid)}"` : !x.course ? '' : x.type === 'quiz' && x.pid ? ` data-cv="quiz:${x.course.id}:${Number(x.pid)}"` : asgAt(x.course.id, x.aid);
 const empty = t => `<div class="empty">${t}</div>`;
 const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7], [77, 'C+', 2.3], [73, 'C', 2], [70, 'C-', 1.7], [67, 'D+', 1.3], [63, 'D', 1], [60, 'D-', 0.7], [-1e9, 'F', 0]];
 const letterOf = s => LETTERS.find(l => s >= l[0]);
 const scoreColor = s => s == null ? 'var(--mu)' : s >= 90 ? 'var(--gd)' : s >= 80 ? 'var(--ac)' : s >= 70 ? 'var(--wn)' : 'var(--bad)';
 const PAL = ['#a78bfa', '#3ecf8e', '#f5b546', '#f2637a', '#7c9cff', '#4cc9f0', '#ff8f5a', '#e46fd0'];
+const PAGEV = ['asg', 'cpage', 'course'];
+const CTABS = [['home', 'Overview'], ['modules', 'Modules'], ['announcements', 'Announcements'], ['discussions', 'Discussions'], ['pages', 'Pages'], ['quizzes', 'Quizzes'], ['files', 'Files'], ['syllabus', 'Syllabus'], ['people', 'People']];
 const TYPE = { assignment: 'Assignment', quiz: 'Quiz', discussion_topic: 'Discussion', wiki_page: 'Page', planner_note: 'Note', mine: 'Personal' };
 const byId = id => S.courses.find(c => c.id === Number(id));
 const sortWork = l => l.slice().sort((a, b) => (a.due ? +new Date(a.due) : 9e15) - (b.due ? +new Date(b.due) : 9e15));
@@ -946,6 +1156,76 @@ const m = (r.headers.get('Link') || '').match(/<([^>]+)>;\s*rel="next"/);
 url = m ? m[1] : null;
 }
 return out || [];
+}
+// Sending to Canvas (turning work in, posting replies) with the student's own Canvas login.
+const csrfTok = () => { const m = document.cookie.match(/(?:^|;\s*)_csrf_token=([^;]+)/); if (!m) return ''; try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } };
+const canvasSaid = d => {
+if (!d) return '';
+if (typeof d.message === 'string') return d.message.slice(0, 200);
+const out = [], walk = x => { if (!x) return; if (typeof x === 'string') out.push(x); else if (Array.isArray(x)) x.forEach(walk); else if (typeof x.message === 'string') out.push(x.message); else if (typeof x === 'object') Object.values(x).forEach(walk); };
+walk(d.errors);
+return out.slice(0, 2).join(' ').slice(0, 200);
+};
+async function apiSend(path, body) {
+let r;
+try { r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfTok(), 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(body) }); }
+catch (e) { throw new Error('Couldn’t reach Canvas. Check your internet and try again.'); }
+let data = null;
+try { const txt = (await r.text()).replace(/^while\(1\);/, ''); data = txt ? JSON.parse(txt) : null; } catch (e) {}
+if (r.ok) return data;
+const said = canvasSaid(data);
+const err = new Error(r.status === 401 ? 'Canvas logged you out. Log back in to Canvas, then try again.' : r.status === 403 ? 'Canvas didn’t allow this' + (said ? ': ' + said : '. It may be locked or closed.') : said ? 'Canvas said: ' + said : 'Canvas returned an error (' + r.status + '). Try again in a minute.');
+err.status = r.status;
+throw err;
+}
+function upFile(url, params, field, file, onp) {
+return new Promise((ok, bad) => {
+const fd = new FormData();
+Object.keys(params || {}).forEach(k => fd.append(k, params[k]));
+fd.append(field || 'file', file, file.name);
+const x = new XMLHttpRequest();
+x.open('POST', url);
+x.upload.onprogress = e => { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+x.onload = () => {
+let j = null;
+try { j = JSON.parse((x.responseText || '').replace(/^while\(1\);/, '')); } catch (e) {}
+if (x.status >= 200 && x.status < 400) ok({ j: j || {}, at: x.responseURL || '' });
+else bad(new Error('Canvas didn’t take “' + file.name + '”' + (canvasSaid(j) ? ': ' + canvasSaid(j) : ' (' + x.status + ').')));
+};
+x.onerror = () => bad(new Error('The upload stopped. Check your internet and try again.'));
+x.send(fd);
+});
+}
+async function fileIdFrom(r, url) {
+const j = r.j || {}, num = u => Number((/\/files\/(\d+)/.exec(u || '') || [])[1]) || 0;
+if (j.id != null && /^\d+$/.test(String(j.id))) return Number(j.id);
+let id = num(j.location) || (r.at && r.at !== url ? num(r.at) : 0);
+if (!id && j.location) { try { const f = await api(j.location, 1); id = f && Number(f.id); } catch (e) {} }
+if (!id) throw new Error('Canvas didn’t confirm the upload. Try again.');
+return id;
+}
+const cssq = v => String(v).replace(/["\\]/g, '\\$&');
+const textHtml = t => String(t || '').trim().split(/\n\s*\n/).map(x => '<p>' + esc(x.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+const wordCount = t => { const n = (String(t || '').trim().match(/\S+/g) || []).length; return n === 1 ? '1 word' : n + ' words'; };
+function sayToast(title, text) {
+const w = root.querySelector('.win');
+if (!w) return;
+const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
+t.innerHTML = `<span>${I.tick}</span><span><b>${esc(title)}</b>${text ? esc(text) : ''}</span>`;
+w.appendChild(t); setTimeout(() => t.remove(), 5800);
+}
+let draftTimer = 0;
+const draftPend = {};
+const draftsAll = () => { const d = store.get('drafts', {}); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+function draftKeep(k, v) {
+draftPend[k] = v;
+clearTimeout(draftTimer);
+draftTimer = setTimeout(() => {
+const d = draftsAll();
+Object.keys(draftPend).forEach(x => { const o = draftPend[x]; if (o && (o.text || o.url || o.comment)) d[x] = { text: o.text || '', url: o.url || '', comment: o.comment || '', at: Date.now() }; else delete d[x]; delete draftPend[x]; });
+Object.keys(d).sort((a, b) => (d[b].at || 0) - (d[a].at || 0)).slice(40).forEach(x => delete d[x]);
+store.set('drafts', d);
+}, 350);
 }
 // Quick switch: jump to a random current Canvas assignment (button at the top, or the shortcut in Settings)
 function assignPool() {
@@ -1046,7 +1326,7 @@ key: p.plannable_type + ':' + p.plannable_id, title: pl.title || pl.name || 'Unt
 due: pl.due_at || pl.todo_date || p.plannable_date, url: p.html_url, course: c, courseName: c ? c.name : (p.context_name || 'Personal'),
 points: pl.points_possible, submitted: !!sb.submitted, graded: !!sb.graded, missing: !!sb.missing, late: !!sb.late, excused: !!sb.excused,
 cdone: !!(p.planner_override && p.planner_override.marked_complete),
-aid: p.plannable_type === 'assignment' ? p.plannable_id : pl.assignment_id || null
+aid: p.plannable_type === 'assignment' ? p.plannable_id : pl.assignment_id || null, pid: p.plannable_id, details: pl.details || ''
 });
 });
 missing.forEach(a => {
@@ -1066,7 +1346,7 @@ aid: s.assignment_id || (s.assignment && s.assignment.id) || null
 if (S.gradeSince == null) S.gradeSince = store.get('gradeSeen', 0) || Date.now() - 2 * DAY;
 S.grades.forEach(g => { g.isNew = +new Date(g.at) > S.gradeSince; });
 S.ann = ann.map(a => ({
-title: a.title, text: plain(a.message).slice(0, 220), at: a.posted_at, url: a.html_url,
+id: a.id, title: a.title, text: snip(a.message).slice(0, 220), at: a.posted_at, url: a.html_url,
 author: a.author && a.author.display_name, course: byId((a.context_code || '').replace('course_', ''))
 })).sort((a, b) => new Date(b.at) - new Date(a.at));
 S.loadedAt = new Date();
@@ -1101,17 +1381,226 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
 <div class="ct"></div></main></div></div>`;
 document.body.appendChild(host);
-if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
+if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
 $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
-const navOf = v => v === 'asg' ? navOf(S.asgFrom === 'asg' ? 'home' : S.asgFrom) : v === 'course' ? 'classes' : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
+const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
+// Liquid Glass motion: a glass pill slides on a spring to whatever you hover or pick in the sidebar, tab bars and lists,
+// stretches as it moves, follows the pointer when you drag across a tab bar, and buttons squish and lean toward the pointer.
+function glassKick() { if (glassKick.fn) glassKick.fn(); }
+function glassFx() {
+const PRESS = '.btn,.ib,a.row,.row.click,.cc,.ccard,.oit,.gt,.atabs button,.sbar button';
+const mem = {};
+let hovBox = null, last = null, pr = null, dr = null, eat = 0, queued = false, reh = false;
+const live = () => { const bd = $('.bd'); return !!bd && bd.classList.contains('glass') && !bd.classList.contains('cd-still'); };
+const clickRow = r => r.matches('a.row,.row.click') || !!r.querySelector(':scope > a[href], :scope > [data-asg], :scope > [data-cv]');
+const itemOf = (box, el) => {
+if (!el || !el.closest) return null;
+if (box._pick) { const b = el.closest('button'); return b && b.parentElement === box ? b : null; }
+const r = el.closest('.row');
+return r && r.closest('.card') === box && clickRow(r) ? r : null;
+};
+const rectIn = (box, el) => {
+let x = 0, y = 0, n = el;
+while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+return n === box ? { x, y, w: el.offsetWidth, h: el.offsetHeight } : null;
+};
+const okRect = r => !!r && [r.x, r.y, r.w, r.h].every(Number.isFinite);
+const same = (a, b) => !!a && !!b && Math.abs(a.x - b.x) < .5 && Math.abs(a.y - b.y) < .5 && Math.abs(a.w - b.w) < .5 && Math.abs(a.h - b.h) < .5;
+const zoomOf = box => { const br = box.getBoundingClientRect(); return { br, z: br.width / (box.offsetWidth || 1) || 1 }; };
+function place(el, r, sx, sy) {
+el._r = r;
+el.style.translate = `${r.x}px ${r.y}px`;
+el.style.transform = sx ? `scale(${sx},${sy})` : '';
+el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
+if (el._key) mem[el._key] = { r, el };
+}
+function animRect(a) {
+try {
+const kf = a.effect.getKeyframes(), f = Math.max(0, Math.min(1, a.currentTime / a.effect.getTiming().duration)) * (kf.length - 1), i = Math.floor(f), j = Math.min(kf.length - 1, i + 1), u = f - i;
+const at = k => { const t = kf[k].translate.split(' ').map(parseFloat); return { x: t[0], y: t[1], w: parseFloat(kf[k].width), h: parseFloat(kf[k].height) }; };
+const A = at(i), B = at(j), r = { x: A.x + (B.x - A.x) * u, y: A.y + (B.y - A.y) * u, w: A.w + (B.w - A.w) * u, h: A.h + (B.h - A.h) * u };
+return okRect(r) ? r : null;
+} catch (e) { return null; }
+}
+function nowRect(el) {
+if (!el._anim || el._anim.playState !== 'running') return el._r;
+if (!el.isConnected) return animRect(el._anim) || el._r;
+const cs = getComputedStyle(el), t = cs.translate === 'none' ? [0, 0] : cs.translate.split(' ').map(parseFloat);
+const r = { x: t[0] || 0, y: t[1] || 0, w: parseFloat(cs.width), h: parseFloat(cs.height) };
+return okRect(r) ? r : el._r;
+}
+// a damped spring (slight overshoot), squashed along the way it moves while it's fast
+function spring(el, from, to, quick) {
+if (!okRect(to)) return;
+if (el._anim && el._anim.playState === 'running' && same(el._r, to)) return;
+if (el._anim) { el._anim.cancel(); el._anim = null; }
+place(el, to);
+if (!okRect(from) || same(from, to)) return;
+const n = 32, w0 = quick ? 21 : 16, z = quick ? .7 : .62, wd = w0 * Math.sqrt(1 - z * z), T = quick ? .46 : .62, fr = [];
+const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy), across = Math.abs(dx) >= Math.abs(dy);
+for (let i = 0; i <= n; i++) {
+const t = i / n * T, e = Math.exp(-z * w0 * t), p = i === n ? 1 : 1 - e * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t));
+const k = i === n ? 0 : Math.min(.16, Math.abs(w0 / Math.sqrt(1 - z * z) * e * Math.sin(wd * t)) * dist / 5200);
+fr.push({ translate: `${from.x + dx * p}px ${from.y + dy * p}px`, transform: `scale(${across ? 1 + k : 1 - k * .45},${across ? 1 - k * .45 : 1 + k})`, width: from.w + (to.w - from.w) * p + 'px', height: from.h + (to.h - from.h) * p + 'px' });
+}
+el._anim = el.animate(fr, { duration: T * 1000, easing: 'linear' });
+}
+function mount(box, key) {
+box._pick = !box.matches('.card');
+box.classList.add('lensed');
+const mk = c => { const i = document.createElement('cb-lens'); i.className = c; box.insertBefore(i, box.firstChild); return i; };
+box._hov = mk('lhov');
+if (box._pick) { box._sel = mk('lsel'); box._sel._key = key; sync(box, true); }
+}
+function unmount(box) {
+box.querySelectorAll(':scope > cb-lens').forEach(x => x.remove());
+box.classList.remove('lensed');
+box._sel = box._hov = box._hi = null; box._in = false;
+}
+function sync(box, fresh) {
+const s = box._sel;
+if (!s || box._drag) return;
+const cur = [...box.children].find(x => x.tagName === 'BUTTON' && x.classList.contains('on')), r = cur && rectIn(box, cur);
+if (!r || !r.w) { s.classList.add('off'); return; }
+const was = s.classList.contains('off');
+s.classList.remove('off');
+if (fresh) { const m = mem[s._key], from = m && (m.el !== s && nowRect(m.el) || m.r); place(s, from || r); if (from) spring(s, from, r); }
+else if (was || !s._r) place(s, r);
+else if (!same(s._r, r)) spring(s, nowRect(s), r);
+}
+function scan() {
+queued = false;
+if (!live()) { root.querySelectorAll('.lensed').forEach(unmount); return; }
+const segs = [...root.querySelectorAll('.ct .seg')];
+root.querySelectorAll('.nav, .seg, .card').forEach(box => {
+if (box.classList.contains('lensed')) { if (box._hov && box._hov.parentNode === box) { if (box._pick) sync(box); return; } unmount(box); }
+if (box.matches('.card') && ![...box.querySelectorAll('.row')].some(r => r.closest('.card') === box && clickRow(r))) return;
+mount(box, box.matches('.nav') ? 'nav' : box.matches('.ctabs') ? 'ctabs:' + S.courseId : S.view + ':' + (S.view === 'course' ? S.courseId : '') + ':' + segs.indexOf(box));
+});
+if (hovBox && !hovBox.isConnected) hovBox = null;
+if (last && !last.touch) hoverAt(true);
+}
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(scan); } };
+glassKick.fn = queue;
+function hoverAt(quiet) {
+reh = false;
+if (!last) return;
+const el = root.elementFromPoint(last.x, last.y);
+if (el) hoverEl(el, last.x, last.y, quiet);
+}
+function hoverEl(el, x, y, quiet) {
+let box = el.closest ? el.closest('.lensed') : null, it = null;
+while (box && !(it = itemOf(box, el))) box = box.parentElement ? box.parentElement.closest('.lensed') : null;
+if (hovBox && hovBox !== box) { hovBox._in = false; hovBox._hi = null; if (hovBox._hov) hovBox._hov.classList.remove('show'); if (hovBox._sel) hovBox._sel.classList.remove('glow'); }
+hovBox = box;
+if (!box || !it || !box._hov) return;
+const h = box._hov, r = rectIn(box, it);
+if (!r) return;
+const onSel = !!box._sel && it.classList.contains('on');
+if (box._hi !== it) {
+if (!box._in || !h._r) { if (quiet) h.style.transition = 'none'; place(h, r); } else spring(h, nowRect(h), r);
+box._hi = it;
+}
+box._in = true;
+h.classList.toggle('show', !onSel && !box._drag);
+if (quiet && h.style.transition) { void h.offsetWidth; h.style.transition = ''; }
+const { br, z } = zoomOf(box), px = (x - br.left) / z - box.clientLeft + box.scrollLeft - r.x, py = (y - br.top) / z - box.clientTop + box.scrollTop - r.y;
+const tg = onSel ? box._sel : h;
+tg.style.setProperty('--mx', px + 'px'); tg.style.setProperty('--my', py + 'px');
+if (box._sel) box._sel.classList.toggle('glow', onSel);
+}
+const nearest = (box, px, py) => {
+let best = null, bd = 1e9;
+box.querySelectorAll(':scope > button').forEach(b => {
+const r = rectIn(box, b);
+if (!r || !r.w) return;
+const d = Math.hypot(Math.max(r.x - px, 0, px - r.x - r.w), Math.max(r.y - py, 0, py - r.y - r.h));
+if (d < bd) { bd = d; best = b; }
+});
+return best;
+};
+function dragMove(e) {
+const box = dr.box, s = box._sel;
+if (!dr.moving) {
+if (Math.hypot(e.clientX - dr.x0, e.clientY - dr.y0) < 6 || (dr.touch && box.matches('.nav'))) return;
+dr.moving = true;
+try { box.setPointerCapture(e.pointerId); } catch (err) {}
+s.classList.add('drag');
+}
+const { br, z } = zoomOf(box), px = (e.clientX - br.left) / z - box.clientLeft + box.scrollLeft, py = (e.clientY - br.top) / z - box.clientTop + box.scrollTop;
+const it = nearest(box, px, py), r = it && rectIn(box, it);
+if (!r || dr.to === it) return;
+dr.to = it;
+spring(s, nowRect(s), r, true);
+box.querySelectorAll(':scope > button').forEach(b => b.classList.toggle('lit', b === it));
+}
+function up(e) {
+if (pr) { pr.el.classList.remove('prs'); pr.el.style.removeProperty('--dx'); pr.el.style.removeProperty('--dy'); pr = null; }
+if (!dr || (e && e.pointerId !== dr.id)) return;
+const { box, it, moving } = dr, s = box._sel, to = moving ? dr.to || it : it;
+dr = null; box._drag = false;
+s.classList.remove('lift', 'drag');
+box.querySelectorAll(':scope > .lit').forEach(b => b.classList.remove('lit'));
+const r = to && rectIn(box, to);
+if (r) spring(s, nowRect(s), r);
+if (moving && e && e.type === 'pointerup' && to) { to.click(); eat = performance.now(); }
+setTimeout(() => { if (box.isConnected) sync(box); }, 40);
+}
+root.addEventListener('pointerdown', e => {
+if (!live() || e.button !== 0) return;
+last = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
+const box = e.target.closest && e.target.closest('.lensed'), it = box && box._pick && itemOf(box, e.target);
+if (it && box._sel) {
+dr = { box, it, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: e.timeStamp, id: e.pointerId, moving: false, touch: e.pointerType === 'touch' };
+box._drag = true;
+const s = box._sel, r = rectIn(box, it);
+s.classList.remove('off'); s.classList.add('lift');
+if (box._hov) box._hov.classList.remove('show');
+if (r) spring(s, nowRect(s), r);
+return;
+}
+const el = e.target.closest && e.target.closest(PRESS);
+if (el) { pr = { el, x: e.clientX, y: e.clientY }; el.classList.add('prs'); }
+});
+root.addEventListener('pointermove', e => {
+if (!live()) return;
+last = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
+if (dr && e.pointerId === dr.id) { dragMove(e); return; }
+if (pr) { const k = pr.el.matches('.btn,.ib') ? .14 : .05, cl = n => Math.max(-6, Math.min(6, n)); pr.el.style.setProperty('--dx', cl((e.clientX - pr.x) * k) + 'px'); pr.el.style.setProperty('--dy', cl((e.clientY - pr.y) * k) + 'px'); }
+if (e.pointerType === 'touch') return;
+const g = e.target.closest && e.target.closest('.btn,.ib,.cc,.ccard');
+if (g) { const { br, z } = zoomOf(g); g.style.setProperty('--mx', (e.clientX - br.left) / z + 'px'); g.style.setProperty('--my', (e.clientY - br.top) / z + 'px'); }
+hoverEl(e.target, e.clientX, e.clientY);
+}, { passive: true });
+root.addEventListener('pointerout', e => { if (!e.relatedTarget && hovBox) { hoverEl(root.host || $('.bd'), -1, -1); last = null; } });
+root.addEventListener('scroll', () => { if (last && !reh) { reh = true; requestAnimationFrame(() => hoverAt()); } }, true);
+root.addEventListener('click', e => { if (eat && performance.now() - eat < 500) { eat = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+window.addEventListener('pointerup', up, true);
+window.addEventListener('pointercancel', up, true);
+window.addEventListener('resize', () => { root.querySelectorAll('.lensed').forEach(b => { if (b._sel) b._sel._r = null; }); queue(); });
+const mo = new MutationObserver(() => { if (live() && root.querySelector('.nav:not(.lensed), .seg:not(.lensed)')) scan(); else queue(); });
+mo.observe(root, { childList: true, subtree: true });
+if ($('.bd')) mo.observe($('.bd'), { attributes: true, attributeFilter: ['class'] });
+queue();
+}
 function paintChrome() {
 const overdue = S.work.filter(x => x.open && x.due && new Date(x.due) < Date.now()).length;
-$('.nav').innerHTML = shownNav().map(([v, label, icon]) => `<button data-go="${v}" class="${navOf(S.view) === v ? 'on' : ''}">${icon}${label}${v === 'todo' && overdue ? `<span class="badge">${overdue}</span>` : ''}</button>`).join('');
-const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
-$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
+const nav = $('.nav'), items = shownNav(), here = navOf(S.view), sig = items.map(n => n[0] + '\u0001' + n[1]).join('\u0002');
+if (nav._sig !== sig) { nav._sig = sig; nav.innerHTML = items.map(([v, label, icon]) => `<button data-go="${v}">${icon}${label}</button>`).join(''); }
+nav.querySelectorAll(':scope > button').forEach(b => {
+b.classList.toggle('on', b.dataset.go === here);
+if (b.dataset.go !== 'todo') return;
+let bg = b.querySelector('.badge');
+if (!overdue) { if (bg) bg.remove(); return; }
+if (!bg) { bg = document.createElement('span'); bg.className = 'badge'; b.appendChild(bg); }
+if (bg.textContent !== String(overdue)) bg.textContent = overdue;
+});
+glassKick();
+const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])) || (S.view === 'cpage' && (byId(cvParts(S.cv)[1]) || ((S.work.find(w => S.cv === 'note::' + w.pid) || {}).course))), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
+$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
 root.querySelectorAll('[data-act="admin"]').forEach(b => b.classList.toggle('on', S.view === 'admin'));
 $('.qsw').title = 'Jump to a Canvas assignment' + (P.qsKey ? ' (' + keyLabel(P.qsKey) + ')' : '');
@@ -1123,8 +1612,10 @@ rb.classList.toggle('spinning', usesLib(S.view) ? S.libLoading : S.loading);
 paintOmni();
 }
 function renderMain(keepScroll) {
-const ct = $('.ct'), top = ct.scrollTop, v = S.view;
+const ct = $('.ct'), top = ct.scrollTop, v = S.view, segAt = v + ':' + (S.courseId || ''), segX = ct._segAt === segAt ? [...ct.querySelectorAll('.seg')].map(x => x.scrollLeft) : [];
 const ae = root.activeElement, tdKeep = ae && ae.matches && ae.matches('[data-tdin],[data-tddate]') ? (ae.matches('[data-tdin]') ? '[data-tdin]' : '[data-tddate]') : null;
+let kp = null;
+if (ae && ae.dataset && ae.dataset.keep) { kp = { k: ae.dataset.keep, y: ae.scrollTop }; try { kp.s = ae.selectionStart; kp.e = ae.selectionEnd; } catch (e) {} }
 paintChrome();
 if (v === 'games' || v === 'study') {
 // keep the cursor in the search box or a request box when the list re-renders
@@ -1146,9 +1637,20 @@ else if (v === 'read') { ct.innerHTML = vRead(); startDoc(ct, S.doc); }
 else if (v === 'schedule') ct.innerHTML = vSchedule();
 else if (!isCanvas) ct.innerHTML = vNoCanvas();
 else if (!S.loadedAt) ct.innerHTML = S.error ? vError() : '<div class="spin"></div>';
-else ct.innerHTML = { home: vHome, todo: vTodo, grades: vGrades, classes: vClasses, calendar: vCal, course: vCourse, asg: vAsg }[v]();
+else ct.innerHTML = { home: vHome, todo: vTodo, grades: vGrades, classes: vClasses, calendar: vCal, course: vCourse, asg: vAsg, cpage: vCpage }[v]();
 ct.scrollTop = keepScroll ? top : 0;
+ct._segAt = segAt;
+ct.querySelectorAll('.seg').forEach((sg, i) => {
+if (sg.scrollWidth <= sg.clientWidth) return;
+if (segX[i]) sg.scrollLeft = segX[i];
+const on = sg.querySelector(':scope > button.on');
+if (!on) return;
+const a = sg.getBoundingClientRect(), b = on.getBoundingClientRect(), z = a.width / (sg.offsetWidth || 1) || 1;
+if (b.left < a.left + 6) sg.scrollLeft -= (a.left + 6 - b.left) / z;
+else if (b.right > a.right - 6) sg.scrollLeft += (b.right - a.right + 6) / z;
+});
 if (tdKeep) { const el = $(tdKeep); if (el) el.focus(); }
+if (kp) { const el = $(`[data-keep="${cssq(kp.k)}"]`); if (el && !el.disabled) { el.focus({ preventScroll: true }); try { if (kp.s != null) el.setSelectionRange(kp.s, kp.e); } catch (e) {} el.scrollTop = kp.y; } }
 if ((v === 'home' || v === 'grades') && S.loadedAt && S.grades.length) { const at = +new Date(S.grades[0].at) || 0; if (at > store.get('gradeSeen', 0)) store.set('gradeSeen', at); }
 }
 const BROWSER_URL = 'https://invisiproxyltsl.onrender.com/mycs?cache=943449902';
@@ -1171,7 +1673,7 @@ const st = status(x), canCheck = check && !x.submitted && !x.graded && !x.excuse
 const box = !check ? '' : canCheck ? `<button class="cb ${x.local ? 'on' : ''}" data-done="${esc(x.key)}" title="${x.local ? 'Mark as not done' : 'Mark as done'}">${x.local ? I.tick : ''}</button>` : '<span class="cbx"></span>';
 const del = check && x.mine ? `<button type="button" class="tdx" data-tddel="${esc(x.mine)}" title="Delete this to-do" aria-label="Delete this to-do">${I.x}</button>` : '';
 return `<div class="row">${box}<span class="dot" style="background:${x.course ? esc(x.course.color) : x.mine ? 'var(--ac)' : 'var(--mu)'}"></span>
-${link(x.url, 'grow', `<div class="t">${esc(x.title)}</div><div class="sub">${esc(x.courseName)}${x.points ? ' · ' + fmtNum(x.points) + ' pts' : ''}</div>`, x.course ? asgAt(x.course.id, x.aid) : '')}
+${link(x.url, 'grow', `<div class="t">${esc(x.title)}</div><div class="sub">${esc(x.courseName)}${x.points ? ' · ' + fmtNum(x.points) + ' pts' : ''}</div>`, itemAt(x))}
 ${del}<span class="chip ${st[0]}">${st[1]}</span><div class="due">${fmtDue(x.due, x.mine)}<div class="sub">${x.mine ? '' : rel(x.due)}</div></div></div>`;
 }
 const gradeRow = g => {
@@ -1179,7 +1681,7 @@ const pct = g.points ? g.score / g.points * 100 : null;
 return link(g.url, 'row', `<span class="dot" style="background:${esc(g.course.color)}"></span><div class="grow"><div class="t">${esc(g.title)}</div><div class="sub">${esc(g.course.name)} · ${rel(g.at)}</div></div>${g.isNew ? '<span class="gnew" title="New since your last visit"></span>' : ''}
 <div class="gr"><div class="t" style="color:${scoreColor(pct)}">${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}</div><div class="sub">${pct == null ? esc(g.grade || '') : Math.round(pct) + '%'}</div></div>`, asgAt(g.course.id, g.aid));
 };
-const annRow = a => link(a.url, 'row ann', `<span class="dot" style="background:${a.course ? esc(a.course.color) : 'var(--mu)'}"></span><div class="grow"><div class="t">${esc(a.title)}</div><div class="sub">${esc(a.course ? a.course.name : '')}${a.author ? ' · ' + esc(a.author) : ''} · ${rel(a.at)}</div><div class="sub" style="margin-top:2px">${esc(a.text)}</div></div>`);
+const annRow = a => link(a.url, 'row ann', `<span class="dot" style="background:${a.course ? esc(a.course.color) : 'var(--mu)'}"></span><div class="grow"><div class="t">${esc(a.title)}</div><div class="sub">${esc(a.course ? a.course.name : '')}${a.author ? ' · ' + esc(a.author) : ''} · ${rel(a.at)}</div><div class="sub" style="margin-top:2px">${esc(a.text)}</div></div>`, a.course && a.id ? ` data-cv="ann:${a.course.id}:${Number(a.id)}"` : '');
 // Weighted GPA: +1 for AP and Honors classes (not Pre-AP), going by the class name
 const WEIGHTED = /(^|[^a-z-])(ap|apush|honors?|hon)(?![a-z])|advanced placement/i;
 const isWeighted = c => WEIGHTED.test(c.name || '');
@@ -1271,9 +1773,12 @@ return `<div class="card cc" data-course="${c.id}"><div class="top" style="backg
 function vCourse() {
 const c = byId(S.courseId);
 if (!c) return empty('Class not found');
-const base = '/courses/' + c.id;
-const links = [['Home', ''], ['Modules', '/modules'], ['Assignments', '/assignments'], ['Grades', '/grades'], ['Announcements', '/announcements'], ['Discussions', '/discussion_topics'], ['Files', '/files'], ['Syllabus', '/assignments/syllabus'], ['People', '/users']]
-.map(([l, p]) => `<a class="btn" href="${base + p}" target="_blank" rel="noopener">${l}</a>`).join('');
+const tl = S.ctCache[c.id + ':tabs'];
+if (!tl) loadCtabs(c.id);
+const vis = tl && tl.list ? tl.list.filter(x => !x.hidden && x.visibility !== 'admins' && x.visibility !== 'none') : null, ids = vis && new Set(vis.map(x => x.id));
+const tabs = CTABS.filter(([k]) => k === 'home' || !ids || ids.has(k) || k === S.ctab), tab = tabs.some(([k]) => k === S.ctab) ? S.ctab : 'home';
+const tools = (vis || []).filter(x => /^context_external_tool_/.test(x.id) && x.html_url);
+const bar = `<div class="seg ctabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-ctab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const cache = S.courseCache[c.id];
 if (!cache) loadCourse(c.id);
 let list = '<div class="spin"></div>', extra = '';
@@ -1297,32 +1802,28 @@ extra = `<div class="sub">${graded.length} of ${A.length} assignments graded${po
 }
 const ann = S.ann.filter(a => a.course === c).slice(0, 5);
 const todo = sortWork(S.work.filter(x => x.open && x.course === c)).slice(0, 6);
-return `<button class="btn" data-go="${S.back}">← Back</button>
-<div class="card ch" style="border-left-color:${esc(c.color)}"><div class="grow"><div class="t" style="font-size:20px">${esc(c.name)}</div>
+return cvTop('/courses/' + c.id) + `<div class="card ch" style="border-left-color:${esc(c.color)};--cc:${esc(c.color)}"><div class="grow"><div class="t" style="font-size:20px">${esc(c.name)}</div>
 <div class="sub">${esc([c.code, c.term, c.teachers.join(', ')].filter(Boolean).join(' · '))}</div>${extra}</div>
 <div class="gr"><div class="big" style="font-size:38px;color:${scoreColor(c.score)}">${c.score == null ? '—' : esc(c.grade || '')}</div><div class="sub">${c.score == null ? 'no grade yet' : c.score + '%'}</div></div></div>
-<div class="links">${links}</div>
-<div class="cols"><div class="card"><h2>Assignments</h2>${list}</div><div class="stack">
+${bar}${tab !== 'home' ? vCtab(c, tab) : `${tools.length ? `<div class="ctools"><span class="sub">In Canvas:</span>${tools.map(x => `<a class="btn sm" data-ext href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(x.label)} ${I.ext}</a>`).join('')}</div>` : ''}<div class="cols"><div class="card"><h2>Assignments</h2>${list}</div><div class="stack">
 <div class="card"><h2>Needs work</h2>${todo.map(x => workRow(x)).join('') || empty('Nothing due for this class')}</div>
-<div class="card"><h2>Announcements</h2>${ann.map(annRow).join('') || empty('No recent announcements')}</div></div></div>`;
+<div class="card"><h2>Announcements</h2>${ann.map(annRow).join('') || empty('No recent announcements')}</div></div></div>`}`;
 }
 // Classboard's own assignment page: everything Canvas has on one assignment (instructions, your submission,
 // score, rubric, teacher comments), opened from grades, to-dos, class pages and the calendar.
 function openAsg(key, url) {
 if (url) S.asgUrl[key] = url;
-if (S.view !== 'asg') S.asgFrom = S.view;
-S.asg = key;
 if (S.asgCache[key] && S.asgCache[key].error) delete S.asgCache[key];
-go('asg');
+openPage('asg', { asg: key });
 }
-function loadAsg(key) {
+function loadAsg(key, quiet) {
 const [cid, aid] = key.split(':'), base = '/api/v1/courses/' + cid + '/assignments/' + aid;
-S.asgCache[key] = { loading: true };
+if (!quiet) S.asgCache[key] = { loading: true };
 Promise.all([
 api(base + '?include[]=submission&include[]=score_statistics'),
 api(base + '/submissions/self?include[]=submission_comments&include[]=rubric_assessment').catch(() => null)
 ]).then(([a, sub]) => { S.asgCache[key] = { a, s: sub || a.submission || {} }; })
-.catch(e => { S.asgCache[key] = { error: e.message || String(e) }; })
+.catch(e => { if (!quiet) S.asgCache[key] = { error: e.message || String(e) }; })
 .then(() => { if (S.view === 'asg' && S.asg === key) renderMain(true); });
 }
 // teacher-written HTML from Canvas, made safe to show inside Classboard (no scripts, styles, handlers or page colours)
@@ -1359,13 +1860,142 @@ if (d && d < now) return ['bad', 'Overdue'];
 if (d && d - now < DAY) return ['wn', 'Due soon'];
 return ['', 'To do'];
 }
+// Turn in from Classboard: text, a website link or files, with a "Turn this in?" step before anything is sent.
+const TIN = { online_text_entry: 'Text', online_url: 'Website link', online_upload: 'File upload' };
+function tinOf(key) {
+if (!S.tin[key]) { const d = draftsAll()['asg:' + key] || {}; S.tin[key] = { type: '', text: d.text || '', url: d.url || '', comment: d.comment || '', files: [], step: '', err: '', open: false }; }
+return S.tin[key];
+}
+function tinTypes(a, s) {
+if (!isCanvas || LIB) return [];
+const now = Date.now(), types = (a.submission_types || []).filter(t => TIN[t]);
+if (!types.length || a.locked_for_user || s.excused) return [];
+if (a.unlock_at && new Date(a.unlock_at) > now) return [];
+if (a.lock_at && new Date(a.lock_at) < now) return [];
+if (a.allowed_attempts > 0 && (s.attempt || 0) >= a.allowed_attempts) return [];
+return types;
+}
+const tinExts = a => (a.allowed_extensions || []).map(x => String(x).toLowerCase().replace(/^\./, '')).filter(Boolean);
+const tinOther = (types, url) => { const o = types.filter(x => !TIN[x] && !['none', 'on_paper', 'not_graded'].includes(x)); return o.length && url ? `<div class="sub wrap tnote">To send ${esc(o.map(x => (SUBT[x] || x.replace(/_/g, ' ')).toLowerCase()).join(' or '))} instead, <a data-ext href="${esc(url)}" target="_blank" rel="noopener">use Canvas</a>.</div>` : ''; };
+function tinWarn(a, s) {
+const bits = ['It goes to your teacher in Canvas right away.'];
+if (a.due_at && new Date(a.due_at) < Date.now()) bits.push('It’s past the due date, so Canvas may mark it late.');
+if (s.submitted_at) bits.push('It becomes your newest attempt.');
+if (a.allowed_attempts > 0) bits.push(`This uses attempt ${(s.attempt || 0) + 1} of ${a.allowed_attempts}.`);
+return bits.join(' ');
+}
+function tinBox(key, a, s, types) {
+const t = tinOf(key), busy = t.step === 'send', dis = busy ? ' disabled' : '';
+if (!types.includes(t.type)) t.type = types[0];
+const ty = t.type, exts = tinExts(a);
+const seg = types.length > 1 ? `<div class="seg tseg">${types.map(x => `<button data-act="tintype" data-t="${x}"${x === ty ? ' class="on"' : ''}${dis}>${TIN[x]}</button>`).join('')}</div>` : '';
+let field;
+if (ty === 'online_text_entry') field = `<textarea class="tinp" data-tin="text" data-keep="tin-text" rows="7" placeholder="Type your answer here"${dis}>${esc(t.text)}</textarea><div class="tmeta sub" data-tinwc>${wordCount(t.text)}</div>`;
+else if (ty === 'online_url') field = `<input class="tinp" type="url" data-tin="url" data-keep="tin-url" placeholder="https://" value="${esc(t.url)}"${dis}><div class="sub wrap">Paste a link to your Google Doc, Slides or website. Make sure sharing is turned on so your teacher can open it.</div>`;
+else field = `<label class="tdrop${busy ? ' off' : ''}${t.files.length ? ' has' : ''}"><input type="file" multiple data-tinfile${exts.length ? ` accept="${esc(exts.map(x => '.' + x).join(','))}"` : ''}${dis}>${I.up}<span>${t.files.length ? '<u>Add more files</u>' : '<b>Drop files here</b> or <u>choose files</u>'}</span>${exts.length && !t.files.length ? `<span class="sub">Canvas takes ${esc(exts.map(x => '.' + x).join(' '))}</span>` : ''}</label>`
++ t.files.map((f, i) => `<div class="tfile">${I.file}<div class="grow"><div class="t">${esc(f.name)}</div><div class="sub">${esc(fmtSize(f.size) || '0 KB')}</div></div>${busy ? '' : `<button class="ib" data-act="tinrm" data-i="${i}" title="Remove">${I.x}</button>`}</div>`).join('');
+const cm = `<input class="tinp sm" data-tin="comment" data-keep="tin-cm" placeholder="Comment for your teacher (optional)" value="${esc(t.comment)}"${dis}>`;
+let act;
+if (t.step === 'confirm') act = `<div class="tconf"><div class="grow"><b>Turn in “${esc(a.name || 'this')}”?</b><div class="sub wrap">${esc(tinWarn(a, s))}</div></div><div class="tbtns"><button class="btn" data-act="tinno">Cancel</button><button class="btn pri" data-act="tinyes">Yes, turn it in</button></div></div>`;
+else if (busy) act = `<div class="tsend"><div class="tbar"><i style="width:${Math.round((t.prog || 0) * 100)}%"></i></div><div class="sub">${esc(t.msg || 'Turning it in…')}</div></div>`;
+else act = `<div class="tbtns">${s.submitted_at ? '<button class="btn" data-act="tinclose">Cancel</button>' : ''}<button class="btn pri" data-act="tingo">${I.send} Turn in</button></div>`;
+return `<div class="tin">${seg}<div class="tfield${ty === 'online_upload' && t.files.length ? '' : ' fill'}">${field}</div>${cm}${t.err ? `<div class="terr">${esc(t.err)}</div>` : ''}${act}</div>`;
+}
+function tinGo(key) {
+const a = (S.asgCache[key] || {}).a || {}, t = tinOf(key);
+if (t.step === 'send') return;
+t.err = '';
+if (t.type === 'online_text_entry' && !t.text.trim()) t.err = 'Type your answer first.';
+else if (t.type === 'online_url') {
+let u = t.url.trim(), ok = false;
+if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+try { const x = new URL(u); ok = /^https?:$/.test(x.protocol) && x.hostname.includes('.'); } catch (e) {}
+if (ok) t.url = u; else t.err = u ? 'That doesn’t look like a website link. It should look like https://example.com' : 'Paste the website link first.';
+} else if (t.type === 'online_upload') {
+const exts = tinExts(a), bad = exts.length ? t.files.find(f => !exts.includes((f.name.includes('.') ? f.name.split('.').pop() : '').toLowerCase())) : null;
+if (!t.files.length) t.err = 'Add a file first.';
+else if (bad) t.err = `Canvas only takes ${exts.map(x => '.' + x).join(' ')} files here, so “${bad.name}” can’t be turned in.`;
+}
+t.step = t.err ? '' : 'confirm';
+renderMain(true);
+const b = t.step === 'confirm' && $('[data-act="tinyes"]');
+if (b) { b.focus({ preventScroll: true }); b.closest('.tconf').scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
+}
+function tinAdd(list) {
+if (!list.length || S.view !== 'asg') return;
+const t = tinOf(String(S.asg || ''));
+if (t.step === 'send') return;
+list.forEach(f => { if (!t.files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) t.files.push(f); });
+t.err = ''; t.step = '';
+renderMain(true);
+}
+async function tinSend(key) {
+const t = tinOf(key), cache = S.asgCache[key] || {}, a = cache.a || {};
+if (t.step !== 'confirm') return;
+const [cid, aid] = key.split(':'), base = '/api/v1/courses/' + Number(cid) + '/assignments/' + Number(aid);
+const paint = () => { if (S.view === 'asg' && S.asg === key) renderMain(true); };
+t.step = 'send'; t.err = ''; t.prog = 0; t.msg = 'Turning it in…'; paint();
+try {
+const sub = { submission_type: t.type };
+if (t.type === 'online_text_entry') sub.body = textHtml(t.text);
+else if (t.type === 'online_url') sub.url = t.url.trim();
+else {
+const ids = [], n = t.files.length;
+for (let i = 0; i < n; i++) {
+const f = t.files[i], pre = { name: f.name, size: f.size, content_type: f.type || 'application/octet-stream', on_duplicate: 'rename' };
+t.msg = n > 1 ? `Uploading ${f.name} (${i + 1} of ${n})…` : `Uploading ${f.name}…`; t.prog = i / n * .9; paint();
+let pf;
+try { pf = await apiSend(base + '/submissions/self/files', pre); }
+catch (e) { if (e.status !== 404 || !ENV.current_user_id) throw e; pf = await apiSend(base + '/submissions/' + encodeURIComponent(ENV.current_user_id) + '/files', pre); }
+if (!pf || !pf.upload_url) throw new Error('Canvas didn’t get ready for the upload. Try again.');
+const r = await upFile(pf.upload_url, pf.upload_params, pf.file_param, f, x => {
+t.prog = (i + x) / n * .9;
+const bar = S.view === 'asg' && S.asg === key && $('.tbar i');
+if (bar) bar.style.width = Math.round(t.prog * 100) + '%';
+});
+ids.push(await fileIdFrom(r, pf.upload_url));
+}
+sub.file_ids = ids;
+}
+t.msg = 'Turning it in…'; t.prog = .95; paint();
+const body = { submission: sub };
+if (t.comment.trim()) body.comment = { text_comment: t.comment.trim() };
+const res = await apiSend(base + '/submissions', body);
+S.tin[key] = { type: t.type, text: '', url: '', comment: '', files: [], step: '', err: '', open: false, done: Date.now() };
+draftKeep('asg:' + key, null);
+const w = S.work.find(x => x.course && String(x.course.id) === String(cid) && String(x.aid) === String(aid));
+if (w) { w.submitted = true; refreshOpen(); }
+if (cache.a) S.asgCache[key] = { a: cache.a, s: Object.assign({}, cache.s, res || {}, { submitted_at: (res && res.submitted_at) || new Date().toISOString() }) };
+sayToast('Turned in', '“' + (a.name || 'Your work') + '” is in Canvas now.');
+paint();
+loadAsg(key, true);
+} catch (e) {
+t.step = ''; t.prog = 0; t.err = e.message || String(e); paint();
+}
+}
+function postAct(d) {
+const key = String(S.asg || ''), ck = String(S.cv || ''), to = d.to || 'top';
+const focus = sel => { const f = $(sel); if (f) { f.focus({ preventScroll: true }); if (f.matches('textarea,input[type=url]')) { const n = f.value.length; try { f.setSelectionRange(n, n); } catch (e) {} } } return f; };
+if (d.act === 'tintype') { const t = tinOf(key); if (t.step === 'send') return; t.type = d.t; t.err = ''; t.step = ''; renderMain(true); focus('.tin [data-tin="text"], .tin [data-tin="url"]'); }
+else if (d.act === 'tinopen') { tinOf(key).open = true; renderMain(true); focus('.tin [data-tin="text"], .tin [data-tin="url"], .tin [data-tinfile]'); }
+else if (d.act === 'tinclose') { Object.assign(tinOf(key), { open: false, step: '', err: '' }); renderMain(true); }
+else if (d.act === 'tinrm') { const t = tinOf(key); if (t.step === 'send') return; t.files.splice(Number(d.i), 1); t.err = ''; t.step = ''; renderMain(true); }
+else if (d.act === 'tingo') tinGo(key);
+else if (d.act === 'tinno') { tinOf(key).step = ''; renderMain(true); focus('[data-act="tingo"]'); }
+else if (d.act === 'tinyes') tinSend(key);
+else if (d.act === 'drepopen') { S.drepOpen[ck] = String(d.en); renderMain(true); const f = focus(`[data-drep="${cssq(String(d.en))}"]`); if (f) f.scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
+else if (d.act === 'drepclose') { delete S.drepOpen[ck]; renderMain(true); }
+else if (d.act === 'drepgo') drepGo(to);
+else if (d.act === 'drepno') { drepOf(ck, to).step = ''; renderMain(true); focus(`[data-drep="${cssq(to)}"]`); }
+else if (d.act === 'drepyes') drepSend(to);
+}
 function vAsg() {
 const key = String(S.asg || ''), cid = key.split(':')[0], c = byId(cid), cache = S.asgCache[key];
 if (!cache) loadAsg(key);
 const back = `<button class="btn" data-act="asgback">← Back</button>`, fallback = S.asgUrl[key];
-const top = url => `<div class="asgtop">${back}${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
+const top = url => `<div class="asgtop">${back}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
 if (!cache || cache.loading) return top(fallback) + '<div class="spin"></div>';
-if (cache.error) return top(fallback) + `<div class="card">${empty('Couldn’t load this assignment: ' + esc(cache.error))}</div>`;
+if (cache.error) return top(fallback) + `<div class="card">${empty(whyErr(cache.error, 'this assignment'))}</div>`;
 const a = cache.a || {}, s = cache.s || {}, pp = a.points_possible, types = a.submission_types || [], now = Date.now();
 const quiz = !!(a.is_quiz_assignment || a.quiz_id), disc = !!a.discussion_topic;
 const online = types.some(t => !['none', 'on_paper', 'not_graded'].includes(t));
@@ -1387,6 +2017,7 @@ if (ss && ss.mean != null) facts.push(fact('Class average', fmtNum(ss.mean) + (p
 const desc = cleanHtml(a.description);
 const url = a.html_url || fallback;
 // your submission
+const tt = tinTypes(a, s), tn = tt.length ? tinOf(key) : S.tin[key];
 let mine = '';
 if (s.submitted_at) {
 const head = `<div class="asub">Turned in ${fmtDue(s.submitted_at)}${s.attempt > 1 ? ' · attempt ' + s.attempt : ''}</div>`;
@@ -1399,10 +2030,13 @@ else if (s.submission_type === 'online_quiz') body = `<div class="sub wrap">Quiz
 else if (s.submission_type === 'discussion_topic') body = `<div class="sub wrap">Posted in the discussion.</div>`;
 else if (s.submission_type === 'media_recording') body = `<div class="sub wrap">Media recording. Open it in Canvas to watch.</div>`;
 else if (s.submission_type) body = `<div class="sub wrap">${esc(SUBT[s.submission_type] || 'Submitted')}.</div>`;
-mine = head + body;
+mine = head + body + (tt.length ? (tn.open ? tinBox(key, a, s, tt) : `<button class="btn asgcta tagain" data-act="tinopen">${I.up} Turn in again</button>`) : '');
 } else if (!online) mine = `<div class="sub wrap">Nothing to turn in online. This one is done in class or on paper.</div>`;
 else if (a.locked_for_user) mine = `<div class="sub wrap">This is locked right now, so it can’t be turned in.</div>`;
-else mine = `<div class="sub wrap">You haven’t turned this in yet.</div><a class="btn pri asgcta" href="${esc(url)}" target="_blank" rel="noopener">${quiz ? 'Take the quiz' : disc ? 'Reply' : 'Submit'} in Canvas ${I.ext}</a>`;
+else if (tt.length) mine = `<div class="sub wrap">You haven’t turned this in yet.</div>` + tinBox(key, a, s, tt) + tinOther(types, url);
+else if (disc && a.discussion_topic && a.discussion_topic.id && isCanvas && !LIB) mine = `<div class="sub wrap">You haven’t posted yet.</div><button class="btn pri asgcta tagain" data-cv="disc:${Number(cid)}:${Number(a.discussion_topic.id)}">${I.talk} Go to the discussion</button>`;
+else mine = `<div class="sub wrap">You haven’t turned this in yet.</div><a class="btn pri asgcta" data-ext href="${esc(url)}" target="_blank" rel="noopener">${quiz ? 'Take the quiz' : disc ? 'Reply' : 'Submit'} in Canvas ${I.ext}</a>`;
+if (tn && tn.done && !tn.open && Date.now() - tn.done < 6e5) mine = `<div class="tok">${I.tick} Canvas has it. Your teacher can see it now.</div>` + mine;
 // rubric
 const ra = s.rubric_assessment || {};
 const rubric = (a.rubric || []).map(cr => {
@@ -1422,7 +2056,7 @@ return `<div class="cmt"><span class="cav">${av && !/avatar-50\.png/.test(av) ? 
 <div class="ctx">${esc(m.comment || '')}</div>${m.media_comment ? `<div class="sub wrap">Voice or video comment. Open in Canvas to play it.</div>` : ''}${att}</div></div>`;
 }).join('');
 return `${top(url)}
-<div class="card ch" style="border-left-color:${c ? esc(c.color) : 'var(--ac)'}"><div class="grow"><div class="t asgt">${esc(a.name || 'Assignment')}</div>
+<div class="card ch" style="border-left-color:${c ? esc(c.color) : 'var(--ac)'};--cc:${c ? esc(c.color) : 'var(--ac)'}"><div class="grow"><div class="t asgt">${esc(a.name || 'Assignment')}</div>
 <div class="sub">${c ? `<a data-course="${c.id}">${esc(c.name)}</a> · ` : ''}${kind}</div><div class="asgchips">${chips.map(x => `<span class="chip ${x[0]}">${x[1]}</span>`).join('')}</div></div>
 <div class="gr"><div class="big" style="font-size:34px;color:${scoreColor(pct)}">${big}</div><div class="sub">${bigSub}</div></div></div>
 <div class="card asgfacts">${facts.join('')}</div>
@@ -1435,6 +2069,332 @@ ${rubric ? `<div class="card"><h2>Rubric${Object.keys(ra).length ? `<span>${fmtN
 ${comments ? `<div class="card"><h2>Comments<span>${cms.length}</span></h2>${comments}</div>` : ''}
 </div></div>`;
 }
+// Canvas pages inside Classboard: announcements, discussions, pages, quizzes, files, module items and planner notes
+// open here instead of in Canvas. Any Canvas link clicked inside Classboard goes through canvasRoute(); Back walks S.stack.
+function openPage(view, patch) {
+if (S.view === view && Object.keys(patch).every(k => S[k] === patch[k])) return renderMain(true);
+const ct = $('.ct'), here = { view: S.view, asg: S.asg, cv: S.cv, courseId: S.courseId, ctab: S.ctab, top: ct ? ct.scrollTop : 0 };
+if (PAGEV.includes(S.view)) { S.stack.push(here); if (S.stack.length > 40) S.stack.splice(1, 1); }
+else { S.stack = [here]; S.navFrom = S.view; }
+Object.assign(S, patch);
+go(view);
+}
+function pageBack() {
+const s = S.stack.pop();
+if (!s) { go(PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : S.navFrom); return; }
+Object.assign(S, { asg: s.asg, cv: s.cv, courseId: s.courseId, ctab: s.ctab });
+go(s.view);
+const ct = $('.ct');
+if (ct) ct.scrollTop = s.top || 0;
+}
+function openCv(key, url) {
+if (url) S.cvUrl[key] = url;
+if (S.cvCache[key] && S.cvCache[key].error) delete S.cvCache[key];
+openPage('cpage', { cv: key });
+}
+function openCourse(id, tab) { openPage('course', { courseId: Number(id), ctab: tab || 'home' }); }
+function canvasRoute(href) {
+if (LIB || !isCanvas || !href) return null;
+let u, p;
+try { u = new URL(href, location.href); p = decodeURI(u.pathname).replace(/\/+$/, ''); } catch (e) { return null; }
+if (u.origin !== location.origin) return null;
+let m = p.match(/^\/(?:users|groups)\/\d+\/files\/(\d+)(?:\/(?:download|preview))?$/) || p.match(/^\/files\/(\d+)(?:\/(?:download|preview))?$/);
+if (m) return { cv: 'file::' + m[1] };
+const cm = p.match(/^\/courses\/(\d+)(\/.*)?$/);
+if (!cm) return null;
+const cid = cm[1], rest = cm[2] || '';
+if ((m = rest.match(/^\/assignments\/(\d+)(?:\/submissions(?:\/\d+)?)?$/))) return { asg: cid + ':' + m[1] };
+if ((m = rest.match(/^\/quizzes\/(\d+)$/))) return { cv: 'quiz:' + cid + ':' + m[1] };
+if ((m = rest.match(/^\/(discussion_topics|announcements)\/(\d+)$/))) return { cv: (m[1] === 'announcements' ? 'ann:' : 'disc:') + cid + ':' + m[2] };
+if ((m = rest.match(/^\/(?:pages|wiki)\/([^/]+)$/))) return { cv: 'page:' + cid + ':' + m[1] };
+if ((m = rest.match(/^\/files\/(\d+)(?:\/(?:download|preview))?$/))) return { cv: 'file:' + cid + ':' + m[1] };
+if (rest === '/files' && /^\d+$/.test(u.searchParams.get('preview') || '')) return { cv: 'file:' + cid + ':' + u.searchParams.get('preview') };
+if ((m = rest.match(/^\/modules\/items\/(\d+)$/))) return { cv: 'item:' + cid + ':' + m[1] };
+const tab = { '': 'home', '/modules': 'modules', '/announcements': 'announcements', '/discussion_topics': 'discussions', '/pages': 'pages', '/wiki': 'pages', '/quizzes': 'quizzes', '/files': 'files', '/assignments/syllabus': 'syllabus', '/users': 'people', '/grades': 'home', '/assignments': 'home' }[rest];
+return tab && byId(cid) ? { course: cid, tab } : null;
+}
+function routeTo(r, href) {
+if (r.asg) openAsg(r.asg, href);
+else if (r.cv) openCv(r.cv, href);
+else if (r.course) openCourse(r.course, r.tab);
+}
+function openWork(x) {
+const m = itemAt(x).match(/data-(asg|cv)="([^"]+)"/), r = !m && x.url && canvasRoute(x.url);
+if (m) (m[1] === 'asg' ? openAsg : openCv)(m[2], x.url);
+else if (r) routeTo(r, x.url);
+else if (x.url) window.open(x.url, '_blank', 'noopener');
+}
+const cvParts = key => { const p = String(key || '').split(':'); return [p[0], p[1] || '', p.slice(2).join(':')]; };
+function itemTarget(cid, it) {
+const id = it.content_id;
+return it.type === 'Assignment' && id ? { asg: cid + ':' + id } : it.type === 'Quiz' && id ? { cv: 'quiz:' + cid + ':' + id } : it.type === 'Discussion' && id ? { cv: 'disc:' + cid + ':' + id }
+: it.type === 'Page' && it.page_url ? { cv: 'page:' + cid + ':' + it.page_url } : it.type === 'File' && id ? { cv: 'file:' + cid + ':' + id } : null;
+}
+function loadCv(key) {
+const [kind, cid, id] = cvParts(key), cb = '/api/v1/courses/' + cid, en = encodeURIComponent;
+S.cvCache[key] = { loading: true };
+let p;
+if (kind === 'disc' || kind === 'ann') p = Promise.all([api(cb + '/discussion_topics/' + en(id)), api(cb + '/discussion_topics/' + en(id) + '/view', 1).catch(e => ({ err: e.message || String(e) }))]).then(([t, v]) => ({ t, v: mergeNew(v) }));
+else if (kind === 'page') p = api(id === 'front_page' ? cb + '/front_page' : cb + '/pages/' + en(id)).then(pg => ({ pg }));
+else if (kind === 'quiz') p = Promise.all([api(cb + '/quizzes/' + en(id)), api(cb + '/quizzes/' + en(id) + '/submissions', 1).catch(() => null)]).then(([q, qs]) => ({ q, qs: (qs && qs.quiz_submissions) || [] }));
+else if (kind === 'file') p = api((cid ? cb : '/api/v1') + '/files/' + en(id)).then(f => ({ f }));
+else if (kind === 'item') p = api(cb + '/module_item_sequence?asset_type=ModuleItem&asset_id=' + en(id), 1).then(sq => {
+const cur = sq && sq.items && sq.items[0] && sq.items[0].current;
+if (!cur) throw new Error('this module item isn’t there anymore');
+return cur.type && (cur.content_id || cur.page_url || cur.external_url) ? cur : api(cb + '/modules/' + en(cur.module_id) + '/items/' + en(cur.id));
+}).then(it => ({ it }));
+else p = Promise.resolve({});
+p.then(r => {
+S.cvCache[key] = r;
+const tg = kind === 'item' && r.it && itemTarget(cid, r.it);
+if (!tg || S.view !== 'cpage' || S.cv !== key) return false;
+if (tg.asg) { S.asgUrl[tg.asg] = r.it.html_url; S.asg = tg.asg; go('asg'); } else { S.cvUrl[tg.cv] = r.it.html_url; S.cv = tg.cv; go('cpage'); }
+return true;
+}).catch(e => { S.cvCache[key] = { error: e.message || String(e) }; return false; })
+.then(moved => { if (!moved && S.view === 'cpage' && S.cv === key) renderMain(true); });
+}
+const cvTop = (url, more) => `<div class="asgtop"><button class="btn" data-act="pgback">← Back</button><span class="grow"></span>${more || ''}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
+const cvHead = (c, title, kind, chips, right) => `<div class="card ch" style="border-left-color:${c ? esc(c.color) : 'var(--ac)'};--cc:${c ? esc(c.color) : 'var(--ac)'}"><div class="grow"><div class="t asgt">${esc(title)}</div>
+<div class="sub">${c ? `<a data-course="${c.id}">${esc(c.name)}</a> · ` : ''}${kind}</div>${(chips || []).length ? `<div class="asgchips">${chips.map(x => `<span class="chip ${x[0]}">${x[1]}</span>`).join('')}</div>` : ''}</div>${right || ''}</div>`;
+const cvFact = (k, v, sub) => `<div><div class="k">${k}</div><div class="v">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+const cvLock = o => o && o.locked_for_user && o.lock_explanation ? `<div class="card asgwarn">${I.lock}<span>${esc(plain(o.lock_explanation))}</span></div>` : '';
+const avHtml = (name, av) => `<span class="cav">${av && !/avatar-50\.png/.test(av) ? `<img src="${esc(av)}" alt="">` : esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+const fmtDur = s => s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' sec';
+const snip = h => plain(String(h || '').replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, ' $&')).replace(/\s+/g, ' ').trim();
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function whyErr(e, what) {
+const c = (/\((\d{3})\)/.exec(e) || [])[1];
+return c === '401' || c === '403' ? 'This is locked right now. Your teacher may not have opened it yet, or you might need to finish earlier module items first.' : c === '404' ? 'This isn’t here any more. Your teacher may have moved or deleted it.' : 'Couldn’t load ' + what + ': ' + esc(e);
+}
+function vCpage() {
+const key = String(S.cv || ''), [kind, cid, id] = cvParts(key), c = byId(cid);
+if (kind === 'note') return vNote(id);
+const cache = S.cvCache[key], fb = S.cvUrl[key];
+if (!cache) loadCv(key);
+if (!cache || cache.loading) return cvTop(fb) + '<div class="spin"></div>';
+if (cache.error) return cvTop(fb) + `<div class="card">${empty(whyErr(cache.error, 'this'))}</div>`;
+if (kind === 'disc' || kind === 'ann') return vDisc(c, kind, cache, fb);
+if (kind === 'quiz') return vQuiz(c, cache, fb);
+if (kind === 'file') return vFile(c, cid, id, cache, fb);
+if (kind === 'page') {
+const pg = cache.pg || {};
+return cvTop(pg.html_url || fb) + cvHead(c, pg.title || 'Page', 'Page' + (pg.updated_at ? ' · updated ' + rel(pg.updated_at) : '') + (pg.last_edited_by && pg.last_edited_by.display_name ? ' by ' + esc(pg.last_edited_by.display_name) : ''), pg.front_page ? [['', 'Class home page']] : [], '') + cvLock(pg)
++ `<div class="card">${pg.body ? `<div class="adesc">${cleanHtml(pg.body)}</div>` : empty(pg.locked_for_user ? 'This page is locked right now.' : 'This page is empty.')}</div>`;
+}
+if (kind === 'item') {
+const it = cache.it || {}, ext = it.type === 'ExternalUrl', url = ext ? it.external_url : it.html_url || fb;
+return cvTop(it.html_url || fb) + cvHead(c, it.title || 'Module item', ext ? 'Website link' : it.type === 'ExternalTool' ? 'Outside tool' : 'Module item', [], '')
++ `<div class="card"><div class="sub wrap">${ext ? 'This links to a website outside Canvas.' : it.type === 'ExternalTool' ? 'This is an outside tool, and those only run inside Canvas.' : 'Classboard can’t show this kind of item yet.'}</div>${url ? `<a class="btn pri asgcta" ${ext ? '' : 'data-ext '}href="${esc(url)}" target="_blank" rel="noopener">${ext ? 'Open ' + esc(hostOf(url) || 'the website') : 'Open in Canvas'} ${I.ext}</a>` : ''}</div>`;
+}
+return cvTop(fb) + `<div class="card">${empty('Nothing to show here.')}</div>`;
+}
+function vNote(id) {
+const x = S.work.find(w => w.type === 'planner_note' && String(w.pid) === String(id));
+if (!x) return cvTop('') + `<div class="card">${empty('This note isn’t in your planner anymore.')}</div>`;
+return cvTop('') + cvHead(x.course, x.title, 'Planner note' + (x.due ? ' · ' + fmtDue(x.due) : ''), [status(x)], '') + `<div class="card">${x.details ? `<div class="ctx">${esc(x.details)}</div>` : empty('No details on this note.')}</div>`;
+}
+function vDisc(c, kind, cache, fb) {
+const t = cache.t || {}, v = cache.v || {}, ann = kind === 'ann' || !!t.is_announcement, people = {}, ck = String(S.cv || '');
+(v.participants || []).forEach(p => { people[p.id] = p; });
+const canRep = isCanvas && !LIB && !t.locked && !t.locked_for_user && !t.group_category_id && !(t.permissions && t.permissions.reply === false);
+const dt = t.discussion_type || '', nest = depth => canRep && (dt === 'threaded' || (depth === 0 && dt !== 'not_threaded' && dt !== 'flat'));
+const open = S.drepOpen[ck];
+const entry = (en, depth) => {
+const kids = (en.replies || []).map(r => entry(r, depth + 1)).join(''), eid = String(en.id);
+if (en.deleted) return `<div class="dent${depth > 2 ? ' flat' : ''}"><div class="sub wrap">This reply was deleted.</div>${kids}</div>`;
+const p = people[en.user_id] || {}, name = p.display_name || en.user_name || 'Someone', here = nest(depth) && open === eid;
+const act = nest(depth) && !here ? `<div class="dact"><button class="lnk" data-act="drepopen" data-en="${esc(eid)}">Reply</button></div>` : '';
+return `<div class="dent${depth > 2 ? ' flat' : ''}${en._new && Date.now() - en._new < 4000 ? ' fresh' : ''}"><div class="cmt">${avHtml(name, p.avatar_image_url || p.avatar_url)}<div class="grow"><div class="t">${esc(name)} <span class="sub">${rel(en.created_at)}</span></div><div class="adesc">${cleanHtml(en.message)}</div>${act}</div></div>${here ? drepBox(ck, eid, 'Post reply', false) : ''}${kids}</div>`;
+};
+const list = v.err ? `<div class="sub wrap">${/\(403\)/.test(v.err) ? 'Post your own reply first, then you can see what your classmates wrote.' : 'Couldn’t load the replies.'}</div>`
+: (v.view || []).length ? `<div class="dents">${v.view.map(en => entry(en, 0)).join('')}</div>` : empty(ann ? 'No comments yet.' : 'No replies yet.');
+const n = t.discussion_subentry_count || 0, a = t.assignment || null, who = (t.author && t.author.display_name) || t.user_name || '', url = t.html_url || fb;
+const chips = [];
+if (t.pinned) chips.push(['', 'Pinned']);
+if (a) chips.push(['ac', 'Graded']);
+if (t.locked) chips.push(['', 'Closed for replies']);
+const facts = a ? `<div class="card asgfacts">${cvFact('Due', a.due_at ? fmtDue(a.due_at) : 'No due date', a.due_at ? rel(a.due_at) : '')}${cvFact('Points', a.points_possible ? fmtNum(a.points_possible) : '—', '')}${cvFact('Replies', String(n), t.unread_count ? t.unread_count + ' new' : '')}</div>` : '';
+const files = (t.attachments || []).map(f => `<a class="afile" href="${esc(f.url || '#')}" target="_blank" rel="noopener" data-cv="file:${c ? c.id : ''}:${Number(f.id)}">${I.file}<div class="grow"><div class="t">${esc(f.display_name || 'File')}</div><div class="sub">${esc(fmtSize(f.size))}</div></div></a>`).join('');
+const grade = a && c ? `<button class="btn" data-asg="${c.id}:${Number(t.assignment_id || a.id)}">Grade & comments</button>` : '';
+const reply = canRep ? drepBox(ck, 'top', ann ? 'Post comment' : 'Post reply', ann)
+: t.group_category_id && !t.locked && !t.locked_for_user && url ? `<a class="btn pri" data-ext href="${esc(url)}" target="_blank" rel="noopener">${ann ? 'Comment' : 'Reply'} in Canvas ${I.ext}</a>` : '';
+return cvTop(url, grade) + cvHead(c, t.title || (ann ? 'Announcement' : 'Discussion'), (ann ? 'Announcement' : 'Discussion') + (who ? ' · ' + esc(who) : '') + (t.posted_at ? ' · ' + rel(t.posted_at) : ''), chips, '') + facts + cvLock(t)
++ `<div class="card">${t.message ? `<div class="adesc">${cleanHtml(t.message)}</div>` : empty('No message.')}${files ? `<div class="afiles">${files}</div>` : ''}</div>`
++ `<div class="card"><h2>${ann ? 'Comments' : 'Replies'}<span>${n}</span></h2>${list}${reply ? `<div class="dreply">${reply}</div>` : ''}</div>`;
+}
+// Replying from Classboard: a box under the discussion, or under one reply, with a "Post this?" step first.
+const findEntry = (l, id) => { for (const e of l || []) { if (String(e.id) === String(id)) return e; const f = findEntry(e.replies, id); if (f) return f; } return null; };
+function mergeNew(v) {
+if (!v || v.err || !Array.isArray(v.new_entries) || !v.new_entries.length) return v;
+const view = Array.isArray(v.view) ? v.view : (v.view = []);
+v.new_entries.slice().sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).forEach(e => {
+if (findEntry(view, e.id)) return;
+const p = e.parent_id ? findEntry(view, e.parent_id) : null;
+if (p) (p.replies = p.replies || []).push(e); else view.push(e);
+});
+return v;
+}
+const drepOf = (ck, to) => { const k = ck + '|' + to; if (!S.drep[k]) { const d = draftsAll()['rep:' + k] || {}; S.drep[k] = { text: d.text || '', step: '', err: '' }; } return S.drep[k]; };
+function drepBox(ck, to, label, ann) {
+const r = drepOf(ck, to), busy = r.step === 'send', top = to === 'top', q = esc(to);
+const act = r.step === 'confirm' ? `<div class="tconf"><div class="grow"><b>Post this ${ann ? 'comment' : 'reply'}?</b><div class="sub wrap">Everyone in the class can see it.</div></div><div class="tbtns"><button class="btn" data-act="drepno" data-to="${q}">Cancel</button><button class="btn pri" data-act="drepyes" data-to="${q}">Post it</button></div></div>`
+: busy ? `<div class="tsend"><div class="tbar run"><i></i></div><div class="sub">Posting…</div></div>`
+: `<div class="tbtns">${top ? '' : `<button class="btn" data-act="drepclose" data-to="${q}">Cancel</button>`}<button class="btn pri" data-act="drepgo" data-to="${q}">${I.send} ${label}</button></div>`;
+return `<div class="dbox${top ? '' : ' inl'}"><textarea class="tinp" rows="${top ? 4 : 3}" data-drep="${q}" data-keep="drep-${q}" placeholder="${ann ? 'Write a comment' : 'Write a reply'}"${busy ? ' disabled' : ''}>${esc(r.text)}</textarea>${r.err ? `<div class="terr">${esc(r.err)}</div>` : ''}${act}</div>`;
+}
+function drepGo(to) {
+const r = drepOf(String(S.cv || ''), to);
+if (r.step === 'send') return;
+r.err = r.text.trim() ? '' : 'Write something first.';
+r.step = r.err ? '' : 'confirm';
+renderMain(true);
+const f = $(r.step === 'confirm' ? `[data-act="drepyes"][data-to="${cssq(to)}"]` : `[data-drep="${cssq(to)}"]`);
+if (f) { f.focus({ preventScroll: true }); (f.closest('.tconf') || f).scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
+}
+async function drepSend(to) {
+const ck = String(S.cv || ''), r = drepOf(ck, to), [kind, cid, tid] = cvParts(ck);
+if (r.step !== 'confirm') return;
+const paint = () => { if (S.view === 'cpage' && S.cv === ck) renderMain(true); };
+r.step = 'send'; r.err = ''; paint();
+try {
+const html = textHtml(r.text), base = '/api/v1/courses/' + Number(cid) + '/discussion_topics/' + Number(tid) + '/entries';
+const en = await apiSend(to === 'top' ? base : base + '/' + Number(to) + '/replies', { message: html });
+S.drep[ck + '|' + to] = { text: '', step: '', err: '' };
+draftKeep('rep:' + ck + '|' + to, null);
+if (to !== 'top') delete S.drepOpen[ck];
+const cache = S.cvCache[ck], v = cache && cache.v;
+if (v && !v.err) {
+const me = S.me || {};
+if (me.id != null && !(v.participants || []).some(p => String(p.id) === String(me.id))) (v.participants = v.participants || []).push({ id: me.id, display_name: me.short_name || me.name || 'You', avatar_image_url: me.avatar_url });
+const e = Object.assign({ user_id: me.id, created_at: new Date().toISOString(), message: html }, en || {}, { replies: [], _new: Date.now() });
+const p = to !== 'top' && findEntry(v.view, to);
+if (p) (p.replies = p.replies || []).push(e); else (v.view = v.view || []).push(e);
+if (cache.t) cache.t.discussion_subentry_count = (cache.t.discussion_subentry_count || 0) + 1;
+} else delete S.cvCache[ck];
+sayToast(kind === 'ann' ? 'Comment posted' : 'Reply posted', 'Your class can see it now.');
+paint();
+const fresh = S.view === 'cpage' && S.cv === ck && $('.dent.fresh');
+if (fresh) fresh.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' });
+} catch (e) {
+r.step = ''; r.err = e.message || String(e); paint();
+}
+}
+function vQuiz(c, cache, fb) {
+const q = cache.q || {}, pp = q.points_possible, now = Date.now(), url = q.html_url || fb;
+const s = (cache.qs || []).slice().sort((x, y) => (y.attempt || 0) - (x.attempt || 0))[0] || null;
+const taken = !!s && !!(s.finished_at || s.workflow_state === 'complete' || s.workflow_state === 'pending_review');
+const going = !!s && !taken && !!s.started_at && s.workflow_state === 'untaken';
+const used = s ? (taken ? s.attempt || 1 : Math.max(0, (s.attempt || 1) - 1)) : 0;
+const allowed = q.allowed_attempts > 0 ? q.allowed_attempts + ((s && s.extra_attempts) || 0) : 0;
+const kept = s && s.kept_score != null ? s.kept_score : taken ? s.score : null, pct = kept != null && pp ? kept / pp * 100 : null;
+const d = q.due_at ? new Date(q.due_at) : null;
+const chips = [s && s.workflow_state === 'pending_review' ? ['wn', 'Waiting for your teacher'] : taken ? ['gd', 'Done'] : going ? ['wn', 'In progress'] : q.locked_for_user ? ['', 'Locked'] : d && d < now ? ['bad', 'Overdue'] : d && d - now < DAY ? ['wn', 'Due soon'] : ['', 'Not started']];
+const facts = [cvFact('Due', d ? fmtDue(q.due_at) : 'No due date', d ? rel(q.due_at) : ''), cvFact('Points', pp ? fmtNum(pp) : '—', ''),
+cvFact('Questions', q.question_count ? fmtNum(q.question_count) : '—', q.one_question_at_a_time ? 'one at a time' + (q.cant_go_back ? ', no going back' : '') : ''),
+cvFact('Time limit', q.time_limit ? fmtNum(q.time_limit) + ' min' : 'None', ''), cvFact('Attempts', `${used} of ${allowed || 'unlimited'}`, '')];
+if (q.unlock_at && new Date(q.unlock_at) > now) facts.push(cvFact('Opens', fmtDue(q.unlock_at), rel(q.unlock_at)));
+else if (q.lock_at) facts.push(cvFact(new Date(q.lock_at) > now ? 'Closes' : 'Closed', fmtDue(q.lock_at), rel(q.lock_at)));
+const last = taken ? `<div class="row"><div class="grow"><div class="t">Attempt ${s.attempt || 1}</div><div class="sub">${s.finished_at ? 'Finished ' + fmtDue(s.finished_at) : 'Turned in'}${s.time_spent ? ' · took ' + fmtDur(s.time_spent) : ''}</div></div><div class="gr"><div class="t" style="color:${scoreColor(s.score != null && pp ? s.score / pp * 100 : null)}">${s.score != null ? fmtNum(s.score) + (pp ? '/' + fmtNum(pp) : '') : '—'}</div></div></div>` : '';
+const mine = (going ? `<div class="sub wrap">You started this quiz${s.end_at ? ' and the timer ends ' + fmtDue(s.end_at) : ''}. Finish it in Canvas.</div>` : taken ? '' : `<div class="sub wrap">You haven’t taken this yet.</div>`) + last + (kept != null && s.attempt > 1 ? `<div class="sub wrap">Score that counts: ${fmtNum(kept)}${pp ? '/' + fmtNum(pp) : ''}</div>` : '');
+const cta = !q.locked_for_user && url && (!allowed || used < allowed || going) ? `<a class="btn pri asgcta" data-ext href="${esc(url)}" target="_blank" rel="noopener">${going ? 'Keep going' : taken ? 'Take it again' : 'Take the quiz'} in Canvas ${I.ext}</a>` : '';
+const right = `<div class="gr"><div class="big" style="font-size:34px;color:${scoreColor(pct)}">${kept != null ? fmtNum(kept) + (pp ? '/' + fmtNum(pp) : '') : '—'}</div><div class="sub">${pct != null ? fmtNum(pct) + '%' : pp ? fmtNum(pp) + ' points possible' : ''}</div></div>`;
+const grade = q.assignment_id && c ? `<button class="btn" data-asg="${c.id}:${Number(q.assignment_id)}">Grade & comments</button>` : '';
+return cvTop(url, grade) + cvHead(c, q.title || 'Quiz', { practice_quiz: 'Practice quiz', survey: 'Survey', graded_survey: 'Graded survey' }[q.quiz_type] || 'Quiz', chips, right)
++ `<div class="card asgfacts">${facts.join('')}</div>` + cvLock(q)
++ `<div class="cols"><div class="stack"><div class="card"><h2>Instructions</h2>${q.description ? `<div class="adesc">${cleanHtml(q.description)}</div>` : empty('No instructions on this one.')}</div></div>
+<div class="stack"><div class="card"><h2>Your attempts</h2>${mine}${cta}</div></div></div>`;
+}
+function vFile(c, cid, id, cache, fb) {
+const f = cache.f || {}, ct = String(f['content-type'] || f.content_type || ''), mc = f.mime_class || '', name = f.display_name || f.filename || 'File', src = f.url || '';
+const page = cid ? '/courses/' + Number(cid) + '/files/' + Number(id) : '';
+let prev;
+if (f.locked_for_user) prev = `<div class="card">${empty('This file is locked right now.')}</div>`;
+else if ((/^image\//.test(ct) || mc === 'image') && src) prev = `<div class="fprev fimg"><img src="${esc(cid ? page + '/preview' : src)}" alt="${esc(name)}"></div>`;
+else if ((/^video\//.test(ct) || mc === 'video') && src) prev = `<div class="fprev fmed"><video controls preload="metadata" src="${esc(src)}"></video></div>`;
+else if ((/^audio\//.test(ct) || mc === 'audio') && src) prev = `<div class="card"><audio controls preload="metadata" src="${esc(src)}" style="width:100%"></audio></div>`;
+else if (cid) prev = `<div class="fprev"><iframe src="${page}/file_preview?annotate=0" title="${esc(name)}"></iframe></div>`;
+else if (f.preview_url) prev = `<div class="fprev"><iframe src="${esc(f.preview_url)}" title="${esc(name)}"></iframe></div>`;
+else prev = `<div class="card">${empty('No preview for this kind of file. Download it to open it.')}</div>`;
+const dl = src ? `<a class="btn pri" data-ext href="${esc(src)}" rel="noopener">${I.down} Download</a>` : '';
+return cvTop(page, dl) + cvHead(c, name, 'File' + (f.size ? ' · ' + fmtSize(f.size) : '') + (f.updated_at ? ' · updated ' + rel(f.updated_at) : ''), [], '') + prev;
+}
+// a class's own tabs (modules, announcements, files...), shown only when the class has them turned on for students
+function loadCtabs(cid) {
+S.ctCache[cid + ':tabs'] = { loading: true };
+api('/api/v1/courses/' + cid + '/tabs', 1).then(list => { S.ctCache[cid + ':tabs'] = { list: Array.isArray(list) ? list : null }; })
+.catch(() => { S.ctCache[cid + ':tabs'] = { list: null }; })
+.then(() => { if (S.view === 'course' && S.courseId === cid) renderMain(true); });
+}
+function loadCtab(cid, tab, sub, k) {
+const cb = '/api/v1/courses/' + cid;
+S.ctCache[k] = { loading: true };
+let p;
+if (tab === 'modules') p = api(cb + '/modules?include[]=items&include[]=content_details&per_page=50', 4)
+.then(ms => Promise.all(ms.map(m => m.items ? m : api(cb + '/modules/' + m.id + '/items?include[]=content_details&per_page=100', 4).then(items => Object.assign(m, { items })).catch(() => Object.assign(m, { items: [] })))));
+else if (tab === 'announcements') p = api(cb + '/discussion_topics?only_announcements=true&per_page=40', 2);
+else if (tab === 'discussions') p = api(cb + '/discussion_topics?per_page=50&order_by=recent_activity', 3);
+else if (tab === 'pages') p = api(cb + '/pages?sort=title&order=asc&per_page=100', 4);
+else if (tab === 'quizzes') p = api(cb + '/quizzes?per_page=50', 3);
+else if (tab === 'syllabus') p = api(cb + '?include[]=syllabus_body');
+else if (tab === 'people') p = api(cb + '/users?enrollment_type[]=teacher&enrollment_type[]=ta&enrollment_type[]=student&include[]=avatar_url&include[]=enrollments&per_page=100', 4);
+else if (tab === 'files') p = (sub ? api('/api/v1/folders/' + sub) : api(cb + '/folders/root'))
+.then(f => Promise.all([api('/api/v1/folders/' + f.id + '/folders?per_page=100', 3).catch(() => []), api('/api/v1/folders/' + f.id + '/files?per_page=100&sort=name', 5)]).then(([folders, files]) => ({ f, folders, files })));
+else p = Promise.resolve(null);
+p.then(v => { S.ctCache[k] = { v }; }).catch(e => { S.ctCache[k] = { error: e.message || String(e) }; })
+.then(() => { if (S.view === 'course' && S.courseId === cid && S.ctab === tab) renderMain(true); });
+}
+function modRow(cid, it) {
+const pad = 8 + Math.min(5, it.indent || 0) * 18;
+if (it.type === 'SubHeader') return `<div class="msub" style="padding-left:${pad}px">${esc(it.title)}</div>`;
+const ic = { Assignment: I.check, Quiz: I.quiz, Discussion: I.talk, Page: I.doc, File: I.file, ExternalUrl: I.link, ExternalTool: I.ext }[it.type] || I.doc;
+const cd = it.content_details || {}, tg = itemTarget(cid, it), cr = it.completion_requirement;
+const href = it.type === 'ExternalUrl' ? it.external_url : it.html_url;
+const meta = [cd.due_at ? 'Due ' + fmtDue(cd.due_at) : '', cd.points_possible ? fmtNum(cd.points_possible) + ' pts' : '', it.type === 'ExternalTool' ? 'Opens in Canvas' : it.type === 'ExternalUrl' ? hostOf(it.external_url) : ''].filter(Boolean).join(' · ');
+const req = cr ? ({ must_view: 'View it', must_submit: 'Turn it in', must_contribute: 'Post in it', min_score: 'Score at least ' + fmtNum(cr.min_score), must_mark_done: 'Mark it done' }[cr.type] || '') : '';
+const chk = cr ? `<span class="mck${cr.completed ? ' on' : ''}" title="${esc(cr.completed ? 'Done' : req)}">${cr.completed ? I.tick : ''}</span>` : '';
+return `<a class="row mrow" href="${esc(href || '#')}" target="_blank" rel="noopener"${tg ? (tg.asg ? ` data-asg="${esc(tg.asg)}"` : ` data-cv="${esc(tg.cv)}"`) : ' data-ext'} style="padding-left:${pad}px"><span class="mic">${ic}</span><div class="grow"><div class="t">${esc(it.title || 'Untitled')}</div>${meta ? `<div class="sub">${esc(meta)}</div>` : ''}</div>${cd.locked_for_user ? '<span class="chip">Locked</span>' : ''}${chk}</a>`;
+}
+function vCtab(c, tab) {
+const cid = c.id, sub = tab === 'files' ? String(S.cfolder[cid] || '') : '', k = cid + ':' + tab + (sub ? ':' + sub : ''), r = S.ctCache[k];
+if (!r) loadCtab(cid, tab, sub, k);
+if (!r || r.loading) return '<div class="spin"></div>';
+if (r.error) return `<div class="card">${empty(/\((401|403|404)\)/.test(r.error) ? 'Your teacher hasn’t turned this on for students.' : 'Couldn’t load this: ' + esc(r.error))}</div>`;
+const v = r.v, card = inner => `<div class="card">${inner}</div>`;
+if (tab === 'modules') {
+const mods = (v || []).filter(m => m.published !== false);
+return mods.map(m => {
+const items = (m.items || []).filter(it => it.published !== false);
+const st = m.state === 'locked' ? '<span class="chip">Locked</span>' : m.state === 'completed' ? '<span class="chip gd">Done</span>' : '';
+return `<div class="card mod"><div class="mhd"><div class="t grow">${esc(m.name)}</div>${st}</div>${items.map(it => modRow(cid, it)).join('') || empty('Nothing in this module yet.')}</div>`;
+}).join('') || card(empty('No modules posted yet.'));
+}
+if (tab === 'announcements' || tab === 'discussions') {
+const ann = tab === 'announcements';
+return card((v || []).filter(t => t.published !== false).map(t => {
+const a = t.assignment, n = t.discussion_subentry_count || 0;
+const meta = ann ? [(t.author && t.author.display_name) || t.user_name, t.posted_at ? rel(t.posted_at) : ''] : [n + (n === 1 ? ' reply' : ' replies'), t.last_reply_at ? 'last one ' + rel(t.last_reply_at) : '', a && a.due_at ? 'due ' + fmtDue(a.due_at) : ''];
+const chips = (t.pinned ? '<span class="chip">Pinned</span>' : '') + (a ? '<span class="chip ac">Graded</span>' : '') + (!ann && t.unread_count ? `<span class="chip wn">${t.unread_count} new</span>` : '');
+return `<a class="row" href="${esc(t.html_url || '#')}" target="_blank" rel="noopener" data-cv="${ann ? 'ann' : 'disc'}:${cid}:${Number(t.id)}"><span class="mic">${ann ? I.news : I.talk}</span><div class="grow"><div class="t">${t.read_state === 'unread' ? '<span class="gnew" title="New"></span>' : ''}${esc(t.title || 'Untitled')}</div><div class="sub">${esc(meta.filter(Boolean).join(' · '))}</div>${ann && t.message ? `<div class="sub">${esc(snip(t.message).slice(0, 180))}</div>` : ''}</div>${chips}</a>`;
+}).join('') || empty(ann ? 'No announcements yet.' : 'No discussions yet.'));
+}
+if (tab === 'pages') return card((v || []).filter(p => p.published !== false).map(p => `<a class="row" href="${esc(p.html_url || '#')}" target="_blank" rel="noopener" data-cv="${esc('page:' + cid + ':' + p.url)}"><span class="mic">${I.doc}</span><div class="grow"><div class="t">${esc(p.title)}</div><div class="sub">Updated ${rel(p.updated_at)}</div></div>${p.front_page ? '<span class="chip">Home page</span>' : ''}</a>`).join('') || empty('No pages yet.'));
+if (tab === 'quizzes') return card((v || []).filter(q => q.published !== false).map(q => `<a class="row" href="${esc(q.html_url || '#')}" target="_blank" rel="noopener" data-cv="quiz:${cid}:${Number(q.id)}"><span class="mic">${I.quiz}</span><div class="grow"><div class="t">${esc(q.title)}</div><div class="sub">${esc([q.due_at ? 'Due ' + fmtDue(q.due_at) : 'No due date', q.points_possible ? fmtNum(q.points_possible) + ' pts' : '', q.question_count ? q.question_count + ' questions' : ''].filter(Boolean).join(' · '))}</div></div>${q.quiz_type === 'practice_quiz' ? '<span class="chip">Practice</span>' : ''}${q.locked_for_user ? '<span class="chip">Locked</span>' : ''}</a>`).join('') || empty('No quizzes yet.'));
+if (tab === 'syllabus') return card(v && v.syllabus_body ? `<div class="adesc">${cleanHtml(v.syllabus_body)}</div>` : empty('Your teacher hasn’t posted a syllabus.'));
+if (tab === 'people') {
+const role = u => { const e = (u.enrollments || []).map(x => x.type || x.role || ''); return e.some(x => /^Teacher/.test(x)) ? 'Teacher' : e.some(x => /^Ta/.test(x)) ? 'TA' : 'Student'; };
+const all = (v || []).map(u => Object.assign({ r: role(u) }, u)), me = S.me && S.me.id;
+const grp = (lbl, l) => l.length ? `<div class="card"><h2>${lbl}<span>${l.length}</span></h2><div class="ppl">${l.map(u => `<div class="pp">${avHtml(u.short_name || u.name, u.avatar_url)}<div class="grow"><div class="t">${esc(u.short_name || u.name)}</div><div class="sub">${u.r}</div></div></div>`).join('')}</div></div>` : '';
+return grp('Teachers', all.filter(u => u.r !== 'Student')) + grp('Classmates', all.filter(u => u.r === 'Student' && u.id !== me)) || card(empty('No one to show.'));
+}
+if (tab === 'files') {
+const f = v.f || {}, path = String(f.full_name || '').split('/').slice(1);
+const top = `<div class="fpath">${f.parent_folder_id && path.length ? `<button type="button" class="btn sm" data-cfold="${Number(f.parent_folder_id)}">← Up</button>` : ''}<span>${esc(['Files'].concat(path).join(' / '))}</span></div>`;
+const folders = (v.folders || []).filter(x => !x.hidden && !x.locked_for_user).map(x => `<div class="row click" data-cfold="${Number(x.id)}"><span class="mic">${I.folder}</span><div class="grow"><div class="t">${esc(x.name)}</div><div class="sub">${esc([x.folders_count ? x.folders_count + ' folders' : '', (x.files_count || 0) + ' files'].filter(Boolean).join(' · '))}</div></div><span class="fgo">${I.chev}</span></div>`).join('');
+const files = (v.files || []).filter(x => !x.hidden && !x.locked_for_user).map(x => `<a class="row" href="/courses/${cid}/files/${Number(x.id)}" target="_blank" rel="noopener" data-cv="file:${cid}:${Number(x.id)}"><span class="mic">${/^image\//.test(x['content-type'] || '') ? I.pic : I.file}</span><div class="grow"><div class="t">${esc(x.display_name)}</div><div class="sub">${esc([fmtSize(x.size), x.updated_at ? 'updated ' + rel(x.updated_at) : ''].filter(Boolean).join(' · '))}</div></div></a>`).join('');
+return top + card(folders + files || empty('This folder is empty.'));
+}
+return card(empty('Nothing here.'));
+}
 function vCal() {
 const start = sod(new Date());
 start.setDate(start.getDate() - start.getDay());
@@ -1445,7 +2405,7 @@ for (let i = 0; i < 21; i++) {
 const d = new Date(start); d.setDate(start.getDate() + i);
 const k = d.getTime(), items = sortWork(byDay[k] || []);
 days.push(`<div class="day ${k === t0 ? 'today' : k < t0 ? 'past' : ''}"><div class="dn">${d.getDate() === 1 || i === 0 ? d.toLocaleDateString([], { month: 'short' }) + ' ' : ''}${d.getDate()}${k === t0 ? ' · Today' : ''}</div>
-${items.map(x => link(x.url, 'ev' + (x.open ? '' : ' dn2'), esc(x.title), x.course ? asgAt(x.course.id, x.aid) : '').replace('class="ev', `title="${esc(x.title + ' — ' + x.courseName + ', ' + fmtDue(x.due))}" style="border-left-color:${x.course ? esc(x.course.color) : 'var(--mu)'}" class="ev`)).join('')}</div>`);
+${items.map(x => link(x.url, 'ev' + (x.open ? '' : ' dn2'), esc(x.title), itemAt(x)).replace('class="ev', `title="${esc(x.title + ' — ' + x.courseName + ', ' + fmtDue(x.due))}" style="border-left-color:${x.course ? esc(x.course.color) : 'var(--mu)'}" class="ev`)).join('')}</div>`);
 }
 return `<div class="calh">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal">${days.join('')}</div>
 <p class="note" style="margin-top:8px">Faded and crossed out = already done. Hover an item for details.</p>`;
@@ -1865,7 +2825,7 @@ const GAME_SANDBOX = 'allow-scripts allow-pointer-lock allow-forms allow-modals 
 // If a game won't load from the repo, this computer remembers to use the copy on Vercel for it (for 3 days),
 // and if Vercel doesn't answer, GitHub Pages. Games from the repo load their other files (scripts, styles,
 // sounds) from Vercel too: raw GitHub sends those as plain text, which browsers refuse to run.
-const VERCEL = 'https://clsbrdlibrary.vercel.app/';
+const VERCEL = 'https://educationalcanvas.vercel.app/';
 const vercelUrl = p => VERCEL + p.split('/').map(encodeURIComponent).join('/');
 // Games that run better on their own page than inside Classboard. Their loading screen says so, and "New tab"
 // opens the game's real address on Vercel instead of an about:blank copy.
@@ -3125,7 +4085,7 @@ const ST_OS = { chromeos: 'Chromebook', windows: 'Windows', mac: 'Mac', ios: 'iP
 const ST_BR = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', samsung: 'Samsung Internet', opera: 'Opera', other: 'Other' };
 const ST_GAP = [['1', 'The next day'], ['2-6', 'After 2–6 days'], ['7-29', 'After 1–4 weeks'], ['30+', 'After a month or more']];
 const ST_AGE = [['0', 'First day'], ['1-6', 'Under a week'], ['7-29', '1–4 weeks'], ['30+', 'Over a month']];
-const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', admin: 'Admin' };
+const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', cpage: 'A Canvas page', admin: 'Admin' };
 const ST_ACT = {
 'req.game': 'Game requests sent', 'req.study': 'Study requests sent', report: 'Broken-game reports sent', 'report.open': 'Opened "Report a problem"',
 newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
@@ -3773,6 +4733,7 @@ bd.classList.toggle('th-light', P.theme === 'light');
 bd.classList.toggle('th-mid', P.theme === 'midnight');
 bd.classList.toggle('cd-full', !!P.full);
 bd.classList.toggle('cd-still', !P.motion);
+bd.classList.toggle('glass', P.glass !== false);
 bd.classList.toggle('cd-blur', !!P.blurGrades);
 bd.classList.toggle('tl-s', P.tiles === 'small');
 bd.classList.toggle('tl-l', P.tiles === 'large');
@@ -3802,6 +4763,7 @@ ${row('Theme', '', `<div class="thms">${themes.map(([k, l, c]) => `<button type=
 ${row('Accent colour', 'Buttons, highlights and links', `<div class="sws"><button type="button" class="btn${ac ? '' : ' pri'}" data-pacc="" style="padding:4px 10px;font-size:12px">Default</button>${COLOR_CHOICES.map(c => `<button type="button" class="sw${ac === c ? ' on' : ''}" style="background:${c}" data-pacc="${c}" title="${c}"></button>`).join('')}<input type="color" data-pcolor value="${ac || siteAc}" title="Pick any colour"></div>`)}
 ${row('Text size', 'Makes everything in Classboard bigger or smaller', seg('size', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
 ${tog('full', 'Fill the whole screen', 'Use the full browser window instead of a floating box')}
+${tog('glass', 'Liquid Glass', 'See-through glass panels over a soft colour background. Turn off for the classic look, or if Classboard feels slow.')}
 ${tog('motion', 'Animations', 'Turn off to stop things sliding and fading')}</div>
 <div class="card adm sset-c"><h2>General</h2>
 ${row('Start page', 'What opens when you click the bookmark' + (isCanvas ? '' : '. Canvas pages only work on Canvas.'), `<select data-pstart>${starts.map(([v, l]) => `<option value="${v}"${P.start === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`)}
@@ -3833,9 +4795,9 @@ PACK.forEach(p => out.push({ kind: 'Game', name: p.name, addr: 'games.' + slug(p
 open: () => playGame(p.id) }));
 if (isCanvas) {
 S.courses.forEach(c => out.push({ kind: 'Class', name: c.name, addr: 'classes.' + slug(c.name), icon: I.book, color: c.color, w: 25,
-open: () => { S.back = 'classes'; S.courseId = c.id; go('course'); } }));
+open: () => openCourse(c.id) }));
 S.work.forEach(x => x.url && out.push({ kind: (x.done || x.submitted ? 'Done · ' : 'Assignment · ') + x.courseName, name: x.title, icon: I.check, w: x.open ? 10 : 0,
-open: () => window.open(x.url, '_blank', 'noopener') }));
+open: () => openWork(x) }));
 }
 return out;
 }
@@ -3908,11 +4870,17 @@ const gm = root.querySelector('.gmenu');
 if (gm && !gm.hidden && !e.target.closest('[data-act="gmore"]')) gm.hidden = true;
 const why = e.target.closest('[data-why]');
 if (why) { S.rep.why = why.dataset.why; root.querySelectorAll('[data-why]').forEach(b => b.classList.toggle('on', b === why)); return; }
-const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-asg],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
+const lk = e.target.closest('a[href]');
+if (lk && !lk.hasAttribute('data-ext') && !lk.hasAttribute('data-asg') && !lk.hasAttribute('data-cv') && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && lk.closest('.ct')) {
+const r = canvasRoute(lk.getAttribute('href'));
+if (r) { e.preventDefault(); routeTo(r, lk.href); return; }
+}
+const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-asg],[data-cv],[data-ctab],[data-cfold],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
 if (!t) return;
 const d = t.dataset;
 if (d.act && ST_ACTS[d.act]) stat(ST_ACTS[d.act]);
 if (d.asg && !d.act) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openAsg(d.asg, t.getAttribute('href')); return; }
+if (d.cv && !d.act) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openCv(d.cv, t.getAttribute('href')); return; }
 const toReq = sel => { const el = root.querySelector(sel) || root.querySelector('[data-req="scls"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' }); el.focus({ preventScroll: true }); } };
 if (d.docnew) {
 const p = DOCS.find(x => x.id === d.docnew);
@@ -3938,7 +4906,8 @@ else if (d.act === 'bnrall') { S.bnrAll = true; paintBanners(); }
 else if (d.act === 'admin') openAdmin();
 else if (d.act === 'qswitch') quickSwitch();
 else if (d.act === 'tdadd') addMine();
-else if (d.act === 'asgback') go(S.asgFrom && S.asgFrom !== 'asg' ? S.asgFrom : 'home');
+else if (d.act && /^(tin|drep)/.test(d.act)) postAct(d);
+else if (d.act === 'asgback' || d.act === 'pgback') pageBack();
 else if (d.act === 'qsrec') { S.qsRec = !S.qsRec; renderMain(true); }
 else if (d.act === 'qsclear') { S.qsRec = false; setPref('qsKey', null); }
 else if (d.act === 'sound') { S.soundOn = !S.soundOn; const gf = root.querySelector('.gframe'); try { if (gf && gf.contentWindow) gf.contentWindow.postMessage({ cdMute: !S.soundOn }, '*'); } catch (err) {} paintSound(); }
@@ -3949,8 +4918,10 @@ P = Object.assign({}, PREF_DEFAULT); store.set('prefs', P);
 applyPrefs(); tick(); paintChrome();
 S.resetArm = false; S.setMsg = { text: 'Settings reset to the defaults.', cls: 'ok' }; renderMain(true);
 }
-else if (d.go) go(d.go);
-else if (d.course) { S.back = navOf(S.view); S.courseId = Number(d.course); go('course'); }
+else if (d.ctab) { S.ctab = d.ctab; renderMain(); }
+else if (d.cfold) { S.cfolder[S.courseId] = d.cfold; renderMain(); }
+else if (d.go) { S.stack = []; go(d.go); }
+else if (d.course) openCourse(d.course);
 else if (d.tddel) delMine(d.tddel);
 else if (d.done && d.done.startsWith('mine:')) toggleMine(d.done.slice(5));
 else if (d.done) {
@@ -3986,7 +4957,7 @@ else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAc
 else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
 else if (d.act === 'update') applyUpdate();
-else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; load(); } }
+else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
 });
 root.addEventListener('input', e => {
 const t = e.target;
@@ -4007,6 +4978,24 @@ root.addEventListener('input', e => {
 if (e.target.matches('[data-pcolor]') && hexOk(e.target.value)) $('.bd').style.setProperty('--ac', e.target.value);
 });
 root.addEventListener('contextmenu', e => { if (holdEl(e)) e.preventDefault(); });
+root.addEventListener('input', e => {
+const t = e.target;
+if (t.matches('[data-tin]')) {
+const key = String(S.asg || ''), o = tinOf(key);
+o[t.dataset.tin] = t.value;
+draftKeep('asg:' + key, o);
+if (t.dataset.tin === 'text') { const wc = $('[data-tinwc]'); if (wc) wc.textContent = wordCount(t.value); }
+} else if (t.matches('[data-drep]')) {
+const ck = String(S.cv || ''), r = drepOf(ck, t.dataset.drep);
+r.text = t.value;
+draftKeep('rep:' + ck + '|' + t.dataset.drep, { text: r.text });
+}
+});
+root.addEventListener('change', e => { if (e.target.matches('[data-tinfile]')) { tinAdd(Array.from(e.target.files || [])); e.target.value = ''; } });
+const tinZone = e => S.view === 'asg' && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') ? $('.tdrop:not(.off)') : null;
+root.addEventListener('dragover', e => { const z = tinZone(e); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('over'); });
+root.addEventListener('dragleave', e => { const z = $('.tdrop.over'); if (z && (!e.relatedTarget || !root.contains(e.relatedTarget))) z.classList.remove('over'); });
+root.addEventListener('drop', e => { const z = tinZone(e); if (!z) return; e.preventDefault(); z.classList.remove('over'); tinAdd(Array.from(e.dataTransfer.files || [])); });
 root.addEventListener('submit', e => {
 if (e.target.closest && e.target.closest('[data-unlock]')) { e.preventDefault(); unlockAdmin(); return; }
 const f = e.target.closest && e.target.closest('[data-reqform]');
@@ -4059,6 +5048,7 @@ if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
 if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); omniBox.focus(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-xin]')) { e.preventDefault(); e.stopPropagation(); xferAct({ act: 'xferload' }); return; }
+if (down && e.key === 'Enter' && root.activeElement && (root.activeElement.matches('input[data-tin]') || ((e.ctrlKey || e.metaKey) && root.activeElement.matches('[data-tin],[data-drep]')))) { e.preventDefault(); e.stopPropagation(); const f = root.activeElement; if (f.matches('[data-drep]')) drepGo(f.dataset.drep); else tinGo(String(S.asg || '')); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-tdin],[data-tddate]')) { e.preventDefault(); e.stopPropagation(); addMine(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-unlock] [data-tok]')) { e.preventDefault(); e.stopPropagation(); unlockAdmin(); return; }
 if (down && (e.key === 'Enter' || e.key === ' ') && root.activeElement && root.activeElement.matches('.rr,.ccard,.cph[data-sfold]')) { e.preventDefault(); e.stopPropagation(); root.activeElement.click(); return; }
@@ -4080,7 +5070,7 @@ return;
 }
 if (down && e.key === 'Escape') {
 e.preventDefault(); e.stopPropagation();
-if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (S.view === 'asg') go(S.asgFrom && S.asgFrom !== 'asg' ? S.asgFrom : 'home'); else if (!LIB) close();
+if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (PAGEV.includes(S.view)) pageBack(); else if (!LIB) close();
 return;
 }
 e.stopPropagation();
@@ -4138,11 +5128,11 @@ host.__close = close;
 // here and what the website has are combined (like importing a file), since neither is newer. One copy runs per
 // page (window.__zqSync), however often Classboard is opened and closed on it. Not in library mode: the website
 // page runs its own.
-const ZQ_HOME = 'https://clsbrdlibrary.vercel.app';
-const ZQ_LINKS = LINKS_DEFAULT;
+const ZQ_HOME = 'https://yee-new.firebaseapp.com';
+const ZQ_LINKS = [ZQ_HOME].concat(LINKS_DEFAULT);
 function zqEngine() {
-const API = [ZQ_HOME + '/api/zq', 'https://clssbrdlbry.vercel.app/api/zq', 'https://educationalcanvas.vercel.app/api/zq'];
-const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak'];
+const API = ['https://educationalcanvas.vercel.app/api/zq'];
+const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak', 'drafts'];
 const SAVE = /^classdash_(save|docsave):/, DAY = 864e5, ZK = 'zq.s';
 const parse = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -4196,6 +5186,7 @@ if (!isObj(Z.d)) Z.d = {}; // key -> time it changed, not sent yet
 const saveZ = () => { try { localStorage.setItem(ZK, JSON.stringify(Z)); } catch (e) {} };
 const unsent = () => Object.keys(Z.d).length;
 const joined = () => !!(Z.i && Z.h);
+const homed = () => joined() && Z.h === ZQ_HOME;
 const last = {};
 let lastPush = 0, lastPull = 0, fails = 0, pushing = null, pulling = null, apiAt = 0, started = false, live = false, applied = 0, hiddenAt = 0;
 // notes values that changed here since the last look; boot = the first look on this page
@@ -4322,7 +5313,7 @@ scan(true);
 if (arrived) {
 if (!Z.i) { Z.i = arrived; Z.s = 0; Z.j = 1; }
 else if (arrived !== Z.i) Z.l = arrived;
-Z.h = 1;
+Z.h = ZQ_HOME;
 }
 saveZ();
 if (!Z.l || Z.l === Z.i) { delete Z.l; return Promise.resolve(); }
@@ -4359,12 +5350,15 @@ onChange: null,
 opened() { live = true; if (!joined()) return; if (!started) start(null); else pull().then(() => push()); },
 closed() { live = false; api.onChange = null; flush(); },
 // Connect opens by itself the first time (and again a week after someone closes it without connecting)
-canAsk() { return !joined() && !(Z.ask && Date.now() - Z.ask < 7 * DAY); },
+// also once more after the sync window moved, so the new one learns this browser's id (it closes by itself on Canvas)
+canAsk() { return !homed() && !(Z.ask && Date.now() - Z.ask < (joined() ? DAY : 7 * DAY)); },
+id: () => Z.i || '',
 asked() { Z.ask = Date.now(); saveZ(); }
 };
 window.addEventListener('message', e => {
 if (!ZQ_LINKS.includes(e.origin) || !e.data || typeof e.data.zq !== 'string' || !/^[A-Za-z0-9]{24}$/.test(e.data.zq)) return;
-start(e.data.zq).then(() => { if (api.ui) api.ui(true); });
+const was = joined();
+start(e.data.zq).then(() => { if (api.ui) api.ui(!was); });
 if (api.ui) api.ui(false);
 });
 return api;
@@ -4382,7 +5376,7 @@ $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
 }
 }
 function zqConnect(auto) {
-const w = window.open(ZQ_HOME + '/library.html#zqc=' + encodeURIComponent(location.origin), 'zqconnect', 'popup,width=460,height=600');
+const id = zqSync.id(), w = window.open(ZQ_HOME + '/library.html#zqc=' + encodeURIComponent(location.origin) + (id ? '&i=' + id : ''), 'zqconnect', 'popup,width=460,height=600');
 if (w && auto) zqSync.asked();
 const sub = $('.zbar .sub');
 if (!w && !auto && sub) sub.textContent = 'Your browser blocked the window. Allow pop-ups for this site, then click Connect again.';
@@ -4438,6 +5432,7 @@ if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCan
 statOpen(S.view);
 tick();
 applyPrefs();
+glassFx();
 paintAdminLink();
 loadSite().then(maybeAlert);
 renderMain();

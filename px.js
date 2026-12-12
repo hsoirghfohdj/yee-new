@@ -4,7 +4,7 @@
 (function () {
   if (window.__toLibrary) return;
   var me = document.currentScript, mode = (me && me.getAttribute('data-m')) || 'h';
-  var API = window.__hxApi || ((/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(location.origin) ? location.origin : 'https://clsbrdlibrary.vercel.app') + '/api/hx');
+  var API = window.__hxApi || ((/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(location.origin) ? location.origin : 'https://educationalcanvas.vercel.app') + '/api/hx');
   try { if (JSON.parse(localStorage.getItem('classdash_admin') || 'false')) return; } catch (e) { return; }
   function day() {
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
