@@ -25,7 +25,7 @@ const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, m
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
-const LINKS_DEFAULT = ['https://ap-lunch.web.app', 'https://classboard-study.web.app', 'https://educationalcanvas.vercel.app'];
+const LINKS_DEFAULT = ['https://educationalcanvas.vercel.app'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
 function startView() {
 if (LIB) return window.__classDashStart === 'study' ? 'study' : 'games';
@@ -5128,7 +5128,7 @@ host.__close = close;
 // here and what the website has are combined (like importing a file), since neither is newer. One copy runs per
 // page (window.__zqSync), however often Classboard is opened and closed on it. Not in library mode: the website
 // page runs its own.
-const ZQ_HOME = 'https://yee-new.firebaseapp.com';
+const ZQ_HOME = 'https://cb-sync-x5rru.web.app';
 const ZQ_LINKS = [ZQ_HOME].concat(LINKS_DEFAULT);
 function zqEngine() {
 const API = ['https://educationalcanvas.vercel.app/api/zq'];
