@@ -34,16 +34,17 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Updates now install by themselves: when there’s a new version, Classboard shows a quick updating screen the next time you open it. No Update button to click.';
+const WHATSNEW = 'A small behind-the-scenes update: if Classboard ever has to go down for a bit, every page will say so, with a Try again button.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
-const RELEASE = 64;
+const RELEASE = 65;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
 const CHANGELOG = [
+[65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.'],
 [64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.'],
 [63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.'],
 [62, '2026-12-12', 'A new sync window, and educationalcanvas.vercel.app is now the one Classboard link.'],
@@ -646,6 +647,8 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .nc .logo{width:52px;height:52px;border-radius:14px;margin:0 auto 14px}
 .nc h3{font-size:18px;margin-bottom:6px}
 .nc p{margin-bottom:18px;white-space:normal}
+.nc .dnback{margin:-10px 0 18px;font-size:12.5px}
+.dnpv{display:flex;align-items:center;gap:10px;max-width:460px;margin:24px auto -26px;padding:8px 10px 8px 14px;border-radius:12px;border:1px dashed var(--ln);font-size:12px;color:var(--mu)}
 .alock{max-width:440px}
 .alock .logo{background:color-mix(in srgb,var(--ac) 18%,var(--p2));color:var(--act);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
 .alock .logo svg{width:24px;height:24px}
@@ -1184,6 +1187,7 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.glass .alr{background:var(--pop);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-radius:26px}
 .bd.glass .tabnote{background:var(--pop);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:999px}
 .bd.glass .atabs button,.bd.glass .sbar button{border-radius:999px;background:var(--p2);border-color:transparent}
+.bd.glass .atabs button.on{background:var(--ac);color:#0b0a10}
 .bd.glass .thc{border-radius:16px}
 .bd.glass .stog i{background:var(--p3);box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
 .bd.glass .stog input:checked+i{background:var(--gd)}
@@ -1704,6 +1708,10 @@ const ae = root.activeElement, tdKeep = ae && ae.matches && ae.matches('[data-td
 let kp = null;
 if (ae && ae.dataset && ae.dataset.keep) { kp = { k: ae.dataset.keep, y: ae.scrollTop }; try { kp.s = ae.selectionStart; kp.e = ae.selectionEnd; } catch (e) {} }
 paintChrome();
+if (v === 'admin') S.downPv = false;
+const dn = downFor(v);
+S.downShown = !!dn;
+if (dn) { ct.innerHTML = vDown(dn); ct.scrollTop = 0; ct._segAt = segAt; return; }
 if (v === 'games' || v === 'study') {
 // keep the cursor in the search box or a request box when the list re-renders
 const a = root.activeElement, keep = a && a.matches('[data-search],[data-req]') ? (a.matches('[data-search]') ? '[data-search]' : `[data-req="${a.dataset.req}"]`) : null;
@@ -3835,7 +3843,9 @@ ${on ? `<span class="chip ac">Now · ${span(p.b - m)} left</span>` : done ? '<sp
 const ICON_CHOICES = ['board', 'cap', 'book', 'study', 'star', 'bolt', 'rocket', 'heart', 'news', 'leaf', 'flask', 'atom', 'math', 'globe', 'talk', 'code', 'game', 'cal', 'clock', 'pass', 'chart'];
 const COLOR_CHOICES = ['#a78bfa', '#3ecf8e', '#f5b546', '#f2637a', '#7c9cff', '#4cc9f0', '#ff8f5a', '#e46fd0'];
 const ALERT_DEFAULT = { id: '', on: false, level: 'normal', title: '', text: '', button: '', link: '', where: 'both' };
-const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT };
+// Maintenance mode: every chosen page shows a "Couldn't load <page>" card instead of its content ({page} = the page's name)
+const DOWN_DEFAULT = { on: false, title: "Couldn't load {page}", text: 'Classboard returned an error (503). Try again in a little while.', button: 'Try again', icon: 'x', color: '', where: 'both', pages: [], start: '', end: '', back: true, admin: true };
+const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT, down: DOWN_DEFAULT };
 const clone = o => JSON.parse(JSON.stringify(o));
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const originOf = u => { try { const x = new URL(String(u || '').trim()), h = x.hostname; return /^(localhost|127\.0\.0\.1)$/.test(h) || (x.protocol === 'https:' && /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(h)) ? x.origin : ''; } catch (e) { return ''; } };
@@ -3849,6 +3859,10 @@ s.links = [...new Set([LINKS_DEFAULT[0]].concat(Array.isArray(s.links) ? s.links
 s.alert = Object.assign(clone(ALERT_DEFAULT), s.alert && typeof s.alert === 'object' && !Array.isArray(s.alert) ? s.alert : {});
 if (s.alert.level !== 'critical') s.alert.level = 'normal';
 if (!['dashboard', 'library', 'both'].includes(s.alert.where)) s.alert.where = 'both';
+s.down = Object.assign(clone(DOWN_DEFAULT), s.down && typeof s.down === 'object' && !Array.isArray(s.down) ? s.down : {});
+if (!['dashboard', 'library', 'both'].includes(s.down.where)) s.down.where = 'both';
+if (!Array.isArray(s.down.pages)) s.down.pages = [];
+s.down.on = s.down.on === true; s.down.back = s.down.back !== false; s.down.admin = s.down.admin !== false;
 s.banners = s.banners.filter(b => b && typeof b === 'object').map(b => Object.assign({ id: 'b' + Math.random().toString(36).slice(2, 8), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' }, b));
 return s;
 }
@@ -3856,11 +3870,55 @@ var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
 function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games' || n[0] === 'links')); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
+// ---- Maintenance mode (Admin > Maintenance) ----
+function downPages() { return NAV.filter(n => n[0] !== 'browser').map(n => [n[0], n[1]]).concat([['settings', 'Settings & Changelog']]); }
+function downLive(d) { return !!(d && d.on && inWindow(d) && (d.where === 'both' || d.where === (LIB ? 'library' : 'dashboard'))); }
+function downAdmin() { return !!store.get('admin', false) && !!store.get('admintoken', ''); }
+// the maintenance settings this page should show, or null to show the page as normal (Admin itself is never blocked)
+function downFor(v) {
+if (v === 'admin' || !SITE) return null;
+const d = S.downPv ? S.draft && S.draft.down : SITE.down;
+if (!d || (!S.downPv && (!downLive(d) || (d.admin && downAdmin())))) return null;
+const g = v === 'changelog' ? 'settings' : navOf(v);
+return d.pages.length && !d.pages.includes(g) ? null : d;
+}
+function vDown(d) {
+const page = $('.hd h1').textContent || 'this page', fill = t => String(t || '').replace(/\{page\}/gi, page);
+const end = d.end ? new Date(d.end) : null, back = d.back && end && !isNaN(end) && end > Date.now()
+? `<p class="sub wrap dnback">Should be back by ${end.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</p>` : '';
+const pv = S.downPv ? `<div class="dnpv"><span class="grow">Preview of maintenance mode · only you can see this</span><button class="btn sm" data-act="downpvx">Back to Admin</button></div>` : '';
+return `${pv}<div class="card nc dn"><div class="logo" style="background:${hexOk(d.color) ? d.color : 'var(--bad)'}">${I[d.icon] || I.x}</div><h3>${esc(fill(d.title) || "Couldn't load " + page)}</h3>
+${d.text ? `<p class="sub wrap">${esc(fill(d.text))}</p>` : ''}${back}${d.button ? `<button class="btn pri" data-act="downretry">${esc(d.button)}</button>` : ''}</div>`;
+}
+// "Try again": check site.json now; if it's still down, say so on the button for a moment
+async function downRetry() {
+const b = $('[data-act="downretry"]');
+if (!b || b.disabled) return;
+const was = b.textContent;
+b.disabled = true; b.textContent = 'Checking…';
+await Promise.all([loadSite(), new Promise(r => setTimeout(r, 700))]);
+siteAt = Date.now();
+renderMain(true);
+const nb = downFor(S.view) && $('[data-act="downretry"]');
+if (nb) { nb.disabled = true; nb.textContent = 'Still down'; setTimeout(() => { if (nb.isConnected) { nb.disabled = false; nb.textContent = was; } }, 2200); }
+}
+// While Classboard is open: check site.json every 2 minutes (and when you come back to the tab), so turning
+// maintenance mode on or off reaches people who already have it open; start and end times are checked every 30 s
+let siteAt = Date.now(), siteT = 0;
+function downSync() { if (S.view !== 'admin' && !S.updating && !!downFor(S.view) !== !!S.downShown) renderMain(true); }
+function siteTick() {
+if (document.hidden || S.updating) return;
+if (Date.now() - siteAt >= 120000) { siteAt = Date.now(); loadSite().then(downSync); }
+else downSync();
+}
+function siteShown() { if (!document.hidden && Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(downSync); } }
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
 const list = LIB ? [] : s.banners.filter(b => (b.title || b.text) && b.where !== 'website' && inWindow(b) && (S.draft || !gone.includes(b.id)));
 const shown = S.bnrAll ? list : list.slice(0, 1);
-$('.bnrs').innerHTML = shown.map(b => `<div class="bnr" style="--bc:${hexOk(b.color) ? b.color : '#3ecf8e'}"><span class="bic">${I[b.icon] || I.news}</span>
+const dn = SITE.down, dnBar = !S.downPv && downLive(dn) && dn.admin && downAdmin()
+? `<div class="bnr dnbar" style="--bc:#f2637a"><span class="bic">${I.warn}</span><div class="grow wrap"><b>Maintenance mode is on.</b> Everyone else sees “Couldn’t load” on ${dn.pages.length ? 'some pages' : 'every page'}. Only you can still use Classboard.</div><button class="btn" data-act="admin">Admin</button></div>` : '';
+$('.bnrs').innerHTML = dnBar + shown.map(b => `<div class="bnr" style="--bc:${hexOk(b.color) ? b.color : '#3ecf8e'}"><span class="bic">${I[b.icon] || I.news}</span>
 <div class="grow wrap">${b.title ? `<b>${esc(b.title)}</b> ` : ''}${esc(b.text)}</div>
 ${b.button && b.link ? `<button class="btn" data-banner="${esc(b.id)}">${esc(b.button)}</button>` : ''}<button class="ib bx" data-bclose="${esc(b.id)}" title="Hide this">${I.x}</button></div>`).join('')
 + (list.length > shown.length ? `<button class="bmore" data-act="bnrall">Show ${list.length - shown.length} more ${list.length - shown.length === 1 ? 'message' : 'messages'}</button>` : '');
@@ -3881,7 +3939,7 @@ if (!j) return;
 const s = fixSite(j);
 if (JSON.stringify(s) === JSON.stringify(SITE)) return;
 SITE = s; store.set('site', j);
-if (!S.draft) { applySite(); paintChrome(); if (usesLib(S.view)) renderMain(true); }
+if (!S.draft) { applySite(); paintChrome(); if (usesLib(S.view) || S.downShown || downFor(S.view)) renderMain(true); }
 }).catch(() => {});
 }
 // A banner button can point at a study page or game in the repo, a web address, or a dashboard address like study.biology
@@ -3958,8 +4016,8 @@ const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
-const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
-const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
+const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
+const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, maintenance mode, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
 function aSay(text, cls) {
 A.msg = { text, cls };
 const el = root.querySelector('.atop .amsg');
@@ -4057,7 +4115,7 @@ ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pr
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
 const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
-const body = { stats: aStats, study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
+const body = { stats: aStats, study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
 }
 const cleanSeg = s => String(s || '').trim().replace(/[\\/:*?"<>|#%[\]\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
@@ -4184,6 +4242,32 @@ return `<div class="card adm"><h2>Alert box<span>pops up the next time people op
 <p class="sub wrap" style="margin-top:14px">Each person sees it once, the next time they open Classboard. If you change it and publish again, everyone sees the new one, even people who closed the old one.</p>
 ${live && a.on ? `<div class="arow"><button class="btn sm" data-act="adm-aagain">Show it again to everyone</button></div>` : ''}</div>`;
 }
+function aDown() {
+const d = S.draft.down, pub = SITE.down, now = Date.now();
+const state = !pub.on ? '<span class="chip">Classboard is up</span>'
+: pub.end && new Date(pub.end) <= now ? '<span class="chip">Ended by itself</span>'
+: pub.start && new Date(pub.start) > now ? '<span class="chip wn">Scheduled</span>'
+: `<span class="chip bad">Down for everyone</span><span class="sub">on ${{ dashboard: 'the dashboard', library: 'the library site', both: 'the dashboard and library site' }[pub.where]}</span>`;
+const sw = [''].concat(COLOR_CHOICES).map(c => `<button class="sw${(d.color || '').toLowerCase() === c ? ' on' : ''}" style="background:${c || 'var(--bad)'}" data-dcolor="${c}" title="${c || 'Error red (same as Couldn’t load Canvas)'}"></button>`).join('');
+const icons = ['x', 'warn', 'clock', 'bolt', 'code', 'news', 'board', 'heart'].map(k => `<button class="icn${d.icon === k ? ' on' : ''}" data-dicon="${k}" title="${k}">${I[k]}</button>`).join('');
+const pages = downPages().map(([v, l]) => `<label class="chk"><input type="checkbox" data-dpage="${v}"${!d.pages.length || d.pages.includes(v) ? ' checked' : ''}>${esc(l)}</label>`).join('');
+return `<div class="card adm"><h2>Maintenance mode<span>pages show “Couldn’t load …” instead of Classboard</span></h2>
+<div class="arow" style="margin-top:0">${state}<span class="grow"></span>
+<div class="seg mini" title="Turn maintenance mode on or off">${[[false, 'Off'], [true, 'On']].map(([v, l]) => `<button data-dnon="${v}" class="${!!d.on === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+<button class="btn sm" data-act="adm-dpv">Preview</button></div>
+<label class="alab">Heading</label><input data-df="title" style="width:100%" value="${esc(d.title)}" placeholder="Couldn't load {page}" maxlength="80">
+<label class="alab">Message</label><textarea class="amsgbox" data-df="text" placeholder="e.g. Classboard is getting an update. Back soon!" maxlength="600">${esc(d.text)}</textarea>
+<p class="sub wrap" style="margin-top:6px">Type <b>{page}</b> anywhere and it turns into the page’s name, like “Couldn’t load Grades”.</p>
+<label class="alab">Button</label><div class="arow" style="margin-top:0"><input data-df="button" value="${esc(d.button)}" placeholder="Leave empty for no button" maxlength="30"><span class="sub wrap grow">It checks again, and lets people back in once you turn this off.</span></div>
+<div class="arow"><span class="alab">Colour</span><div class="sws">${sw}</div></div>
+<div class="arow"><span class="alab">Icon</span><div class="icons">${icons}</div></div>
+<label class="alab">Pages</label><div>${pages}</div>
+<div class="arow"><span class="alab">Show on</span><div class="seg mini">${[['dashboard', 'Dashboard'], ['library', 'Library site'], ['both', 'Both']].map(([k, l]) => `<button data-dwhere="${k}" class="${d.where === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+<div class="arow"><span class="alab">Starts</span><input type="datetime-local" data-df="start" value="${esc(d.start)}"><span class="alab">Ends by itself</span><input type="datetime-local" data-df="end" value="${esc(d.end)}"><span class="sub">both optional</span></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" data-dtog="back"${d.back ? ' checked' : ''}>Show when it’ll be back (uses the end time)</label>
+<label class="chk"><input type="checkbox" data-dtog="admin"${d.admin ? ' checked' : ''}>Let me keep using Classboard while it’s down (on computers with Admin unlocked)</label>
+<p class="sub wrap" style="margin-top:14px">Publish to turn it on or off for everyone. People with Classboard open see the change within about 2 minutes, and everyone else the next time they open it. Admin always stays open, so you can turn it back off.</p></div>`;
+}
 function aPages() {
 const s = S.draft;
 return `<div class="card adm"><h2>Pages<span>untick to hide a page from the sidebar</span></h2>
@@ -4206,7 +4290,7 @@ const ST_ACT = {
 newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
 'game.altsrc': 'Clicked "Try another way"', 'game.autoalt': 'Games that switched to Vercel by themselves', 'game.full': 'Full screen clicks', 'game.sound': 'Sound button clicks', 'game.random': 'Random game clicks', 'game.license': 'Game licenses opened',
 'sync.click': 'Clicked Connect on the sync bar', 'sync.later': 'Clicked Later on the sync bar', 'sync.done': 'Synced with the website',
-'alert.shown': 'Alert pop-ups shown', 'alert.click': 'Alert button clicks', 'banner.click': 'Banner button clicks', 'banner.close': 'Banners closed',
+'alert.shown': 'Alert pop-ups shown', 'down.retry': 'Maintenance: Try again clicks', 'alert.click': 'Alert button clicks', 'banner.click': 'Banner button clicks', 'banner.close': 'Banners closed',
 hallpass: 'Hall pass opened', checkupd: 'Checked for updates', update: 'Clicked Update', refresh: 'Refresh button clicks', qswitch: 'Quick switch used', 'link.copy': 'Links copied (Links tab)',
 'cards.new': 'Flashcard sets made', 'cards.share': 'Flashcard sets shared', 'cards.import': 'Flashcard codes imported', 'cards.study': 'Flashcard study sessions',
 'save.get': 'Save codes made', 'save.load': 'Save codes entered', 'rate.hide': 'Rating bars hidden', 'settings.reset': 'Settings reset to defaults',
@@ -4664,6 +4748,16 @@ const a = s.alert, f = t.dataset.af;
 if (!a.on && !a.title && !a.text && (f === 'title' || f === 'text') && t.value.trim()) { a.on = true; root.querySelectorAll('[data-aon]').forEach(b => b.classList.toggle('on', b.dataset.aon === 'true')); }
 a[f] = t.value; paintDraftBar();
 }
+else if (t.matches('[data-df]')) { s.down[t.dataset.df] = t.value; if (t.dataset.df === 'title' || t.dataset.df === 'text' || t.dataset.df === 'button') { const pv = root.querySelector('.dnpv'); if (pv) renderMain(true); } paintDraftBar(); }
+else if (t.matches('[data-dtog]')) { s.down[t.dataset.dtog] = t.checked; paintDraftBar(); }
+else if (t.matches('[data-dpage]')) {
+const all = downPages().map(x => x[0]);
+let on = (s.down.pages.length ? s.down.pages : all).filter(x => x !== t.dataset.dpage);
+if (t.checked) on.push(t.dataset.dpage);
+if (!on.length) { t.checked = true; return aSay('Keep at least one page ticked, or turn maintenance mode off.', 'err'); }
+s.down.pages = all.every(x => on.includes(x)) ? [] : all.filter(x => on.includes(x));
+paintDraftBar();
+}
 else if (t.matches('[data-bf]')) { const [i, f] = t.dataset.bf.split(':'); if (s.banners[i]) s.banners[i][f] = t.value; paintBanners(); paintDraftBar(); }
 else if (t.matches('[data-shide]')) { const v = t.dataset.shide; s.hidden = s.hidden.filter(x => x !== v); if (!t.checked) s.hidden.push(v); paintChrome(); paintDraftBar(); }
 else if (t.matches('[data-upcat]')) { A.up.cat = t.value; renderMain(true); }
@@ -4688,12 +4782,12 @@ else if (t.matches('[data-acover]')) uploadCover(t.files && t.files[0]);
 else if (t.matches('[data-akey]')) uploadKey(t.files && t.files[0]);
 });
 root.addEventListener('click', e => {
-const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
+const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-dnon],[data-dwhere],[data-dcolor],[data-dicon],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
 if (!t) return;
 const d = t.dataset, s = S.draft;
 if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) { stat('banner.click'); openLink(b.link); } return; }
 if (d.bclose) { stat('banner.close'); if (!S.draft) store.set('bannersClosed', [...store.get('bannersClosed', []).filter(x => x !== d.bclose), d.bclose].slice(-50)); paintBanners(); return; }
-if (d.act && d.act.startsWith('adm-') && !['adm-addb', 'adm-rmb', 'adm-bup', 'adm-bdup', 'adm-apv', 'adm-aagain', 'adm-addl', 'adm-rml', 'adm-lup'].includes(d.act)) { if (!/del$/.test(d.act)) A.arm = null; adminAct(d, t); return; }
+if (d.act && d.act.startsWith('adm-') && !['adm-addb', 'adm-rmb', 'adm-bup', 'adm-bdup', 'adm-apv', 'adm-aagain', 'adm-dpv', 'adm-addl', 'adm-rml', 'adm-lup'].includes(d.act)) { if (!/del$/.test(d.act)) A.arm = null; adminAct(d, t); return; }
 if (!s) return;
 const pair = v => { const k = v.indexOf(':'); return [Number(v.slice(0, k)), v.slice(k + 1)]; };
 if (d.sicon) s.icon = d.sicon;
@@ -4704,6 +4798,11 @@ else if (d.bicon) { const [i, v] = pair(d.bicon); s.banners[i].icon = v; }
 else if (d.akind) s.alert.level = d.akind;
 else if (d.awhere) s.alert.where = d.awhere;
 else if (d.aon) s.alert.on = d.aon === 'true';
+else if (d.dnon) s.down.on = d.dnon === 'true';
+else if (d.dwhere) s.down.where = d.dwhere;
+else if (d.dcolor != null) s.down.color = d.dcolor;
+else if (d.dicon) s.down.icon = d.dicon;
+else if (d.act === 'adm-dpv') { S.downPv = true; const first = shownNav().map(n => n[0]).find(v => !s.down.pages.length || s.down.pages.includes(v)) || (s.down.pages.includes('settings') ? 'settings' : 'home'); return go(first); }
 else if (d.act === 'adm-apv') { const a = s.alert; if (!a.title && !a.text) return aSay('Write a title or message first, then preview it.', 'err'); return showAlert(a, true); }
 else if (d.act === 'adm-aagain') { s.alert.id = ''; aSay('Publish to show the alert again to everyone.', ''); }
 else if (d.upkind) A.up.kind = d.upkind;
@@ -5093,6 +5192,8 @@ else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
 else if (d.act === 'calsub') { S.calSub = !S.calSub; renderMain(true); }
 else if (d.act === 'calcopy') calCopy();
+else if (d.act === 'downretry') { stat('down.retry'); downRetry(); }
+else if (d.act === 'downpvx') { S.downPv = false; go('admin'); }
 else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
 });
 root.addEventListener('input', e => {
@@ -5240,6 +5341,8 @@ window.addEventListener('message', onMsg);
 window.addEventListener('message', onDocMsg);
 root.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rtext]') && S.rate) S.rate.text = e.target.value; });
 function close() {
+clearInterval(siteT);
+document.removeEventListener('visibilitychange', siteShown);
 flushPlay();
 statStop();
 if (zqSync) zqSync.closed();
@@ -5571,6 +5674,8 @@ applyPrefs();
 glassFx();
 paintAdminLink();
 loadSite().then(maybeAlert);
+siteT = setInterval(siteTick, 30000);
+document.addEventListener('visibilitychange', siteShown);
 renderMain();
 zqBar();
 load();
