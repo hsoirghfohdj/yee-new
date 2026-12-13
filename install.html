@@ -193,6 +193,19 @@ footer a:hover { color: var(--tx); }
       <li><span>Name it <b>Classboard</b>, paste the code into the <b>URL</b> box, and save.</span></li>
     </ol>
   </div>
+
+  <div class="alt" data-r>
+    <div>
+      <span class="kick">Want the icon?</span>
+      <h2>Get the bookmark with its icon.</h2>
+      <div class="row"><button class="btn" id="dlico" disabled data-count="bm.icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download bookmark</button><span class="ok" id="dlok" role="status"></span></div>
+    </div>
+    <ol>
+      <li><span>Browsers can't put an icon on a dragged bookmark, so click <b>Download bookmark</b> to get a small bookmark file with the icon built in.</span></li>
+      <li><span>In Chrome, open the <b>⋮</b> menu, then <b>Bookmarks and lists</b> › <b>Import bookmarks and settings</b>. Pick <b>Bookmarks HTML file</b> and choose the file you downloaded.</span></li>
+      <li><span>Classboard shows up on your bookmarks bar with its icon. If Chrome puts it in a folder called <b>Imported</b>, drag it out onto the bar. Firefox works too: <b>Bookmarks</b> › <b>Manage bookmarks</b> › <b>Import and Backup</b>.</span></li>
+    </ol>
+  </div>
 </main>
 
 <footer>
@@ -229,11 +242,42 @@ footer a:hover { color: var(--tx); }
       bm.href = code;
       bm.removeAttribute('aria-disabled');
       copy.disabled = false;
+      dlico.disabled = false;
       msg.textContent = 'Drag me to your bookmarks bar. Or click to try it on this page.';
     })
     .catch(function () {
       msg.innerHTML = '<span class="err">Couldn\'t load the bookmarklet. Refresh the page to try again.</span>';
     });
+
+  // A bookmarks file (the format browsers import) with the Classboard icon in it: a dragged bookmarklet can't have one
+  var dlico = document.getElementById('dlico'), dlok = document.getElementById('dlok');
+  function iconPng(size) {
+    return new Promise(function (ok) {
+      var img = new Image(), link = document.querySelector('link[rel="icon"]');
+      img.onload = function () {
+        var c = document.createElement('canvas'); c.width = c.height = size;
+        try { c.getContext('2d').drawImage(img, 0, 0, size, size); ok(c.toDataURL('image/png')); } catch (e) { ok(''); }
+      };
+      img.onerror = function () { ok(''); };
+      img.src = link ? link.href : '';
+    });
+  }
+  function attr(v) { return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  dlico.onclick = function () {
+    if (!code) return;
+    iconPng(32).then(function (png) {
+      var html = '<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n'
+        + '    <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Bookmarks bar</H3>\n    <DL><p>\n'
+        + '        <DT><A HREF="' + attr(code) + '" ADD_DATE="' + Math.floor(Date.now() / 1000) + '"' + (png ? ' ICON="' + png + '"' : '') + '>Classboard</A>\n'
+        + '    </DL><p>\n</DL><p>\n';
+      var url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a');
+      a.href = url; a.download = 'classboard-bookmark.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      dlok.textContent = 'Downloaded! Now import it (steps on the right).';
+      setTimeout(function () { dlok.textContent = ''; }, 6000);
+    });
+  };
 
   copy.onclick = function () {
     var done = function () { copied.textContent = 'Copied!'; setTimeout(function () { copied.textContent = ''; }, 2500); };

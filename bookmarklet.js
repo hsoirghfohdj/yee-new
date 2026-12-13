@@ -34,10 +34,90 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard has a new Liquid Glass look: a glass highlight that glides between buttons (you can drag it too), see-through panels and a soft colour background. Announcements, discussions, pages, quizzes, files and modules now open right inside Classboard, and every class has its own tabs. You can turn in work (text, links or files) and reply to discussions without leaving Classboard. Prefer the old look? Turn off Liquid Glass in Settings.';
+const WHATSNEW = 'New: Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. There’s also a Changelog under Check for updates, and Classboard now has version numbers (this is v63).';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
+// Every published version gets the next number: add 1 to RELEASE every time you publish an update. Anyone 3 or more
+// versions behind gets the newest version by itself (with the usual "up to date" note) instead of an Update bar.
+const RELEASE = 63;
+// Versions from before RELEASE existed, oldest first: version n is the 8 characters at (n - 1) * 8, a fingerprint of
+// the whole file (FNV-1a of its UTF-16 code units). A copy with no number and no fingerprint here counts as far behind.
+const OLD_RELEASES = '8fdb31d984cfdf10e0ef1871fede9d879bf3d6e6f556be63fcdd76cf28c2ccbe69fa69e494657df9de9d0068cc4f6474cec6fff23ef978c25b5b3d26fba122681445d4f15cd394a975c40b920c19170e2110193102fa033c135a6513a02c3056b9640f55ba33b2da7d18b770c50db4059050473589fa562489228a07a3bb86fab5d39b92b59700d2e4f43c4751d39590797f9c84d143b214922024a465c5c5cb08accf701432a2ae991e517618951e830eed4b04eedd381d8e379efbb4161580d53b17bf955e09d893a9c26ff9e646de596f6a5b1f0319a8808f01f166b2cafbdad82d71b81843fae4fd7910801083086d55a11b0e84163d';
+const behind = code => {
+const m = /^const RELEASE = (\d+);$/m.exec(code);
+if (m) return RELEASE - Number(m[1]);
+let h = 0x811c9dc5;
+for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+const at = OLD_RELEASES.indexOf(h.toString(16).padStart(8, '0'));
+return at >= 0 && at % 8 === 0 ? RELEASE - (at / 8 + 1) : Infinity;
+};
+// Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
+const CHANGELOG = [
+[63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.'],
+[62, '2026-12-12', 'A new sync window, and educationalcanvas.vercel.app is now the one Classboard link.'],
+[61, '2026-12-11', 'The Liquid Glass look. Announcements, discussions, pages, quizzes, files and modules open inside Classboard, every class gets its own tabs, and you can turn in work and reply to discussions.'],
+[60, '2026-12-10', 'Assignments open right in Classboard: the instructions, your work, your score, the rubric and teacher comments on one page.'],
+[59, '2026-12-10', 'Add your own to-dos, New dots on fresh grades, and a Weighted GPA switch (+1 for AP and Honors).'],
+[58, '2026-12-10', 'The usage counts update installed by itself, with no Update bar.'],
+[57, '2026-12-10', 'Simple anonymous usage counts, so the most-used games and study guides get more love. No names and nothing about you.'],
+[56, '2026-12-09', 'A Links tab with every Classboard link, and Classboard connects by itself the first time.'],
+[55, '2026-12-09', 'Daily streaks are gone, and the Classboard website shows on the home page.'],
+[54, '2026-12-09', 'Classboard is back! Click Connect once and your game saves, study progress and settings match the Classboard website. Search moves to the top of the sidebar.'],
+[53, '2026-12-09', 'Library: search in the sidebar, numbered about:blank tabs, and the same progress on every link.'],
+[52, '2026-12-08', 'A Notice tab, and opening Classboard again skips the loading screen.'],
+[51, '2026-12-08', 'Classboard on Canvas took a break: you could export your data, and the study and game library became the home page.'],
+[50, '2026-11-20', 'Game pages say “from --” instead of naming where a game loads from.'],
+[49, '2026-11-20', 'Geometry Dash Webport tries GitHub first, then GitHub Pages.'],
+[48, '2026-11-20', 'Geometry Dash Webport loads from GitHub Pages.'],
+[47, '2026-11-20', 'Game pages show where each game loads from again.'],
+[46, '2026-11-20', 'Games load from Classboard’s new game server.'],
+[45, '2026-11-20', 'Important news pops up in a box the next time you open Classboard, so you won’t miss it.'],
+[44, '2026-11-18', 'A calmer daily streak, and updates show a simple progress bar.'],
+[43, '2026-11-18', 'Game pages stop showing where each game loads from.'],
+[42, '2026-11-18', 'A Browser tab in the sidebar.'],
+[41, '2026-11-18', 'Move your study progress to another device with a save code.'],
+[40, '2026-11-17', 'Interstellar joins Games.'],
+[39, '2026-11-17', 'Admin stays locked until a GitHub key is entered.'],
+[38, '2026-11-17', 'The update screen says “Updating version”.'],
+[37, '2026-11-17', 'New this week moves to the top of Games.'],
+[36, '2026-11-17', 'Study classes slide together when you fold them, with no empty gaps.'],
+[35, '2026-11-17', 'Web Dashers loads more reliably.'],
+[34, '2026-11-17', 'Study classes fold up (yours stay open), plus the new study and game library website.'],
+[33, '2026-11-17', 'Web Dashers is featured in Games, with an Open in new tab button.'],
+[32, '2026-11-17', 'New game: Web Dashers.'],
+[31, '2026-11-17', 'Daily streaks, a warp-speed update screen, study requests that ask for your teacher, and more Biology and Algebra 2 study material.'],
+[30, '2026-11-16', 'A Biology Unit 3 practice test, and practice tests remember your scores and where you left off.'],
+[29, '2026-11-15', 'New study resources show up as soon as you open Classboard.'],
+[28, '2026-11-15', 'Algebra 1 Topic 4 guide, quiz and worksheet, and classes match their study folders better.'],
+[27, '2026-11-10', 'Games load much more reliably (Flash games work again), and you can rate study resources out of 5.'],
+[26, '2026-11-10', 'Worksheets can come with their answer key, one click away.'],
+[25, '2026-11-07', 'Class Dash is now Classboard: a new name, a new look and a new website.'],
+[24, '2026-11-06', 'Make your own flashcards, report broken games, see your play time, and games that won’t load try another copy.'],
+[23, '2026-11-06', 'Games start muted (with a Sound button), and the briefcase button or Alt+Q jumps to a Canvas assignment.'],
+[22, '2026-11-06', 'Game cards show a coloured tile when their picture can’t load.'],
+[21, '2026-11-06', 'Games get a loading screen and a New this week row, plus Sketchbook.'],
+[20, '2026-11-06', 'A full Admin panel for study categories, games and tabs.'],
+[19, '2026-11-06', 'A more compact Study page with class panels side by side.'],
+[18, '2026-11-06', 'A redesigned Study page: classes on the side, filters, Continue studying and one-tap requests.'],
+[17, '2026-11-06', 'A Settings page: themes, text size, 24-hour clock, start page, hide grades and more.'],
+[16, '2026-11-05', 'Study resources can be PDFs, pictures, links or any file.'],
+[15, '2026-11-05', 'A Check for updates button at the bottom of the sidebar.'],
+[14, '2026-11-06', 'The Grades page fits the window again, and announcement banners.'],
+[13, '2026-11-06', 'A test update with no changes.'],
+[12, '2026-11-05', 'A Hall Pass button, requests for games and study help, and new tabs numbered by day.'],
+[11, '2026-11-05', 'The sidebar shows when your version was installed.'],
+[10, '2026-11-05', 'A test update to check the update popup works.'],
+[9, '2026-11-05', 'Pick which class each period is on the Schedule page, and updates ask before installing.'],
+[8, '2026-11-05', 'The search bar at the top: search everything, or type an address like study.ecology-study.'],
+[7, '2026-11-05', 'Study pages load straight from GitHub, so new ones show up right away.'],
+[6, '2026-11-04', 'A Study page with study resources you can search.'],
+[5, '2026-11-04', 'Back up and running, with a Schedule page for the bell schedule.'],
+[4, '2026-10-31', 'A broken upload (the bell schedule replaced the code by mistake).'],
+[3, '2026-10-31', 'Bigger game titles and pictures, a light theme, and Open in new tab for games.'],
+[2, '2026-10-31', 'Game search, and every game gets its own tile.'],
+[1, '2026-10-30', 'Class Dash begins: Overview, To-Do, Grades with an estimated GPA, Classes, Calendar and Games, right on top of Canvas.']
+];
 // Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
 // The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
 // the installed copy runs instead and shows an "Update available" bar.
@@ -50,10 +130,12 @@ try { fresh = localStorage.getItem('classdash_code'); } catch (e) {}
 const inst = store.get('installed', null);
 if (fresh && (!inst || !inst.code)) store.set('installed', { code: fresh, at: Date.now() });
 else if (fresh && inst.code !== fresh) {
+const far = behind(inst.code) >= 3;
 let run = null;
-if (WHATSNEW !== QUIET_UPDATE) try { run = new Function(inst.code); } catch (e) {}
+if (WHATSNEW !== QUIET_UPDATE && !far) try { run = new Function(inst.code); } catch (e) {}
 if (run) { window.__classDashUpdate = { code: fresh }; window.__classDashPinned = true; run(); return; }
 store.set('installed', { code: fresh, at: Date.now() });
+if (far && WHATSNEW !== QUIET_UPDATE) store.set('justUpdated', { at: Date.now(), note: WHATSNEW });
 }
 }
 }
@@ -165,6 +247,7 @@ book: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/
 cal: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
 game: svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 14h.01"/>'),
 refresh: svg('<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>'),
+hist: svg('<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
 x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 board: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5h3.5a5 5 0 0 1 5 5V12H12z" fill="currentColor" stroke="none"/>'),
 cap: svg('<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
@@ -486,6 +569,24 @@ a.row:hover,.row.click:hover{background:var(--p2);border-radius:10px;border-top-
 .calh,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .calh{font-size:12px;color:var(--mu);font-weight:650;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;padding-left:4px}
 .cal{margin-bottom:8px}
+.calbar{display:flex;justify-content:flex-end;margin:0 0 10px}
+.calbar .btn,.calopts .btn{display:inline-flex;align-items:center;gap:7px}
+.calbar .btn svg{width:15px;height:15px}
+.calsub{margin:0 0 12px}
+.calsub .t{font-weight:700;font-size:15px;margin-bottom:4px}
+.calopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 10px}
+.calurl{all:unset;box-sizing:border-box;width:100%;height:34px;padding:0 10px;border-radius:9px;background:var(--p2);border:1px solid var(--ln);color:var(--mu);font-size:12px;text-overflow:ellipsis;margin-bottom:8px}
+.calurl:focus{border-color:var(--ac);color:var(--tx)}
+.clog{max-width:760px}
+.clhd{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.clhd .t{font-weight:750;font-size:17px}
+.clist{list-style:none;margin:6px 0 0;padding:0}
+.clist li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.clist li.clm{border:0;padding:18px 0 4px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.clist .cv{flex:none;min-width:38px;font-weight:750;font-size:13px;font-variant-numeric:tabular-nums;color:var(--act);line-height:1.45}
+.clist .clt{font-size:13px;line-height:1.45}
+.clist .sub{margin-top:2px}
+.clist .cnow{flex:none;font-size:11px;font-weight:650;padding:2px 9px;border-radius:99px;background:var(--p2);color:var(--tx);white-space:nowrap}
 .day{background:var(--p1);border:1px solid var(--ln);border-radius:12px;min-height:128px;padding:8px;min-width:0}
 .day.past{opacity:.55}
 .day.today{border-color:var(--ac)}
@@ -1370,7 +1471,7 @@ host.id = ID;
 host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
 const root = host.attachShadow({ mode: 'open' });
 root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div class="win">
-<aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">Check for updates</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
+<aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">${I.refresh.replace('width="18" height="18"', 'width="13" height="13"')}<span class="cul">Check for updates</span></button><button class="cupd" data-act="changelog" title="Every Classboard update">${I.hist.replace('width="18" height="18"', 'width="13" height="13"')}Changelog</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
 <main class="mn"><header class="hd"><h1></h1>
 <div class="omni"><span class="oi">${I.search}</span><input data-omni placeholder="Search Classboard, or go to study.ecology-study" autocomplete="off" spellcheck="false" aria-label="Search or go to"><span class="kbd">Ctrl K</span><div class="odrop" hidden></div></div><span class="upd"></span>
 <button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
@@ -1600,8 +1701,9 @@ if (bg.textContent !== String(overdue)) bg.textContent = overdue;
 });
 glassKick();
 const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])) || (S.view === 'cpage' && (byId(cvParts(S.cv)[1]) || ((S.work.find(w => S.cv === 'note::' + w.pid) || {}).course))), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
-$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
+$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
+root.querySelectorAll('[data-act="changelog"]').forEach(b => b.classList.toggle('on', S.view === 'changelog'));
 root.querySelectorAll('[data-act="admin"]').forEach(b => b.classList.toggle('on', S.view === 'admin'));
 $('.qsw').title = 'Jump to a Canvas assignment' + (P.qsKey ? ' (' + keyLabel(P.qsKey) + ')' : '');
 $('.upd').textContent = usesLib(S.view) ? (S.libLoading ? 'Checking GitHub…' : S.lib ? 'Updated ' + fmtTime(new Date(S.lib.at)) : '')
@@ -1631,6 +1733,7 @@ else if (v === 'hallpass') ct.innerHTML = vHallPass();
 else if (v === 'links') ct.innerHTML = vLinks();
 else if (v === 'admin') ct.innerHTML = S.draft ? vAdmin() : empty('Nothing here.');
 else if (v === 'settings') ct.innerHTML = vSettings();
+else if (v === 'changelog') ct.innerHTML = vChangelog();
 else if (v === 'cards') ct.innerHTML = vCards();
 else if (v === 'play') { ct.innerHTML = vPlay(); startPack(ct); }
 else if (v === 'read') { ct.innerHTML = vRead(); startDoc(ct, S.doc); }
@@ -2407,8 +2510,35 @@ const k = d.getTime(), items = sortWork(byDay[k] || []);
 days.push(`<div class="day ${k === t0 ? 'today' : k < t0 ? 'past' : ''}"><div class="dn">${d.getDate() === 1 || i === 0 ? d.toLocaleDateString([], { month: 'short' }) + ' ' : ''}${d.getDate()}${k === t0 ? ' · Today' : ''}</div>
 ${items.map(x => link(x.url, 'ev' + (x.open ? '' : ' dn2'), esc(x.title), itemAt(x)).replace('class="ev', `title="${esc(x.title + ' — ' + x.courseName + ', ' + fmtDue(x.due))}" style="border-left-color:${x.course ? esc(x.course.color) : 'var(--mu)'}" class="ev`)).join('')}</div>`);
 }
-return `<div class="calh">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal">${days.join('')}</div>
+const ics = calFeed();
+const sub = !ics ? '' : `<div class="calbar"><button class="btn" data-act="calsub" aria-expanded="${S.calSub ? 'true' : 'false'}">${I.cal}Add to my calendar</button></div>${S.calSub ? calSubBox(ics) : ''}`;
+return `${sub}<div class="calh">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal">${days.join('')}</div>
 <p class="note" style="margin-top:8px">Faded and crossed out = already done. Hover an item for details.</p>`;
+}
+// Canvas gives every student a private calendar link (profile.calendar.ics) with all their due dates and events.
+// Subscribing to it in Google or Apple Calendar keeps those dates in the student's own calendar app.
+function calFeed() {
+const u = S.me && S.me.calendar && S.me.calendar.ics;
+return typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+}
+function calSubBox(ics) {
+const web = ics.replace(/^https:/, 'webcal:');
+return `<div class="card calsub"><div class="t">Put your due dates in your own calendar</div>
+<p class="sub wrap">Add it once and every Canvas due date and event shows up in your calendar app. It keeps itself up to date: your calendar checks Canvas for changes every few hours.</p>
+<div class="calopts"><a class="btn pri" data-ext href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(web)}" target="_blank" rel="noopener">Google Calendar</a>
+<a class="btn" data-ext href="${esc(web)}">Apple Calendar</a>
+<button class="btn" data-act="calcopy">Copy link</button></div>
+<input class="calurl" readonly value="${esc(ics)}" aria-label="Your Canvas calendar link">
+<p class="sub wrap">Copy link works for Outlook and other calendar apps. This link is private to you: anyone who has it can see your Canvas calendar, so don't post it or send it to anyone.</p></div>`;
+}
+async function calCopy() {
+const u = calFeed(), b = $('[data-act="calcopy"]'), box = $('.calurl');
+if (!u || !b) return;
+let ok = false;
+try { await navigator.clipboard.writeText(u); ok = true; } catch (e) {}
+if (!ok && box) { box.focus(); box.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+b.textContent = ok ? 'Copied!' : 'Press Ctrl+C to copy';
+setTimeout(() => { if (b.isConnected) b.textContent = 'Copy link'; }, 2500);
 }
 const vNoCanvas = () => `<div class="card nc"><div class="logo">${I.cap}</div><h3>Open Canvas to see your classes</h3>
 <p class="sub wrap">Classboard reads your grades, to-dos and announcements straight from Canvas while you're logged in. Go to your school's Canvas site, then click the bookmark again.</p>
@@ -4085,7 +4215,7 @@ const ST_OS = { chromeos: 'Chromebook', windows: 'Windows', mac: 'Mac', ios: 'iP
 const ST_BR = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', samsung: 'Samsung Internet', opera: 'Opera', other: 'Other' };
 const ST_GAP = [['1', 'The next day'], ['2-6', 'After 2–6 days'], ['7-29', 'After 1–4 weeks'], ['30+', 'After a month or more']];
 const ST_AGE = [['0', 'First day'], ['1-6', 'Under a week'], ['7-29', '1–4 weeks'], ['30+', 'Over a month']];
-const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', cpage: 'A Canvas page', admin: 'Admin' };
+const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', changelog: 'Changelog', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', cpage: 'A Canvas page', admin: 'Admin' };
 const ST_ACT = {
 'req.game': 'Game requests sent', 'req.study': 'Study requests sent', report: 'Broken-game reports sent', 'report.open': 'Opened "Report a problem"',
 newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
@@ -4613,6 +4743,8 @@ function showUpdate(code) {
 pendingUpdate = { code };
 const m = code.match(/const WHATSNEW = (['"])(.*?)\1;/);
 $('.unote').textContent = m && m[2] ? "What's new: " + m[2] : 'A newer version of Classboard is on GitHub.';
+const nv = code.match(/^const RELEASE = (\d+);$/m);
+$('.ubar .t').textContent = nv ? 'Update available: v' + nv[1] : 'Update available';
 $('.ubar').hidden = false;
 }
 if (pendingUpdate) showUpdate(pendingUpdate.code);
@@ -4620,24 +4752,25 @@ if (pendingUpdate) showUpdate(pendingUpdate.code);
 async function checkUpdates() {
 const btn = $('[data-act="checkupd"]');
 if (btn.dataset.busy) return;
-btn.dataset.busy = '1'; btn.textContent = 'Checking…';
+const lbl = btn.querySelector('.cul') || btn;
+btn.dataset.busy = '1'; lbl.textContent = 'Checking…';
 const get = u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
 const inst = store.get('installed', null);
 let msg;
 try {
 const code = await get(RAW + 'bookmarklet.js').catch(() => get(PAGES + 'bookmarklet.js'));
 if (!inst || !inst.code) msg = "Can't check on this page";
-else if (code === inst.code) msg = "You're up to date";
+else if (code === inst.code || behind(code) > 0) msg = "You're up to date";
 else {
 try { new Function(code); showUpdate(code); msg = 'Update found!'; } catch (e) { msg = 'The newest version has an error'; }
 }
 } catch (e) { msg = "Couldn't check right now"; }
-btn.textContent = msg;
-setTimeout(() => { btn.textContent = 'Check for updates'; delete btn.dataset.busy; }, 3500);
+lbl.textContent = msg;
+setTimeout(() => { lbl.textContent = 'Check for updates'; delete btn.dataset.busy; }, 3500);
 }
 {
 const inst = store.get('installed', null);
-$('.ver').textContent = inst && inst.at ? 'Version installed ' + new Date(inst.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : "Can't check for updates on this page";
+$('.ver').textContent = 'v' + RELEASE + ' · ' + (inst && inst.at ? 'Version installed ' + new Date(inst.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : "Can't check for updates on this page");
 }
 function applyUpdate() {
 if (!pendingUpdate) return;
@@ -4749,6 +4882,19 @@ tick();
 paintChrome();
 renderMain(true);
 }
+// Changelog: every update so far, newest first, under a heading for each month
+function vChangelog() {
+const list = CHANGELOG.length && CHANGELOG[0][0] === RELEASE ? CHANGELOG : [[RELEASE, '', WHATSNEW]].concat(CHANGELOG);
+let month = '';
+const rows = list.map(([n, d, t]) => {
+const at = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : null;
+const m = at ? at.toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
+const head = m && m !== month ? `<li class="clm">${esc(m)}</li>` : '';
+if (m) month = m;
+return head + `<li${n === RELEASE ? ' class="cur"' : ''}><span class="cv">v${n}</span><div class="grow"><div class="clt">${esc(t)}</div>${at ? `<div class="sub">${at.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''}</div>${n === RELEASE ? '<span class="cnow">You’re on this one</span>' : ''}</li>`;
+}).join('');
+return `<div class="card clog"><div class="clhd"><span class="logo">${I.hist}</span><div class="grow"><div class="t">Classboard v${RELEASE}</div><div class="sub wrap">Every update so far, newest first. Each update adds 1 to the version number.</div></div></div><ol class="clist">${rows}</ol></div>`;
+}
 function vSettings() {
 const seg = (k, opts) => `<div class="seg mini">${opts.map(([v, l]) => `<button type="button" data-pref="${k}" data-val="${esc(v)}" class="${P[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const row = (label, sub, ctl) => `<div class="srow"><div class="grow"><div class="t">${label}</div>${sub ? `<div class="sub wrap">${sub}</div>` : ''}</div>${ctl}</div>`;
@@ -4785,6 +4931,7 @@ ${tog('recent', 'Show "Jump back in"', 'Your recently played games at the top of
 function omniItems() {
 const out = shownNav().map(([v, label, icon]) => ({ kind: 'Page', name: label, addr: v, icon, w: 40, open: () => go(v) }));
 out.push({ kind: 'Page', name: 'Settings', addr: 'settings', icon: I.gear, w: 35, open: () => go('settings') });
+out.push({ kind: 'Page', name: 'Changelog', addr: 'changelog', icon: I.hist, w: 30, open: () => go('changelog') });
 const classes = {};
 DOCS.forEach(p => { classes[p.cls] = classes[p.cls] || p; });
 Object.keys(classes).forEach(cls => out.push({ kind: 'Study class', name: cls, addr: 'study.' + slug(cls), icon: classes[cls].icon, color: classes[cls].color, w: 30,
@@ -4896,6 +5043,7 @@ else if (d.reqtopic) { S.req.stopic = S.sq.trim(); if (S.scls !== 'All') S.req.s
 else if (d.pref) setPref(d.pref, d.val === 'true' ? true : d.val === 'false' ? false : d.val);
 else if (d.pacc != null) setPref('accent', d.pacc);
 else if (d.act === 'settings') go('settings');
+else if (d.act === 'changelog') go('changelog');
 else if (d.act && d.act.startsWith('fc')) fcAct(d);
 else if (d.act && d.act.startsWith('xfer')) xferAct(d);
 else if (d.act === 'gmore') { const m = root.querySelector('.gmenu'); if (m) m.hidden = !m.hidden; }
@@ -4956,6 +5104,8 @@ else if (d.act === 'zconnect') zqConnect();
 else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAct(d.act);
 else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
+else if (d.act === 'calsub') { S.calSub = !S.calSub; renderMain(true); }
+else if (d.act === 'calcopy') calCopy();
 else if (d.act === 'update') applyUpdate();
 else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
 });
@@ -5443,7 +5593,7 @@ const ju = store.get('justUpdated', null);
 if (ju && Date.now() - ju.at < 30000) {
 store.set('justUpdated', null);
 const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
-t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date</b>${esc(ju.note || '')}</span>`;
+t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date: v${RELEASE}</b>${esc(ju.note || '')}</span>`;
 $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
 }
 }
