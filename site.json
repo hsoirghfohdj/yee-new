@@ -21,5 +21,19 @@
   },
   "links": [
     "https://educationalcanvas.vercel.app"
-  ]
+  ],
+  "down": {
+    "on": false,
+    "title": "Couldn't load {page}",
+    "text": "Classboard returned an error (503). Try again in a little while.",
+    "button": "Try again",
+    "icon": "x",
+    "color": "",
+    "where": "both",
+    "pages": [],
+    "start": "",
+    "end": "",
+    "back": true,
+    "admin": true
+  }
 }
