@@ -34,26 +34,17 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'New: Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. There’s also a Changelog under Check for updates, and Classboard now has version numbers (this is v63).';
+const WHATSNEW = 'Updates now install by themselves: when there’s a new version, Classboard shows a quick updating screen the next time you open it. No Update button to click.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
-// Every published version gets the next number: add 1 to RELEASE every time you publish an update. Anyone 3 or more
-// versions behind gets the newest version by itself (with the usual "up to date" note) instead of an Update bar.
-const RELEASE = 63;
-// Versions from before RELEASE existed, oldest first: version n is the 8 characters at (n - 1) * 8, a fingerprint of
-// the whole file (FNV-1a of its UTF-16 code units). A copy with no number and no fingerprint here counts as far behind.
-const OLD_RELEASES = '8fdb31d984cfdf10e0ef1871fede9d879bf3d6e6f556be63fcdd76cf28c2ccbe69fa69e494657df9de9d0068cc4f6474cec6fff23ef978c25b5b3d26fba122681445d4f15cd394a975c40b920c19170e2110193102fa033c135a6513a02c3056b9640f55ba33b2da7d18b770c50db4059050473589fa562489228a07a3bb86fab5d39b92b59700d2e4f43c4751d39590797f9c84d143b214922024a465c5c5cb08accf701432a2ae991e517618951e830eed4b04eedd381d8e379efbb4161580d53b17bf955e09d893a9c26ff9e646de596f6a5b1f0319a8808f01f166b2cafbdad82d71b81843fae4fd7910801083086d55a11b0e84163d';
-const behind = code => {
-const m = /^const RELEASE = (\d+);$/m.exec(code);
-if (m) return RELEASE - Number(m[1]);
-let h = 0x811c9dc5;
-for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-const at = OLD_RELEASES.indexOf(h.toString(16).padStart(8, '0'));
-return at >= 0 && at % 8 === 0 ? RELEASE - (at / 8 + 1) : Infinity;
-};
+// Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
+const RELEASE = 64;
+// How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
+const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
 const CHANGELOG = [
+[64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.'],
 [63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.'],
 [62, '2026-12-12', 'A new sync window, and educationalcanvas.vercel.app is now the one Classboard link.'],
 [61, '2026-12-11', 'The Liquid Glass look. Announcements, discussions, pages, quizzes, files and modules open inside Classboard, every class gets its own tabs, and you can turn in work and reply to discussions.'],
@@ -118,9 +109,9 @@ const CHANGELOG = [
 [2, '2026-10-31', 'Game search, and every game gets its own tile.'],
 [1, '2026-10-30', 'Class Dash begins: Overview, To-Do, Grades with an estimated GPA, Classes, Calendar and Games, right on top of Canvas.']
 ];
-// Updates: keep running the version you accepted ("installed") and ask before switching to a newer one.
-// The bookmark always downloads the newest bookmarklet.js; if it differs from the installed copy,
-// the installed copy runs instead and shows an "Update available" bar.
+// Updates: the bookmark always downloads the newest bookmarklet.js. When it differs from the installed copy, this new
+// version opens with the "Updating Classboard" screen and installs itself (no Update button to click).
+let autoUpdate = null;
 if (!LIB) {
 const pinned = window.__classDashPinned;
 window.__classDashPinned = false;
@@ -130,12 +121,8 @@ try { fresh = localStorage.getItem('classdash_code'); } catch (e) {}
 const inst = store.get('installed', null);
 if (fresh && (!inst || !inst.code)) store.set('installed', { code: fresh, at: Date.now() });
 else if (fresh && inst.code !== fresh) {
-const far = behind(inst.code) >= 3;
-let run = null;
-if (WHATSNEW !== QUIET_UPDATE && !far) try { run = new Function(inst.code); } catch (e) {}
-if (run) { window.__classDashUpdate = { code: fresh }; window.__classDashPinned = true; run(); return; }
-store.set('installed', { code: fresh, at: Date.now() });
-if (far && WHATSNEW !== QUIET_UPDATE) store.set('justUpdated', { at: Date.now(), note: WHATSNEW });
+if (WHATSNEW === QUIET_UPDATE) store.set('installed', { code: fresh, at: Date.now() });
+else autoUpdate = fresh;
 }
 }
 }
@@ -1476,8 +1463,6 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <div class="omni"><span class="oi">${I.search}</span><input data-omni placeholder="Search Classboard, or go to study.ecology-study" autocomplete="off" spellcheck="false" aria-label="Search or go to"><span class="kbd">Ctrl K</span><div class="odrop" hidden></div></div><span class="upd"></span>
 <button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
 <div class="bnrs"></div>
-<div class="ubar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Update available</div><div class="sub unote"></div></div>
-<button class="btn" data-act="later">Later</button><button class="btn pri" data-act="update">Update now</button></div>
 <div class="ubar zbar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Sync with the Classboard website</div><div class="sub">Your game saves, study progress and settings, the same here and on the site.</div></div>
 <button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
 <div class="ct"></div></main></div></div>`;
@@ -4736,18 +4721,8 @@ else if (d.act === 'adm-lup') { const i = Number(d.i); if (i > 1) { const u = s.
 else if (d.act === 'adm-rmb') { const b = s.banners[Number(d.i)]; if (!b || !armed('ban:' + b.id)) return; s.banners.splice(Number(d.i), 1); }
 applySite(); renderMain(true);
 });
-// ---- Update prompt ----
-let pendingUpdate = !LIB && window.__classDashUpdate;
-window.__classDashUpdate = null;
-function showUpdate(code) {
-pendingUpdate = { code };
-const m = code.match(/const WHATSNEW = (['"])(.*?)\1;/);
-$('.unote').textContent = m && m[2] ? "What's new: " + m[2] : 'A newer version of Classboard is on GitHub.';
-const nv = code.match(/^const RELEASE = (\d+);$/m);
-$('.ubar .t').textContent = nv ? 'Update available: v' + nv[1] : 'Update available';
-$('.ubar').hidden = false;
-}
-if (pendingUpdate) showUpdate(pendingUpdate.code);
+// ---- Updates ----
+let pendingUpdate = null;
 // "Check for updates" in the sidebar: download the newest bookmarklet.js and compare it with the installed copy
 async function checkUpdates() {
 const btn = $('[data-act="checkupd"]');
@@ -4762,24 +4737,26 @@ const code = await get(RAW + 'bookmarklet.js').catch(() => get(PAGES + 'bookmark
 if (!inst || !inst.code) msg = "Can't check on this page";
 else if (code === inst.code || behind(code) > 0) msg = "You're up to date";
 else {
-try { new Function(code); showUpdate(code); msg = 'Update found!'; } catch (e) { msg = 'The newest version has an error'; }
+try { new Function(code); pendingUpdate = { code }; runUpdate(); msg = 'Updating…'; } catch (e) { msg = 'The newest version has an error'; }
 }
 } catch (e) { msg = "Couldn't check right now"; }
 lbl.textContent = msg;
 setTimeout(() => { lbl.textContent = 'Check for updates'; delete btn.dataset.busy; }, 3500);
 }
-{
+function paintVer() {
 const inst = store.get('installed', null);
 $('.ver').textContent = 'v' + RELEASE + ' · ' + (inst && inst.at ? 'Version installed ' + new Date(inst.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : "Can't check for updates on this page");
 }
-function applyUpdate() {
-if (!pendingUpdate) return;
-try { new Function(pendingUpdate.code); } catch (e) { $('.unote').textContent = "The new version has an error, so you're staying on this one."; return; }
-runUpdate();
-}
+paintVer();
 const still = () => !P.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function upToDate(note) {
+const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
+t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date: v${RELEASE}</b>${esc(note || '')}</span>`;
+$('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
+}
 // ---- Update screen: shown in the main pane like a game's loading screen, with a progress bar ----
-async function runUpdate() {
+// self: this running code is the new version (opened as an update), so it finishes here instead of restarting
+async function runUpdate(self) {
 if (!pendingUpdate || S.updating) return;
 S.updating = true;
 const m = pendingUpdate.code.match(/const WHATSNEW = (['"])(.*?)\1;/);
@@ -4814,7 +4791,7 @@ let got = 0;
 for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; set(2 + 58 * Math.min(1, got / est)); }
 const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
 const txt = new TextDecoder().decode(all);
-if (txt.length > 1000) code = txt;
+if (txt.length > 1000 && behind(txt) < behind(pendingUpdate.code)) code = txt;
 } catch (e) {}
 set(60); await wait(Math.max(0, 600 - (Date.now() - t1)));
 // 2. make sure it runs before switching to it
@@ -4827,8 +4804,19 @@ await wait(350);
 // 3. install (settings, saves and flashcards stay in this browser)
 set(82, 'Installing…');
 store.set('installed', { code, at: Date.now() });
-store.set('justUpdated', { at: Date.now(), note: m && m[2] ? m[2] : '' });
 await wait(350);
+if (self === true && code === pendingUpdate.code) {
+set(100, 'Done');
+await wait(450);
+ov.classList.add('out'); setTimeout(() => ov.remove(), 200);
+bd.classList.remove('updating');
+S.updating = false; pendingUpdate = null;
+paintVer();
+upToDate(WHATSNEW);
+return;
+}
+const nm = code.match(/const WHATSNEW = (['"])(.*?)\1;/);
+store.set('justUpdated', { at: Date.now(), note: nm && nm[2] ? nm[2] : '' });
 set(100, 'Starting the new version…');
 await wait(450);
 close();
@@ -5098,7 +5086,6 @@ else if (d.act === 'libtab') openLibraryTab();
 else if (d.act === 'full') { const f = root.querySelector('.gframe'); if (f && f.requestFullscreen) f.requestFullscreen(); }
 else if (d.act === 'reload') renderMain();
 else if (d.act === 'close') close();
-else if (d.act === 'later') $('.ubar').hidden = true;
 else if (d.act === 'zlater') { S.zqLater = true; zqBar(); }
 else if (d.act === 'zconnect') zqConnect();
 else if (d.act === 'alrok' || d.act === 'alrclose' || d.act === 'alrgo') alertAct(d.act);
@@ -5106,7 +5093,6 @@ else if (d.act === 'hallpass') openHallPass();
 else if (d.act === 'checkupd') checkUpdates();
 else if (d.act === 'calsub') { S.calSub = !S.calSub; renderMain(true); }
 else if (d.act === 'calcopy') calCopy();
-else if (d.act === 'update') applyUpdate();
 else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
 });
 root.addEventListener('input', e => {
@@ -5588,13 +5574,9 @@ loadSite().then(maybeAlert);
 renderMain();
 zqBar();
 load();
-{
+if (autoUpdate) { pendingUpdate = { code: autoUpdate }; runUpdate(true); }
+else {
 const ju = store.get('justUpdated', null);
-if (ju && Date.now() - ju.at < 30000) {
-store.set('justUpdated', null);
-const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
-t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date: v${RELEASE}</b>${esc(ju.note || '')}</span>`;
-$('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
-}
+if (ju && Date.now() - ju.at < 30000) { store.set('justUpdated', null); upToDate(ju.note); }
 }
 })();
