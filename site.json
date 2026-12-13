@@ -35,13 +35,6 @@
     "end": "2026-12-14T20:15",
     "back": false,
     "admin": true,
-    "updates": [
-      {
-        "id": "umxmdn6xt",
-        "at": "2026-12-13T21:50:00.161Z",
-        "kind": "found",
-        "text": "We have found the problem and are now working towards fixing."
-      }
-    ]
+    "updates": []
   }
 }
