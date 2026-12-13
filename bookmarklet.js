@@ -34,16 +34,17 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'A small behind-the-scenes update: if Classboard ever has to go down for a bit, every page will say so, with a Try again button.';
+const WHATSNEW = 'When Classboard is down, you’ll now see status updates under the message, so you know what’s going on.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
-const RELEASE = 65;
+const RELEASE = 66;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
 const CHANGELOG = [
+[66, '2026-12-13', 'When Classboard is down, status updates show under the message, so you know what’s going on and when it’ll be fixed.'],
 [65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.'],
 [64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.'],
 [63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.'],
@@ -648,6 +649,14 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .nc h3{font-size:18px;margin-bottom:6px}
 .nc p{margin-bottom:18px;white-space:normal}
 .nc .dnback{margin:-10px 0 18px;font-size:12.5px}
+.dnup{max-width:460px;margin:-34px auto 40px;padding:16px 20px}
+.dnuh{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:2px}
+.dnul{list-style:none;margin:0;padding:0}
+.dnul li{padding:10px 0;border-top:1px solid var(--ln)}
+.dnul li:first-child{border-top:0}
+.dnut{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dnul p{margin:5px 0 0;font-size:13px;line-height:1.45;white-space:normal}
+.adm .dnul{margin-top:12px}
 .dnpv{display:flex;align-items:center;gap:10px;max-width:460px;margin:24px auto -26px;padding:8px 10px 8px 14px;border-radius:12px;border:1px dashed var(--ln);font-size:12px;color:var(--mu)}
 .alock{max-width:440px}
 .alock .logo{background:color-mix(in srgb,var(--ac) 18%,var(--p2));color:var(--act);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
@@ -3844,7 +3853,9 @@ const ICON_CHOICES = ['board', 'cap', 'book', 'study', 'star', 'bolt', 'rocket',
 const COLOR_CHOICES = ['#a78bfa', '#3ecf8e', '#f5b546', '#f2637a', '#7c9cff', '#4cc9f0', '#ff8f5a', '#e46fd0'];
 const ALERT_DEFAULT = { id: '', on: false, level: 'normal', title: '', text: '', button: '', link: '', where: 'both' };
 // Maintenance mode: every chosen page shows a "Couldn't load <page>" card instead of its content ({page} = the page's name)
-const DOWN_DEFAULT = { on: false, title: "Couldn't load {page}", text: 'Classboard returned an error (503). Try again in a little while.', button: 'Try again', icon: 'x', color: '', where: 'both', pages: [], start: '', end: '', back: true, admin: true };
+const DOWN_DEFAULT = { on: false, title: "Couldn't load {page}", text: 'Classboard returned an error (503). Try again in a little while.', button: 'Try again', icon: 'x', color: '', where: 'both', pages: [], start: '', end: '', back: true, admin: true, updates: [] };
+// Status updates under the maintenance card: [key, label, chip colour]
+const DOWN_KINDS = [['looking', 'Looking into it', 'wn'], ['found', 'Found the problem', 'ac'], ['fixing', 'Working on a fix', 'ac'], ['update', 'Update', ''], ['fixed', 'Fixed', 'gd']];
 const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT, down: DOWN_DEFAULT };
 const clone = o => JSON.parse(JSON.stringify(o));
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
@@ -3863,6 +3874,8 @@ s.down = Object.assign(clone(DOWN_DEFAULT), s.down && typeof s.down === 'object'
 if (!['dashboard', 'library', 'both'].includes(s.down.where)) s.down.where = 'both';
 if (!Array.isArray(s.down.pages)) s.down.pages = [];
 s.down.on = s.down.on === true; s.down.back = s.down.back !== false; s.down.admin = s.down.admin !== false;
+s.down.updates = (Array.isArray(s.down.updates) ? s.down.updates : []).filter(u => u && typeof u === 'object' && String(u.text || '').trim() && !isNaN(new Date(u.at)))
+.map(u => ({ id: String(u.id || 'u' + new Date(u.at).getTime().toString(36)), at: String(u.at), kind: DOWN_KINDS.some(k => k[0] === u.kind) ? u.kind : 'update', text: String(u.text) }));
 s.banners = s.banners.filter(b => b && typeof b === 'object').map(b => Object.assign({ id: 'b' + Math.random().toString(36).slice(2, 8), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' }, b));
 return s;
 }
@@ -3888,8 +3901,16 @@ const end = d.end ? new Date(d.end) : null, back = d.back && end && !isNaN(end) 
 ? `<p class="sub wrap dnback">Should be back by ${end.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</p>` : '';
 const pv = S.downPv ? `<div class="dnpv"><span class="grow">Preview of maintenance mode · only you can see this</span><button class="btn sm" data-act="downpvx">Back to Admin</button></div>` : '';
 return `${pv}<div class="card nc dn"><div class="logo" style="background:${hexOk(d.color) ? d.color : 'var(--bad)'}">${I[d.icon] || I.x}</div><h3>${esc(fill(d.title) || "Couldn't load " + page)}</h3>
-${d.text ? `<p class="sub wrap">${esc(fill(d.text))}</p>` : ''}${back}${d.button ? `<button class="btn pri" data-act="downretry">${esc(d.button)}</button>` : ''}</div>`;
+${d.text ? `<p class="sub wrap">${esc(fill(d.text))}</p>` : ''}${back}${d.button ? `<button class="btn pri" data-act="downretry">${esc(d.button)}</button>` : ''}</div>
+${d.updates.length ? `<div class="card dnup"><div class="dnuh">Status updates</div>${downUpdates(d.updates)}</div>` : ''}`;
 }
+function downWhen(at) {
+const t = new Date(at), mins = Math.round((Date.now() - t) / 60000), today = t.toDateString() === new Date().toDateString();
+const clock = t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const day = today ? clock : t.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + clock;
+return mins < 1 ? day + ' · just now' : mins < 60 ? day + ' · ' + mins + ' min ago' : day;
+}
+const downUpdates = (list, del) => `<ol class="dnul">${list.map(u => { const k = DOWN_KINDS.find(x => x[0] === u.kind) || DOWN_KINDS[3]; return `<li><div class="dnut"><span class="chip ${k[2]}">${k[1]}</span><span class="sub">${downWhen(u.at)}</span>${del ? `<span class="grow"></span>${del(u)}` : ''}</div><p>${esc(u.text)}</p></li>`; }).join('')}</ol>`;
 // "Try again": check site.json now; if it's still down, say so on the button for a moment
 async function downRetry() {
 const b = $('[data-act="downretry"]');
@@ -3908,7 +3929,7 @@ let siteAt = Date.now(), siteT = 0;
 function downSync() { if (S.view !== 'admin' && !S.updating && !!downFor(S.view) !== !!S.downShown) renderMain(true); }
 function siteTick() {
 if (document.hidden || S.updating) return;
-if (Date.now() - siteAt >= 120000) { siteAt = Date.now(); loadSite().then(downSync); }
+if (Date.now() - siteAt >= (S.downShown ? 60000 : 120000)) { siteAt = Date.now(); loadSite().then(downSync); }
 else downSync();
 }
 function siteShown() { if (!document.hidden && Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(downSync); } }
@@ -4266,7 +4287,12 @@ return `<div class="card adm"><h2>Maintenance mode<span>pages show “Couldn’t
 <div class="arow"><span class="alab">Starts</span><input type="datetime-local" data-df="start" value="${esc(d.start)}"><span class="alab">Ends by itself</span><input type="datetime-local" data-df="end" value="${esc(d.end)}"><span class="sub">both optional</span></div>
 <label class="chk" style="margin-top:12px"><input type="checkbox" data-dtog="back"${d.back ? ' checked' : ''}>Show when it’ll be back (uses the end time)</label>
 <label class="chk"><input type="checkbox" data-dtog="admin"${d.admin ? ' checked' : ''}>Let me keep using Classboard while it’s down (on computers with Admin unlocked)</label>
-<p class="sub wrap" style="margin-top:14px">Publish to turn it on or off for everyone. People with Classboard open see the change within about 2 minutes, and everyone else the next time they open it. Admin always stays open, so you can turn it back off.</p></div>`;
+<p class="sub wrap" style="margin-top:14px">Publish to turn it on or off for everyone. People with Classboard open see the change within about 2 minutes, and everyone else the next time they open it. Admin always stays open, so you can turn it back off.</p></div>
+<div class="card adm" style="margin-top:16px"><h2>Status updates<span>shown under the “Couldn’t load” card, newest first</span></h2>
+<div class="seg mini">${DOWN_KINDS.map(([k, l]) => `<button data-dukind="${k}" class="${(A.vals.dukind || 'looking') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+<textarea class="amsgbox" data-av="dutext" placeholder="e.g. We found the problem and a fix is on the way." maxlength="400" style="margin-top:10px">${esc(A.vals.dutext || '')}</textarea>
+<div class="arow"><button class="btn pri" data-act="adm-dupost">${I.send}Post update</button><span class="sub wrap grow">Posts right away for everyone, no Publish needed. People on the “Couldn’t load” screen see it within about a minute.</span></div>
+${d.updates.length ? downUpdates(d.updates, u => delBtn('dnu:' + u.id, 'adm-dudel', `data-id="${esc(u.id)}"`, 'Delete', 'Delete it?')) : '<p class="sub" style="margin-top:12px">No updates yet.</p>'}</div>`;
 }
 function aPages() {
 const s = S.draft;
@@ -4546,6 +4572,16 @@ switch (d.act) {
 case 'adm-tab': A.tab = d.t; A.arm = null; A.edit = null; if (d.t === 'activity') A.log = null, A.logErr = ''; if (d.t === 'stats' && A.st.data && !A.st.busy && Date.now() - A.st.data.at > 6e4) loadStats(); return renderMain(true);
 case 'adm-cancel': A.edit = null; A.arm = null; return renderMain(true);
 case 'adm-publish': return aRun('Publishing', publishSite);
+case 'adm-dupost': {
+const text = String(A.vals.dutext || '').trim();
+if (!text) return aSay('Write the update first.', 'err');
+const u = { id: 'u' + Date.now().toString(36), at: new Date().toISOString(), kind: A.vals.dukind || 'looking', text };
+return aRun('Posting update', async () => { await quickSite(x => { x.down.updates = [u].concat(x.down.updates.filter(y => y.id !== u.id)).slice(0, 40); }, 'Status update: ' + text.slice(0, 60)); A.vals.dutext = ''; return 'Posted! People see it within about a minute.'; });
+}
+case 'adm-dudel': {
+if (!armed('dnu:' + d.id)) return;
+return aRun('Deleting update', async () => { await quickSite(x => { x.down.updates = x.down.updates.filter(y => y.id !== d.id); }, 'Delete a status update'); return 'Deleted.'; });
+}
 case 'adm-discard': S.draft = clone(SITE); A.msg = { text: 'Changes discarded.', cls: '' }; applySite(); return renderMain(true);
 case 'adm-savetok': { const v = ((root.querySelector('[data-tok]') || {}).value || '').trim(); if (!v) return aSay('Paste the key first.', 'err'); store.set('admintoken', v); A.msg = { text: 'Key saved on this computer. Click "Test the key" to check it.', cls: 'ok' }; return renderMain(true); }
 case 'adm-forget': try { localStorage.removeItem('classdash_admintoken'); } catch (err) {} A.msg = { text: 'Key removed, so Admin is locked on this computer.', cls: '' }; renderMain(true); return focusTok();
@@ -4782,7 +4818,7 @@ else if (t.matches('[data-acover]')) uploadCover(t.files && t.files[0]);
 else if (t.matches('[data-akey]')) uploadKey(t.files && t.files[0]);
 });
 root.addEventListener('click', e => {
-const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-dnon],[data-dwhere],[data-dcolor],[data-dicon],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
+const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-dnon],[data-dwhere],[data-dcolor],[data-dicon],[data-dukind],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
 if (!t) return;
 const d = t.dataset, s = S.draft;
 if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) { stat('banner.click'); openLink(b.link); } return; }
@@ -4802,6 +4838,7 @@ else if (d.dnon) s.down.on = d.dnon === 'true';
 else if (d.dwhere) s.down.where = d.dwhere;
 else if (d.dcolor != null) s.down.color = d.dcolor;
 else if (d.dicon) s.down.icon = d.dicon;
+else if (d.dukind) A.vals.dukind = d.dukind;
 else if (d.act === 'adm-dpv') { S.downPv = true; const first = shownNav().map(n => n[0]).find(v => !s.down.pages.length || s.down.pages.includes(v)) || (s.down.pages.includes('settings') ? 'settings' : 'home'); return go(first); }
 else if (d.act === 'adm-apv') { const a = s.alert; if (!a.title && !a.text) return aSay('Write a title or message first, then preview it.', 'err'); return showAlert(a, true); }
 else if (d.act === 'adm-aagain') { s.alert.id = ''; aSay('Publish to show the alert again to everyone.', ''); }
