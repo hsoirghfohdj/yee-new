@@ -25,7 +25,7 @@
   "down": {
     "on": true,
     "title": "Couldn't load {page}",
-    "text": "Classboard returned an error (503). This is a known error, we are working on fixing it. ",
+    "text": "Classboard returned an error (503). ",
     "button": "Try again",
     "icon": "x",
     "color": "",
