@@ -37,6 +37,12 @@
     "admin": true,
     "updates": [
       {
+        "id": "umxmis0gv",
+        "at": "2026-12-14T00:13:43.135Z",
+        "kind": "fixing",
+        "text": "We are now working on implementing a fix that fixes the 503 error issue."
+      },
+      {
         "id": "umxmdnwpf",
         "at": "2026-12-13T21:50:33.555Z",
         "kind": "found",
