@@ -37,6 +37,12 @@
     "admin": false,
     "updates": [
       {
+        "id": "umxmrykc9",
+        "at": "2026-12-14T04:30:45.369Z",
+        "kind": "update",
+        "text": "The fix that was thought to work, is turning out to not fix the whole problem. We have found the correct fix that should be able to complete this fix for the 503 error tomorrow."
+      },
+      {
         "id": "umxmrxhd2",
         "at": "2026-12-14T04:29:54.854Z",
         "kind": "update",
