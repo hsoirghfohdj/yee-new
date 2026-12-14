@@ -2,20 +2,7 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [
-    {
-      "id": "bmxmio6pz",
-      "title": "made this",
-      "text": "ZINE DIWAN",
-      "button": "",
-      "link": "",
-      "color": "#3ecf8e",
-      "icon": "news",
-      "where": "both",
-      "start": "",
-      "end": ""
-    }
-  ],
+  "banners": [],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
