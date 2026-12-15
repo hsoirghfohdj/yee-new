@@ -34,19 +34,20 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Meet Classboard AI, free on the new AI page: ask anything, attach a photo of your homework or a PDF, Word or PowerPoint file, and make pictures.';
+const WHATSNEW = 'Classboard AI can see your assignments now, rubrics included. Turn on Use my Canvas and ask about any assignment by name to get help that matches what your teacher is grading.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 70;
+const RELEASE = 71;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
 // Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
 // 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
+[71, '2026-12-14', 'Classboard AI can read every assignment in your classes now, with the instructions and rubric. Ask about one by name, even a short one like "my dbq", and with Use my Canvas on it sees what the rubric wants for full points, how you scored on each part and what your teacher said. Ask AI on an assignment brings its rubric too.', 1],
 [70, '2026-12-14', 'Classboard AI, a free AI helper on the new AI page. Ask anything, attach photos of your homework or PDF, Word, PowerPoint and Excel files, let it see your Canvas to-dos and grades, make pictures from a description or change a photo, and pick up old chats (they stay in your browser). Ask it right from the top of the Overview, or with Ask AI on any assignment. Search is smarter too: capitals, apostrophes, word order, missing spaces and small typos don’t matter anymore. Plus all 5 Classboard links are back on the Links page.', 0],
 [69, '2026-12-14', 'The file viewer opens way more kinds of files right in Classboard: Word, Excel and PowerPoint, Google Docs and LibreOffice files, Photoshop (.psd), TIFF, RTF, old .doc files, ePub books, Pages, Keynote and Numbers previews, zips, fonts, CSV, Markdown and any code or text file.', 1],
 [68, '2026-12-14', 'A graded discussion’s page now has a Go to the discussion button after you’ve posted too, and shows it turned in as soon as you post from Classboard.', 3],
@@ -2032,7 +2033,7 @@ const box = keep && $(keep);
 if (box) { box.focus(); if (box.setSelectionRange) box.setSelectionRange(box.value.length, box.value.length); }
 loadLib();
 }
-else if (v === 'ai') { const ob = ct.querySelector('.aimsgs'), y = ob && keepScroll && ob.scrollHeight - ob.scrollTop - ob.clientHeight > 80 ? ob.scrollTop : null; ct.innerHTML = vAi(); ct.scrollTop = 0; ct._segAt = segAt; aiAfter(y); if (!kp && !keepScroll && !aiS().hist && matchMedia('(pointer:fine)').matches) aiFocus(); if (kp) { const el = $(`[data-keep="${cssq(kp.k)}"]`); if (el) { el.focus({ preventScroll: true }); try { if (kp.s != null) el.setSelectionRange(kp.s, kp.e); } catch (e) {} } } return; }
+else if (v === 'ai') { const ob = ct.querySelector('.aimsgs'), y = ob && keepScroll && ob.scrollHeight - ob.scrollTop - ob.clientHeight > 80 ? ob.scrollTop : null; if (aiS().canvas) aiAsgLoad(); ct.innerHTML = vAi(); ct.scrollTop = 0; ct._segAt = segAt; aiAfter(y); if (!kp && !keepScroll && !aiS().hist && matchMedia('(pointer:fine)').matches) aiFocus(); if (kp) { const el = $(`[data-keep="${cssq(kp.k)}"]`); if (el) { el.focus({ preventScroll: true }); try { if (kp.s != null) el.setSelectionRange(kp.s, kp.e); } catch (e) {} } } return; }
 else if (v === 'browser') ct.innerHTML = vBrowser();
 else if (v === 'hallpass') ct.innerHTML = vHallPass();
 else if (v === 'links') ct.innerHTML = vLinks();
@@ -6767,6 +6768,123 @@ const gs = S.grades.slice(0, 8);
 if (gs.length) { lines.push('Recently graded:'); gs.forEach(g => lines.push(`- ${g.title} (${g.course ? g.course.name : ''}): ${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}`)); }
 return lines.join('\n');
 }
+// Every assignment in every class, with its instructions and rubric, so Classboard AI can help with any of them.
+// Loaded from Canvas the first time the AI needs it and kept on this page for 15 minutes. Only the assignments a
+// question is about go to the AI in full (instructions, rubric, rubric scores, teacher comments): sending all of
+// them with every message would use up the day's free AI allowance fast.
+let AI_ASG = null;
+const AI_SUBS = {}, AI_CTX_MAX = 20000;
+function aiAsgLoad() {
+if (!isCanvas || LIB || !S.courses.length || !sidxMe()) return Promise.resolve(null);
+const me = sidxMe();
+if (AI_ASG && AI_ASG.me === me && (AI_ASG.run || Date.now() - AI_ASG.at < SIDX_AGE)) return AI_ASG.run || Promise.resolve(AI_ASG);
+const st = { me, at: Date.now(), list: [], run: null }, todo = S.courses.slice();
+const one = c => api('/api/v1/courses/' + c.id + '/assignments?per_page=100&include[]=submission&order_by=due_at', 6).catch(() => [])
+.then(xs => (Array.isArray(xs) ? xs : []).forEach(a => { if (a && a.name && a.published !== false) st.list.push({ key: c.id + ':' + a.id, c, a }); }));
+st.run = Promise.all([0, 1, 2].map(async () => { while (todo.length) await one(todo.shift()); })).then(() => { st.run = null; st.at = Date.now(); return st; });
+AI_ASG = st;
+return st.run;
+}
+// the student's own submission with rubric scores and comments (only fetched for assignments that were turned in or graded)
+function aiSubOf(key, a) {
+const sb = a.submission || {}, c = S.asgCache[key];
+if (c && c.s && c.s.rubric_assessment !== undefined) return Promise.resolve(c.s);
+if (!(sb.submitted_at || sb.score != null || sb.workflow_state === 'graded')) return Promise.resolve(sb);
+const [cid, aid] = key.split(':');
+return AI_SUBS[key] || (AI_SUBS[key] = api('/api/v1/courses/' + cid + '/assignments/' + aid + '/submissions/self?include[]=submission_comments&include[]=rubric_assessment').then(x => Object.assign({}, sb, x)).catch(() => { delete AI_SUBS[key]; return sb; }));
+}
+// one assignment written out for the AI: when it's due, how to turn it in, the instructions, the rubric, how the
+// student did on each part and what the teacher said (no names: "Teacher" or "Student")
+function aiAsgText(a, s, c) {
+s = s || a.submission || {};
+const pts = a.points_possible != null ? fmtNum(a.points_possible) : '';
+const st = s.excused ? 'excused' : s.score != null ? 'graded, ' + fmtNum(s.score) + (pts ? '/' + pts : '') + (s.grade && !/^[\d.]+$/.test(String(s.grade)) ? ' (' + s.grade + ')' : '')
+: s.missing ? 'MISSING, not turned in' : s.submitted_at ? 'turned in ' + fmtDue(s.submitted_at) : 'not turned in yet';
+const L = ['### ' + a.name + (c ? ' (' + c.name + ')' : ''),
+'Due: ' + (a.due_at ? fmtDue(a.due_at) : 'no due date') + (a.lock_at ? ', closes ' + fmtDue(a.lock_at) : '') + (pts ? ' · ' + pts + ' points' : '') + ' · Status: ' + st + (s.late ? ' (late)' : '')];
+const kinds = { online_upload: 'file upload', online_text_entry: 'typing in a text box', online_url: 'a website link', online_quiz: 'a Canvas quiz', discussion_topic: 'a discussion post', media_recording: 'an audio or video recording', on_paper: 'on paper', external_tool: 'an outside tool', student_annotation: 'marking up a document' };
+const how = (a.submission_types || []).filter(t => t !== 'none' && t !== 'not_graded').map(t => (kinds[t] || t.replace(/_/g, ' ')) + (t === 'online_upload' && (a.allowed_extensions || []).length ? ' (' + a.allowed_extensions.join(', ') + ')' : ''));
+if (how.length) L.push('Turn in by: ' + how.join(', '));
+const desc = aiText(cleanHtml(a.description || '')).trim();
+L.push('Instructions:\n' + (desc ? (desc.length > 6000 ? desc.slice(0, 6000) + '…' : desc) : '(none written in Canvas)'));
+if ((a.rubric || []).length) {
+const ra = s.rubric_assessment || {}, total = a.rubric.reduce((t, cr) => t + (cr.points || 0), 0);
+L.push('Rubric (' + fmtNum(total) + ' points):');
+a.rubric.forEach(cr => {
+const r = ra[cr.id] || {};
+L.push('- ' + (cr.description || 'Criterion') + ' (' + fmtNum(cr.points || 0) + ' pts)' + (cr.long_description ? ': ' + String(cr.long_description).replace(/\s+/g, ' ').trim() : ''));
+(cr.ratings || []).forEach(rt => L.push('  • ' + fmtNum(rt.points) + ' pts: ' + (rt.description || '') + (rt.long_description ? ', ' + String(rt.long_description).replace(/\s+/g, ' ').trim() : '')));
+if (r.points != null || r.comments) L.push('  → The student got ' + (r.points != null ? fmtNum(r.points) : '?') + '/' + fmtNum(cr.points || 0) + (r.comments ? '. Teacher: "' + String(r.comments).trim() + '"' : ''));
+});
+}
+const me = S.me && S.me.id, cms = (s.submission_comments || []).filter(m => m && m.comment).slice(-8);
+if (cms.length) L.push('Comments on the submission:\n' + cms.map(m => '- ' + (me != null && m.author_id === me ? 'Student' : 'Teacher') + ': ' + String(m.comment).trim()).join('\n'));
+const t = L.join('\n');
+return t.length > 9000 ? t.slice(0, 9000) + '…' : t;
+}
+// which assignments a message is about. Words of an assignment's name that few assignments share count most, so
+// "help with my dbq" finds "Unit 3 DBQ Essay"; naming the class ("bio lab") favours that class.
+const AI_ASK_WORDS = new Set(['help', 'what', 'whats', 'when', 'how', 'does', 'need', 'about', 'due', 'this', 'that', 'next', 'week', 'today', 'tonight', 'tomorrow', 'assignment', 'assignments', 'homework', 'class', 'rubric', 'points', 'grade', 'can', 'you', 'please', 'should', 'have', 'did', 'get', 'got', 'why', 'work', 'with', 'from', 'it', 'me', 'i', 'im', 'do']);
+const AI_CUE_RE = /\b(my|help|rubric|due|points?|grades?|graded|score|assignment|quiz|test|essay|lab|worksheet|project|hw|homework|turn|submit|finish|lose|lost|teacher|instructions)\b/;
+function aiPickAsg(text, list) {
+const Q = smPrep(text), qw = Q.w.filter(t => !SM_SKIP.has(t) && !AI_ASK_WORDS.has(t));
+if (!qw.length || !list.length) return [];
+const QF = { w: qw, c: qw.join(''), i: '' }, nums = qw.some(t => /^\d+$/.test(t)), cue = AI_CUE_RE.test(Q.n), now = Date.now();
+const cls = new Set(S.courses.filter(c => { const C = smPrep(c.name + ' ' + (c.course_code || '')); return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); }).map(c => c.id));
+const df = new Map(), names = list.map(x => { const w = [...new Set(smPrep(x.a.name).w.filter(t => !SM_SKIP.has(t)))]; w.forEach(t => df.set(t, (df.get(t) || 0) + 1)); return w; });
+const n = list.length, rare = t => t.length > 2 && !/^\d+$/.test(t) && df.get(t) <= Math.max(2, n * .02), common = t => n > 20 && df.get(t) > n * .15;
+const out = [];
+list.forEach((x, i) => {
+let all = 0, got = 0, strong = false;
+names[i].forEach(t => {
+let fit = smWord(t, QF);
+if (fit < .85 && t.length > 3) qw.forEach(q => { if (q.length > 2 && t.startsWith(q)) fit = Math.max(fit, q.length >= 4 ? .85 : .7); });
+// numbers the question doesn't have, and words most assignments share ("unit"), don't count against a name
+if (fit < .5 && ((/^\d+$/.test(t) && !nums) || common(t))) return;
+const idf = Math.log(1 + n / df.get(t));
+all += idf;
+if (fit >= .5) { got += idf * fit; if (fit >= .7 && rare(t)) strong = true; }
+});
+if (!got) return;
+const ratio = got / all, inCls = cls.has(x.c.id);
+// a question that doesn't sound like it's about an assignment ("explain photosynthesis") has to name nearly all of one
+if (ratio >= (!cue ? .8 : inCls ? .3 : .5) || (cue && strong && ratio >= .2)) {
+const away = x.a.due_at ? Math.abs(new Date(x.a.due_at) - now) / DAY : 999;
+out.push({ key: x.key, sc: got * ratio * (strong ? 1.5 : 1) * (inCls ? 1.6 : cls.size ? .6 : 1) * (away < 10 ? 1.3 : away < 30 ? 1.1 : 1) });
+}
+});
+out.sort((a, b) => b.sc - a.sc);
+return out.filter(x => x.sc >= out[0].sc * .4).slice(0, 3).map(x => x.key);
+}
+const AI_DUE_RE = /\b(due|this week|tomorrow|tonight|today|upcoming|coming up|missing|late|work on|to-?do|homework|hw|assignments?|rubric)\b/i;
+// what goes with a message when "Use my Canvas" is on: the short summary, then the assignments it's about in full
+async function aiCtxFor(ch, um) {
+const base = aiCtx(), text = um.t || '';
+const st = await Promise.race([aiAsgLoad(), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
+const list = st && st.list || [];
+if (!list.length) return base;
+const shown = new Set(ch.msgs.flatMap(m => (m.att || []).filter(a => a.asg).map(a => a.asg)));
+const picks = aiPickAsg(text, list).filter(k => !shown.has(k));
+ch.asgs = [...new Set(picks.concat(ch.asgs || []))].filter(k => !shown.has(k)).slice(0, 4);
+let keys = ch.asgs.slice(0, 3);
+if (!picks.length && !shown.size && AI_DUE_RE.test(text)) {
+const now = Date.now();
+list.filter(x => { const sb = x.a.submission || {}, d = x.a.due_at ? new Date(x.a.due_at).getTime() : 0; return d && !sb.submitted_at && sb.score == null && !sb.excused && (d > now - DAY || sb.missing) && d < now + 7 * DAY; })
+.sort((a, b) => new Date(a.a.due_at) - new Date(b.a.due_at)).slice(0, 3).forEach(x => { if (keys.length < 3 && !keys.includes(x.key) && !shown.has(x.key)) keys.push(x.key); });
+}
+const parts = [];
+let size = base.length;
+for (const k of keys) {
+const x = list.find(y => y.key === k);
+if (!x) continue;
+const sb = await Promise.race([aiSubOf(k, x.a), new Promise(r => setTimeout(() => r(null), 5000))]);
+const t = aiAsgText(x.a, sb || x.a.submission, x.c);
+if (size + t.length > AI_CTX_MAX - 400) break;
+parts.push(t); size += t.length;
+}
+const more = '\n\n(Classboard can see all ' + list.length + ' assignments in the student’s classes. If they ask about one that isn’t written out here, ask them for its name and it will come with their next message.)';
+return base + (parts.length ? '\n\nFull details for the assignments this message is about (instructions, rubric, the student’s rubric scores and teacher comments):\n\n' + parts.join('\n\n') : '') + more;
+}
 // the conversation as the server wants it; photos only from the newest messages, and never more than fits in one request
 function aiPayload(ch) {
 const msgs = ch.msgs.filter(m => !m.pending && !(m.r === 'a' && !m.t && !m.img));
@@ -6826,7 +6944,7 @@ if (j.img) am.img = { url: j.img, prompt: j.prompt || um.t };
 else { am.e = j.e || (r.status === 413 ? 'big' : 'down'); am.why = j.why; }
 } else {
 const body = { o: 'chat', m: aiPayload(ch), think: A.think };
-if (A.canvas && isCanvas && !LIB && S.loadedAt) body.ctx = aiCtx();
+if (A.canvas && isCanvas && !LIB && S.loadedAt) body.ctx = await aiCtxFor(ch, um);
 const r = await aiCall(body, ctl.signal);
 if (!r.ok || !r.body || !/ndjson/.test(r.headers.get('content-type') || '')) {
 const j = await r.json().catch(() => ({}));
@@ -6877,10 +6995,9 @@ function aiFromAsg() {
 const key = String(S.asg || ''), cache = S.asgCache[key], a = cache && cache.a;
 if (!a) return;
 const c = byId(key.split(':')[0]);
-const text = [a.name ? 'Assignment: ' + a.name : '', c ? 'Class: ' + c.name : '', a.due_at ? 'Due: ' + fmtDue(a.due_at) : '', a.points_possible ? 'Points: ' + fmtNum(a.points_possible) : '', '', aiText(cleanHtml(a.description || '')) || '(The teacher didn’t write instructions in Canvas.)'].filter((x, i) => x || i === 4).join('\n');
 const A = aiS();
 A.cur = null; A.hist = false; A.pic = false;
-A.att = [aiDocAtt(a.name || 'Assignment', text)];
+A.att = [Object.assign(aiDocAtt(a.name || 'Assignment', aiAsgText(a, cache.s, c)), { asg: key })];
 A.draft = 'Help me with this assignment. Explain what it’s asking and give me a plan to get it done.';
 stat('ai.asg');
 S.stack = [];
@@ -6897,7 +7014,7 @@ if (act === 'aiattx') { A.att.splice(Number(d.i), 1); A.attErr = ''; aiPaintComp
 if (act === 'aipic' || act === 'aithink' || act === 'aicanvas') {
 if (act === 'aipic') A.pic = !A.pic;
 else if (act === 'aithink') A.think = !A.think;
-else { A.canvas = !A.canvas; store.set('aiCanvas', A.canvas); }
+else { A.canvas = !A.canvas; store.set('aiCanvas', A.canvas); if (A.canvas) aiAsgLoad(); }
 aiPaintComp(); return aiFocus();
 }
 if (act === 'ainew') { A.cur = null; A.hist = false; A.att = []; A.attErr = ''; A.draft = ''; renderMain(); return aiFocus(); }
