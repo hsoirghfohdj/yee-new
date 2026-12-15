@@ -89,7 +89,7 @@ function system(ctx, think) {
     '- Do not ask for personal information such as home addresses, phone numbers, passwords or full names.',
     '- You cannot browse the internet. Classboard can make pictures: if someone asks you to draw or make an image, tell them to tap the picture button next to the message box or start their message with "Draw".',
     think ? '- Think the problem through carefully before you answer.' : ''
-  ].filter(Boolean).join('\n') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now (use it when it helps, never invent assignments or grades):\n' + ctx : '');
+  ].filter(Boolean).join('\n') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now. Use it when it helps, and never invent assignments, instructions, rubrics or grades. When you help with an assignment that has a rubric, go by the rubric: point out what earns full points on each part, and if it was graded, explain where the points were lost and how to do better.\n' + ctx : '');
 }
 
 // the browser's conversation, checked and trimmed: newest messages win when it's too long, and only the newest
@@ -131,7 +131,7 @@ async function chat(q, res, v, net) {
   const msgs = buildMessages(q);
   if (!msgs) return send(res, 400, why('bad'));
   const think = q.think === true;
-  const ctx = typeof q.ctx === 'string' ? q.ctx.slice(0, 6000) : '';
+  const ctx = typeof q.ctx === 'string' ? q.ctx.slice(0, 24000) : '';
   const s = await spend('c', v, net);
   if (!s.ok) return send(res, 429, why(s.why === 'net' ? 'net' : 'you', { left: { c: 0 } }));
   // when the student presses Stop (or leaves), stop Cloudflare too, so it stops using up today's allowance
