@@ -20,7 +20,11 @@
     "where": "both"
   },
   "links": [
-    "https://educationalcanvas.vercel.app"
+    "https://educationalcanvas.vercel.app",
+    "https://clsbrdlibrary.vercel.app",
+    "https://clssbrdlbry.vercel.app",
+    "https://ap-nap-time.vercel.app",
+    "https://ap-lunch-studying.vercel.app"
   ],
   "down": {
     "on": false,

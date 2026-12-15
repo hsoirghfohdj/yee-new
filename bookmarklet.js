@@ -23,9 +23,9 @@ set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } c
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
 const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, glass: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
-const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'browser'];
+const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'ai', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
-const LINKS_DEFAULT = ['https://educationalcanvas.vercel.app'];
+const LINKS_DEFAULT = ['https://educationalcanvas.vercel.app', 'https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
 function startView() {
 if (LIB) return window.__classDashStart === 'study' ? 'study' : 'games';
@@ -34,19 +34,20 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Open way more kinds of files right in Classboard: Word, Excel, PowerPoint, Photoshop, Google Docs and LibreOffice files, ePub books, zips, code and more.';
+const WHATSNEW = 'Meet Classboard AI, free on the new AI page: ask anything, attach a photo of your homework or a PDF, Word or PowerPoint file, and make pictures.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 69;
+const RELEASE = 70;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
 // Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
 // 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
+[70, '2026-12-14', 'Classboard AI, a free AI helper on the new AI page. Ask anything, attach photos of your homework or PDF, Word, PowerPoint and Excel files, let it see your Canvas to-dos and grades, make pictures from a description or change a photo, and pick up old chats (they stay in your browser). Ask it right from the top of the Overview, or with Ask AI on any assignment. Search is smarter too: capitals, apostrophes, word order, missing spaces and small typos don’t matter anymore. Plus all 5 Classboard links are back on the Links page.', 0],
 [69, '2026-12-14', 'The file viewer opens way more kinds of files right in Classboard: Word, Excel and PowerPoint, Google Docs and LibreOffice files, Photoshop (.psd), TIFF, RTF, old .doc files, ePub books, Pages, Keynote and Numbers previews, zips, fonts, CSV, Markdown and any code or text file.', 1],
 [68, '2026-12-14', 'A graded discussion’s page now has a Go to the discussion button after you’ve posted too, and shows it turned in as soon as you post from Classboard.', 3],
 [67, '2026-12-14', 'Discussions do what Canvas does: reply to anyone (even replies to replies), edit or delete your own, likes, New marks, search, sort, collapse threads, subscribe, attach a file, and group discussions. Search is now a glass bar in the middle of Classboard that finds anything: every assignment (even old ones), quiz, discussion, announcement, page, file, module, to-do, flashcard set and setting. Click Search or press Ctrl K (⌘K on a Mac).', 1],
@@ -250,7 +251,8 @@ req: {}, reqMsg: {},
 delArm: null,
 resetArm: false, setMsg: null,
 fc: { id: null, mode: 'study' }, rep: { open: false, why: '' },
-xfer: { open: null, code: '', info: '', msg: null, copied: false, inCode: '' }
+xfer: { open: null, code: '', info: '', msg: null, copied: false, inCode: '' },
+ai: null
 };
 const svg = p => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
 const I = {
@@ -307,7 +309,12 @@ lock: svg('<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 1
 bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
 warn: svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
 folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
-tick: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+ai: svg('<path d="M11 3.5l1.7 4.6a2 2 0 0 0 1.2 1.2L18.5 11l-4.6 1.7a2 2 0 0 0-1.2 1.2L11 18.5l-1.7-4.6a2 2 0 0 0-1.2-1.2L3.5 11l4.6-1.7a2 2 0 0 0 1.2-1.2z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
+clip: svg('<path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6L15 7.1"/>'),
+bulb: svg('<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.9V18h6v-1.9c0-.8.3-1.4.9-1.9A6.5 6.5 0 0 0 12 2.5z"/>'),
+copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>'),
+stop: '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>',
+tick:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
 };
 const CSS = `
 :host{all:initial}
@@ -1314,7 +1321,168 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 @keyframes spfade{from{background-color:transparent}}
 @keyframes spgrow{from{transform:translateY(-10px) scale(.965)}to{transform:none}}
 @media (max-width:720px){.bd .spot{padding:14px 10px}.bd .spbar{height:54px;padding:0 16px}.bd .spbar input{font-size:18px}.bd .spw{border-radius:27px}.bd .spw.has{border-radius:22px}}
-
+.ct.aict{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.aiw{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.aitop{flex:none;display:flex;align-items:center;gap:10px;padding:14px 20px 8px}
+.aitop .btn{display:inline-flex;align-items:center;gap:6px}
+.aitop .btn svg{margin:0}
+.aitt{flex:1;min-width:0;text-align:center;font-weight:600;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aimsgs{flex:1;min-height:0;overflow:auto;padding:10px 20px 18px}
+.aicol{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.aim.u{align-self:flex-end;max-width:min(85%,620px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.aim.u .aib{background:color-mix(in srgb,var(--ac) 20%,var(--p2));border:1px solid color-mix(in srgb,var(--ac) 28%,var(--ln));padding:9px 14px;border-radius:18px 18px 6px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.5}
+.aim.a{display:flex;gap:12px;align-items:flex-start}
+.aiav{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 35%,#e2559b));color:#0b0a10}
+.aiav svg{width:16px;height:16px}
+.aibody{flex:1;min-width:0;padding-top:3px}
+.aimd{font-size:14.5px;line-height:1.62;overflow-wrap:anywhere}
+.aimd p,.aimd ul,.aimd ol,.aimd pre,.aimd table,.aimd blockquote,.aimd h1,.aimd h2,.aimd h3,.aimd h4,.aimd h5,.aimd h6{margin:0 0 .75em}
+.aimd>:last-child{margin-bottom:0}
+.aimd h1,.aimd h2,.aimd h3,.aimd h4,.aimd h5,.aimd h6{font-size:15.5px;font-weight:700;margin-top:1.1em;color:var(--tx);text-transform:none;letter-spacing:0}
+.aimd h1{font-size:18px}.aimd h2{font-size:16.5px}
+.aimd>h1:first-child,.aimd>h2:first-child,.aimd>h3:first-child{margin-top:0}
+.aimd ul,.aimd ol{padding-left:1.45em}
+.aimd li{margin:.25em 0}
+.aimd li::marker{color:var(--mu)}
+.aimd strong{font-weight:700}
+.aimd a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.aimd code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:.08em .38em}
+.aimd pre{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;overflow:auto}
+.aimd pre code{background:none;border:0;padding:0;white-space:pre;font-size:12.5px;line-height:1.55}
+.aimd table{border-collapse:collapse;display:block;overflow:auto;max-width:100%;font-size:13.5px}
+.aimd th,.aimd td{border:1px solid var(--ln);padding:6px 10px;text-align:left;vertical-align:top}
+.aimd th{background:var(--p2);font-weight:650}
+.aimd blockquote{border-left:3px solid color-mix(in srgb,var(--ac) 60%,transparent);padding:2px 0 2px 12px;color:var(--mu)}
+.aimd hr{border:0;border-top:1px solid var(--ln);margin:1em 0}
+.aitools{display:flex;gap:16px;margin-top:8px;opacity:0;transition:opacity .15s}
+.aim.a:hover .aitools,.aim.a.last .aitools,.aitools:focus-within{opacity:1}
+.aitools .lnk,.aiimg .lnk{display:inline-flex;align-items:center;gap:5px}
+.aitools svg,.aiimg .lnk svg{width:13px;height:13px}
+.aiwait{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13.5px;min-height:24px}
+.aidots{display:inline-flex;gap:4px}
+.aidots i{width:6px;height:6px;border-radius:50%;background:var(--ac);animation:aidot 1.2s infinite ease-in-out}
+.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aidot{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+.aierr{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(242,99,122,.1);border:1px solid rgba(242,99,122,.25);font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.aierr .grow{flex:1;min-width:180px}
+.aierr.soft{background:var(--p2);border-color:var(--ln);color:var(--mu)}
+.aistopped{margin-top:6px;font-size:12.5px;color:var(--mu);font-style:italic}
+.aiimg{margin:0;max-width:min(100%,480px)}
+.aiimg img{display:block;width:100%;aspect-ratio:auto 1/1;border-radius:16px;border:1px solid var(--ln);background:var(--p2);cursor:zoom-in}
+.aiimg figcaption{margin-top:8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.aiuatt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.aiuatt img{width:116px;height:116px;object-fit:cover;border-radius:14px;border:1px solid var(--ln);cursor:zoom-in;background:#fff}
+.aidoc{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:14px;background:var(--p2);border:1px solid var(--ln);max-width:300px;font-size:13px;text-align:left}
+.aidoc svg{flex:none;color:var(--act)}
+.aidoc .grow,.aiac .grow{min-width:0}
+.aidoc b,.aiac b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aiempty{max-width:620px;margin:0 auto;padding:5vh 0 8px;text-align:center}
+.aiempty .logo{width:54px;height:54px;border-radius:17px;margin:0 auto 16px;box-shadow:0 14px 40px -12px color-mix(in srgb,var(--ac) 70%,transparent)}
+.aiempty .logo svg{width:28px;height:28px}
+.aiempty h3{font-size:23px;font-weight:700;margin-bottom:6px;letter-spacing:-.01em}
+.aiempty>p{color:var(--mu);margin-bottom:24px}
+.aisug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.aisug button{all:unset;box-sizing:border-box;cursor:pointer;padding:13px 14px;border-radius:16px;background:var(--p1);border:1px solid var(--ln);display:flex;gap:11px;align-items:flex-start;transition:background .15s,border-color .15s,transform .15s}
+.aisug button:hover{background:var(--p2);border-color:color-mix(in srgb,var(--ac) 40%,var(--ln))}
+.aisug button:active{transform:scale(.985)}
+.aisug svg{flex:none;color:var(--act);margin-top:1px;width:17px;height:17px}
+.aisug b{display:block;font-weight:650;font-size:13.5px;margin-bottom:1px}
+.aisug span span{font-size:12.5px;color:var(--mu)}
+.aiterms{margin-top:18px;font-size:11.5px;line-height:1.5}
+.aicomp{flex:none;padding:4px 20px 12px}
+.aibox{max-width:780px;margin:0 auto;background:var(--p1);border:1px solid var(--ln);border-radius:24px;padding:8px 8px 8px 10px;transition:border-color .18s,box-shadow .18s}
+.aibox:focus-within{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln));box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 13%,transparent)}
+.aibox.pic{border-color:color-mix(in srgb,var(--ac) 45%,var(--ln))}
+.aibox.drag{border-style:dashed;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--p1))}
+.aiatts{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px 8px}
+.aiatts:empty{display:none}
+.aiac{position:relative;flex:none}
+.aiac.img img{width:58px;height:58px;object-fit:cover;border-radius:13px;border:1px solid var(--ln);display:block;background:#fff}
+.aiac.doc{display:flex;align-items:center;gap:9px;padding:7px 34px 7px 11px;border-radius:13px;background:var(--p2);border:1px solid var(--ln);max-width:250px;min-height:58px;font-size:12.5px}
+.aiac.doc svg{flex:none;color:var(--act)}
+.aiac .x{all:unset;cursor:pointer;position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--p3);color:var(--tx);display:grid;place-items:center;font-size:14px;line-height:1;border:1px solid var(--ln)}
+.aiac.doc .x{top:50%;right:7px;transform:translateY(-50%)}
+.aiac .x:hover{background:var(--bad);color:#fff}
+.aispin{flex:none;width:16px;height:16px;border:2px solid var(--p3);border-top-color:var(--ac);border-radius:50%;animation:sp .8s linear infinite}
+.aiaerr{font-size:12.5px;color:var(--wn);padding:0 6px 6px}
+.aiin{display:block;width:100%;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;line-height:1.45;resize:none;padding:6px 6px 4px;max-height:220px;min-height:30px}
+.aiin::placeholder{color:var(--mu)}
+.aibar{display:flex;align-items:center;gap:6px;margin-top:4px}
+.aibar .grow{flex:1}
+.aiic,.aitg{all:unset;box-sizing:border-box;cursor:pointer;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;color:var(--mu);font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.aiic{width:32px}
+.aitg{padding:0 11px;border:1px solid var(--ln)}
+.aiic svg,.aitg svg{width:16px;height:16px}
+.aiic:hover,.aitg:hover{background:var(--p2);color:var(--tx)}
+.aitg.on{background:color-mix(in srgb,var(--ac) 17%,transparent);border-color:color-mix(in srgb,var(--ac) 45%,transparent);color:var(--act)}
+.aisend{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#0b0a10;flex:none;transition:transform .12s,filter .15s}
+.aisend:hover{filter:brightness(1.08)}
+.aisend:active{transform:scale(.92)}
+.aisend svg{width:17px;height:17px;stroke-width:2.5}
+.aisend.stop{background:var(--tx);color:#0b0a10}
+.bd.th-light .aisend.stop{color:#fff}
+.ainote{max-width:780px;margin:7px auto 0;text-align:center;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aihbg{position:absolute;inset:0;z-index:4}
+.aihist{position:absolute;top:50px;left:16px;z-index:5;width:min(340px,calc(100% - 32px));max-height:min(460px,72%);overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:6px;box-shadow:0 22px 50px -14px rgba(0,0,0,.6);animation:pop .2s ease}
+.aihr{display:flex;align-items:center;gap:2px;border-radius:11px}
+.aihr:hover,.aihr.on{background:var(--p2)}
+.aihr button{all:unset;box-sizing:border-box;cursor:pointer}
+.aihr .go{flex:1;min-width:0;padding:8px 10px}
+.aihr .go b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aihr .del{flex:none;height:28px;min-width:28px;padding:0 8px;margin-right:4px;border-radius:8px;color:var(--mu);font-size:12px;font-weight:650;display:grid;place-items:center}
+.aihr .del svg{width:14px;height:14px}
+.aihr .del:hover{color:var(--bad)}
+.aihr .del.arm{color:#fff;background:var(--bad)}
+.ailb{position:absolute;inset:0;z-index:66;background:rgba(5,4,9,.84);display:grid;place-items:center;padding:28px;cursor:zoom-out;animation:fd .2s ease}
+.ailb img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#fff}
+.asgtop .btn[data-act=aiasg]{display:inline-flex;align-items:center;gap:6px}
+.asgtop .btn[data-act=aiasg] svg{margin:0;color:var(--act)}
+.bd.th-light .aim.u .aib{background:color-mix(in srgb,var(--ac) 14%,#fff)}
+.bd.glass .aibox,.bd.glass .aisug button{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:transparent;box-shadow:inset 0 0 0 1px var(--gb),inset 0 1px 0 var(--hi),var(--sh)}
+.bd.glass .aibox:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 1px 0 var(--hi),0 0 0 3px color-mix(in srgb,var(--ac) 13%,transparent),var(--sh)}
+.bd.glass .aisug button:hover{background:var(--p3)}
+.bd.glass .aihist{background:var(--pop);border-color:var(--gb);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}
+.bd.glass .aidoc,.bd.glass .aiac.doc{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:var(--gb)}
+@media (max-width:640px){.aitg span{display:none}.aitg{width:32px;padding:0}.aisug{grid-template-columns:minmax(0,1fr)}.aimsgs{padding:8px 12px 14px}.aicomp{padding:4px 10px 10px}.aitop{padding:10px 12px 6px}.aim.u{max-width:92%}.aiuatt img{width:92px;height:92px}.ainote{white-space:normal}}
+.aihero{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin:0 0 16px;padding:20px 22px;border-radius:18px;background:var(--p1);border:1px solid var(--ln)}
+.aihero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 130% at 0% 0%,rgba(167,139,250,.24),transparent 70%),radial-gradient(45% 120% at 100% 110%,rgba(226,85,155,.17),transparent 72%)}
+.aihero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(70% 90% at 0% 0%,#000,transparent 75%);mask-image:radial-gradient(70% 90% at 0% 0%,#000,transparent 75%)}
+.aihl{flex:1 1 270px;min-width:0}
+.aik{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 7px;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.04em;color:#d9ccff;background:rgba(167,139,250,.14);box-shadow:inset 0 0 0 1px rgba(167,139,250,.3)}
+.aik svg{width:13px;height:13px}
+.aihero h3{margin:10px 0 6px;font-size:25px;line-height:1.12;font-weight:700;letter-spacing:-.025em;color:var(--tx)}
+.aihero h3 em{font-family:Newsreader,"Iowan Old Style",Georgia,serif;font-style:italic;font-weight:400;font-size:1.2em;letter-spacing:-.02em;white-space:nowrap;padding-right:.08em;background:linear-gradient(105deg,#c4b2ff 0%,#a78bfa 30%,#e2559b 62%,#c4b2ff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aisheen 7s ease-in-out infinite}
+@keyframes aisheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.bd.cd-still .aihero h3 em{animation:none}
+@media (prefers-reduced-motion:reduce){.aihero h3 em{animation:none}}
+.aihero p{color:var(--mu);font-size:13.5px;line-height:1.5;max-width:46ch}
+.aihr2{flex:1.25 1 330px;min-width:0}
+.aiask{display:flex;align-items:center;gap:4px;padding:5px 5px 5px 6px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid var(--ln);transition:border-color .18s,box-shadow .18s}
+.aiask:focus-within{border-color:rgba(167,139,250,.6);box-shadow:0 0 0 3px rgba(167,139,250,.14)}
+.aiask input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:14.5px;padding:7px 4px}
+.aiask input::placeholder{color:var(--mu)}
+.aiask .aisend{background:linear-gradient(135deg,#b39bff,#e2559b);color:#0b0910}
+.aichips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aichips button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--tx);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--ln);transition:background .15s,box-shadow .15s,transform .12s}
+.aichips button svg{width:14px;height:14px;color:#c4b2ff}
+.aichips button:hover{background:rgba(167,139,250,.14);box-shadow:inset 0 0 0 1px rgba(167,139,250,.45)}
+.aichips button:active{transform:scale(.97)}
+.aichips .go{color:#d9ccff;background:transparent;box-shadow:none}
+.aichips .go b{font-weight:600;transition:transform .15s}
+.aichips .go:hover{background:transparent;box-shadow:none;color:#fff}
+.aichips .go:hover b{transform:translateX(3px)}
+.bd.glass .aihero{border-radius:22px;background:linear-gradient(180deg,var(--g1),var(--g2));border-color:var(--gb);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
+.bd.glass .aiask{background:rgba(0,0,0,.2);border-color:var(--gb)}
+.bd.th-light .aihero::before{background:radial-gradient(55% 130% at 0% 0%,rgba(124,92,255,.16),transparent 70%),radial-gradient(45% 120% at 100% 110%,rgba(214,63,140,.12),transparent 72%)}
+.bd.th-light .aihero::after{background-image:radial-gradient(rgba(60,40,120,.1) 1px,transparent 1.2px)}
+.bd.th-light .aihero h3 em{background-image:linear-gradient(105deg,#8f73ff 0%,#6d4cff 30%,#d63f8c 62%,#8f73ff 100%)}
+.bd.th-light .aik{color:#5b3fd6;background:rgba(124,92,255,.1);box-shadow:inset 0 0 0 1px rgba(124,92,255,.25)}
+.bd.th-light .aiask,.bd.glass.th-light .aiask{background:rgba(255,255,255,.7)}
+.bd.th-light .aichips button{background:rgba(255,255,255,.6)}
+.bd.th-light .aichips button svg,.bd.th-light .aichips .go{color:#6d4cff}
+.bd.th-light .aichips .go:hover{color:#4a2bd6}
+.bd.th-light .aichips .go,.bd.th-light .aichips .go:hover{background:transparent}
+@media (max-width:640px){.aihero{padding:16px}.aihero h3{font-size:22px}.aichips .go{display:none}}
 `;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = html => { try { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -1586,7 +1754,8 @@ S.error = e.message || String(e);
 }
 S.loading = false;
 paintChrome();
-if (!['games', 'play', 'read', 'settings'].includes(S.view)) renderMain(true);
+if (!['games', 'play', 'read', 'settings', 'ai'].includes(S.view)) renderMain(true);
+else if (S.view === 'ai') aiPaintComp();
 }
 function loadCourse(id) {
 S.courseCache[id] = { loading: true };
@@ -1612,9 +1781,10 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <div class="spot" hidden><div class="spw" role="dialog" aria-label="Search Classboard"><label class="spbar"><span class="spi">${I.search}</span><input data-omni placeholder="Search Classboard" autocomplete="off" spellcheck="false" aria-label="Search Classboard"><span class="kbd">esc</span></label><div class="spres" role="listbox"></div></div></div></div></div>`;
 document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
+if (!document.getElementById('classboard-serif')) { const fl = document.createElement('link'); fl.id = 'classboard-serif'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
 $('.sb').insertBefore($('.omni'), $('.nav'));
-const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
+const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['ai', 'AI', I.ai], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
 const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
 const usesLib = v => v === 'games' || v === 'study';
 // Liquid Glass motion: a glass pill slides on a spring to whatever you hover or pick in the sidebar, tab bars and lists,
@@ -1851,6 +2021,7 @@ paintChrome();
 if (v === 'admin') S.downPv = false;
 const dn = downFor(v);
 S.downShown = !!dn;
+ct.classList.toggle('aict', v === 'ai' && !dn);
 if (dn) { ct.innerHTML = vDown(dn); ct.scrollTop = 0; ct._segAt = segAt; return; }
 if (v === 'games' || v === 'study') {
 // keep the cursor in the search box or a request box when the list re-renders
@@ -1861,6 +2032,7 @@ const box = keep && $(keep);
 if (box) { box.focus(); if (box.setSelectionRange) box.setSelectionRange(box.value.length, box.value.length); }
 loadLib();
 }
+else if (v === 'ai') { const ob = ct.querySelector('.aimsgs'), y = ob && keepScroll && ob.scrollHeight - ob.scrollTop - ob.clientHeight > 80 ? ob.scrollTop : null; ct.innerHTML = vAi(); ct.scrollTop = 0; ct._segAt = segAt; aiAfter(y); if (!kp && !keepScroll && !aiS().hist && matchMedia('(pointer:fine)').matches) aiFocus(); if (kp) { const el = $(`[data-keep="${cssq(kp.k)}"]`); if (el) { el.focus({ preventScroll: true }); try { if (kp.s != null) el.setSelectionRange(kp.s, kp.e); } catch (e) {} } } return; }
 else if (v === 'browser') ct.innerHTML = vBrowser();
 else if (v === 'hallpass') ct.innerHTML = vHallPass();
 else if (v === 'links') ct.innerHTML = vLinks();
@@ -1946,6 +2118,7 @@ const line = s.overdue.length ? `${s.overdue.length} overdue · ${s.today.length
 const next = sortWork(s.open).slice(0, 7);
 const classes = S.courses.map(c => `<div class="row click" data-course="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div class="grow"><div class="t">${esc(c.name)}</div><div class="bar" style="margin-top:6px"><i style="width:${c.score == null ? 0 : Math.min(100, c.score)}%;background:${scoreColor(c.score)}"></i></div></div><div class="gr"><div class="t" style="color:${scoreColor(c.score)}">${c.score == null ? '—' : esc(c.grade || '')}</div><div class="sub">${c.score == null ? '' : c.score + '%'}</div></div></div>`).join('');
 return `<div class="hello"><div class="h">${hi}${name ? ', ' + esc(name) : ''}</div><div class="sub">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })} · ${line}</div></div>
+${aiHero()}
 <div class="tiles">
 ${tile('Average grade', s.avg == null ? '—' : s.avg.toFixed(1) + '%', s.graded.length + ' of ' + S.courses.length + ' classes graded', scoreColor(s.avg), 1)}
 ${gpaTile(s)}
@@ -2251,7 +2424,7 @@ function vAsg() {
 const key = String(S.asg || ''), cid = key.split(':')[0], c = byId(cid), cache = S.asgCache[key];
 if (!cache) loadAsg(key);
 const back = `<button class="btn" data-act="asgback">← Back</button>`, fallback = S.asgUrl[key];
-const top = url => `<div class="asgtop">${back}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
+const top = (url, ai) => `<div class="asgtop">${back}${ai && shownNav().some(n => n[0] === 'ai') ? `<span class="grow"></span><button class="btn" data-act="aiasg">${I.ai} Ask AI</button>` : ''}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
 if (!cache || cache.loading) return top(fallback) + '<div class="spin"></div>';
 if (cache.error) return top(fallback) + `<div class="card">${empty(whyErr(cache.error, 'this assignment'))}</div>`;
 const a = cache.a || {}, s = cache.s || {}, pp = a.points_possible, types = a.submission_types || [], now = Date.now();
@@ -2314,7 +2487,7 @@ const att = (m.attachments || []).map(f => `<a class="afile" href="${esc(f.url)}
 return `<div class="cmt"><span class="cav">${av && !/avatar-50\.png/.test(av) ? `<img src="${esc(av)}" alt="">` : esc(who.trim().charAt(0).toUpperCase())}</span><div class="grow"><div class="t">${esc(who)} <span class="sub">${rel(m.created_at)}</span></div>
 <div class="ctx">${esc(m.comment || '')}</div>${m.media_comment ? `<div class="sub wrap">Voice or video comment. Open in Canvas to play it.</div>` : ''}${att}</div></div>`;
 }).join('');
-return `${top(url)}
+return `${top(url, 1)}
 <div class="card ch" style="border-left-color:${c ? esc(c.color) : 'var(--ac)'};--cc:${c ? esc(c.color) : 'var(--ac)'}"><div class="grow"><div class="t asgt">${esc(a.name || 'Assignment')}</div>
 <div class="sub">${c ? `<a data-course="${c.id}">${esc(c.name)}</a> · ` : ''}${kind}</div><div class="asgchips">${chips.map(x => `<span class="chip ${x[0]}">${x[1]}</span>`).join('')}</div></div>
 <div class="gr"><div class="big" style="font-size:34px;color:${scoreColor(pct)}">${big}</div><div class="sub">${bigSub}</div></div></div>
@@ -4281,7 +4454,7 @@ if ((m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(l))) { out.push(`<h${m[1].length}>${inl(
 if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
 if (/^\s*>/.test(l)) { const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, '')); out.push(`<blockquote>${fvMd(buf.join('\n')).inner}</blockquote>`); continue; }
 if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?\s*:?-+/.test(L[i + 1] || '')) { const row = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()); const hd = row(l); i += 2; const rs = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rs.push(row(L[i++])); out.push(`<table><thead><tr>${hd.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue; }
-if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) { const ol = /^\s*\d/.test(l), items = []; while (i < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i])) { const ind = L[i].match(/^\s*/)[0].length; items.push(`<li${ind >= 2 ? ` style="margin-left:${Math.floor(ind / 2) * 18}px"` : ''}>${inl(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, '').replace(/^\[( |x)\]\s*/i, (_, x) => x.trim() ? '☑ ' : '☐ '))}</li>`); i++; } out.push(ol ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`); continue; }
+if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) { const ol = /^\s*\d/.test(l), st = ol ? parseInt(l.trim(), 10) : 1, items = []; while (i < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i])) { const ind = L[i].match(/^\s*/)[0].length; items.push(`<li${ind >= 2 ? ` style="margin-left:${Math.floor(ind / 2) * 18}px"` : ''}>${inl(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, '').replace(/^\[( |x)\]\s*/i, (_, x) => x.trim() ? '☑ ' : '☐ '))}</li>`); i++; } out.push(ol ? `<ol${st > 1 ? ` start="${st}"` : ''}>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`); continue; }
 if (!l.trim()) { i++; continue; }
 const buf = []; while (i < L.length && L[i].trim() && !/^(#{1,6}\s|\s*```|\s*>|\s*([-*+]|\d+[.)])\s+)/.test(L[i])) buf.push(L[i++]);
 out.push(`<p>${buf.map(inl).join('<br>')}</p>`);
@@ -4753,7 +4926,7 @@ ${sortDocs(g.docs).map(resRow).join('')}</section>`; }).join('')}</div>
 ${reqCard('study')}</div>`;
 };
 function filterStudy() {
-const ct = $('.ct'), q = S.sq.trim().toLowerCase();
+const ct = $('.ct'), q = S.sq.trim().toLowerCase(), Q = smPrep(q);
 let shown = 0;
 const free = !q && S.scls === 'All';
 ct.querySelectorAll('.cpan').forEach(sec => {
@@ -4761,7 +4934,7 @@ const inCls = !!q || S.scls === 'All' || sec.dataset.sec === S.scls;
 const shut = free && foldOf(sec.dataset.sec, sec.dataset.mine === '1');
 let inSec = 0;
 sec.querySelectorAll('.rr').forEach(t => {
-const hit = inCls && (S.skind === 'all' || t.dataset.kind === S.skind) && (!q || q.split(/\s+/).every(w => t.dataset.name.includes(w)));
+const hit = inCls && (S.skind === 'all' || t.dataset.kind === S.skind) && (!q || !!smScore(Q, t.dataset.name));
 t.hidden = !hit || shut;
 if (hit) inSec++;
 });
@@ -5016,9 +5189,9 @@ ${libState}<div class="tgrid all">${list.map(gameTile).join('')}</div><div class
 <div class="sreq"><div class="grp">Can't find a game?</div>${reqCard('games')}</div>`;
 };
 function filterGames() {
-const ct = $('.ct'), q = S.q.trim().toLowerCase();
+const ct = $('.ct'), q = S.q.trim().toLowerCase(), Q = smPrep(q);
 let shown = 0;
-ct.querySelectorAll('.tgrid.all .gt').forEach(t => { t.hidden = !!q && !t.dataset.name.includes(q); if (!t.hidden) shown++; });
+ct.querySelectorAll('.tgrid.all .gt').forEach(t => { t.hidden = !!q && !smScore(Q, t.dataset.name); if (!t.hidden) shown++; });
 ct.querySelectorAll('.rec').forEach(rec => { rec.hidden = !!q; });
 const nm = ct.querySelector('.nomatch');
 if (nm) { nm.hidden = !q || shown > 0; nm.textContent = 'No games match "' + S.q.trim() + '".'; }
@@ -5121,7 +5294,7 @@ return s;
 }
 var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
-function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'games' || n[0] === 'links')); }
+function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || n[0] === 'study' || n[0] === 'ai' || n[0] === 'games' || n[0] === 'links')); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
 // ---- Maintenance mode (Admin > Maintenance) ----
 function downPages() { return NAV.filter(n => n[0] !== 'browser').map(n => [n[0], n[1]]).concat([['settings', 'Settings & Changelog']]); }
@@ -6202,9 +6375,622 @@ run();
 // ---- Address bar: search everything, or type an address like study.ecology-study / games.2048 ----
 const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const ALIAS = { overview: 'home', 'to-do': 'todo', todos: 'todo', class: 'classes', game: 'games', calender: 'calendar', bell: 'schedule', 'hall-pass': 'hallpass', pass: 'hallpass', securly: 'hallpass', request: 'games', setting: 'settings', options: 'settings', preferences: 'settings', prefs: 'settings', theme: 'settings' };
+// Smart search, all in the browser: capitals, accents, apostrophes and symbols don't matter, words can come in any
+// order, and a squashed phrase ("hallpass"), first letters ("ss" for Social Studies), a shortened word ("govt") or a
+// small typo ("geomtry") still finds it. Little words like "the" or "my" are skipped when nothing has them.
+const smNorm = t => String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’‘`´]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const SM_MEMO = new Map(), SM_SKIP = new Set(['a', 'an', 'the', 'my', 'of', 'to', 'for', 'in', 'on', 'at', 'and', 'is', 'with']);
+function smPrep(t) {
+let f = SM_MEMO.get(t);
+if (f) return f;
+const n = smNorm(t), w = n ? n.split(' ') : [];
+f = { n, w, c: w.join(''), i: w.map(x => x[0]).join('') };
+if (SM_MEMO.size > 8000) SM_MEMO.clear();
+SM_MEMO.set(t, f);
+return f;
+}
+// letters added, dropped, changed or swapped between two words, giving up once it's past max
+function smDist(a, b, max) {
+if (Math.abs(a.length - b.length) > max) return max + 1;
+let pp = null, p = Array.from({ length: b.length + 1 }, (_, j) => j);
+for (let i = 1; i <= a.length; i++) {
+const r = [i];
+let low = i;
+for (let j = 1; j <= b.length; j++) {
+let v = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+if (pp && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+r.push(v); if (v < low) low = v;
+}
+if (low > max) return max + 1;
+pp = p; p = r;
+}
+return p[b.length];
+}
+const smIn = (t, w) => { let k = 0; for (let i = 0; i < w.length && k < t.length; i++) if (w[i] === t[k]) k++; return k === t.length; };
+// how well one typed word fits: 1 = the same word, then the start of a word, a squashed phrase, first letters, a typo
+function smWord(t, f) {
+let best = 0;
+for (const w of f.w) {
+if (w === t) return 1;
+if (w.startsWith(t)) best = Math.max(best, t.length > 1 ? .9 : .7);
+else if (t.length > 2 && w.includes(t)) best = Math.max(best, .6);
+}
+if (best >= .9) return best;
+if (t.length > 3 && f.c.includes(t)) return .85;
+if (best) return best;
+if (t.length > 1 && t.length < 6 && f.w.length > 1 && f.i.includes(t)) return .75;
+if (t.length > 3) {
+const max = t.length > 7 ? 2 : 1;
+for (const w of f.w) {
+if (w.length < 3) continue;
+if (smDist(t, w, max) <= max) return .55;
+if (w.length > t.length && smDist(t, w.slice(0, t.length), max) <= max) best = .5;
+}
+if (best) return best;
+}
+if (t.length > 2) for (const w of f.w) if (w[0] === t[0] && w.length > t.length && t.length >= w.length * .4 && smIn(t, w)) return .45;
+return 0;
+}
+// a score for a name (and, counting a bit less, other words about it) against what was typed; 0 = not a match
+function smScore(q, name, more) {
+const Q = typeof q === 'string' ? smPrep(q) : q;
+if (!Q.w.length) return 0;
+const N = smPrep(name), M = more ? smPrep(more) : null;
+let sum = 0, inName = 0;
+const kept = [];
+for (const t of Q.w) {
+const a = smWord(t, N), b = M ? smWord(t, M) * .8 : 0;
+if (!a && !b) { if (SM_SKIP.has(t) && Q.w.length > 1) continue; return 0; }
+sum += Math.max(a, b); kept.push(t); if (a >= b) inName++;
+}
+if (!kept.length) return 0;
+const used = kept.length, ph = kept.join(' ');
+let sc = 100 + 100 * sum / used;
+if (N.n === ph || N.c === kept.join('')) sc += 250;
+else if (N.n.startsWith(ph)) sc += 200;
+else if (N.n.includes(ph)) sc += 80;
+if (inName === used) sc += 20;
+return sc;
+}
 // the search box sits in the sidebar, so it shows its placeholder (not where you are) until you type
 function currentAddr() { return ''; }
 // ---- Links: every address the website is on, so there's another one to try if one gets blocked ----
+// ---- Classboard AI (the AI page): chat, photos and files, and pictures. The server side is api/ai.js (Cloudflare Workers AI).
+// Chats stay in this browser (IndexedDB "classboard-ai"), never synced. Files are read right here: photos get shrunk,
+// PDFs go through PDF.js (scanned pages become pictures), Word/PowerPoint/Excel/text through fileShow, so only text and
+// small JPEGs are sent.
+const AI_API = 'https://educationalcanvas.vercel.app/api/ai';
+const AI_PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const AI_LIMIT = { c: 60, p: 8 }, AI_DOC_MAX = 60000, AI_BODY_MAX = 4e6, AI_KEEP = 50;
+const AI_PIC_RE = /^\s*(?:hey\s+|ok(?:ay)?\s+)?(?:please\s+|pls\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:(?:draw|paint|sketch|illustrate)\b|(?:make|create|generate|design|show)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+|another\s+)?(?:[\w'-]+\s+){0,3}(?:image|picture|pic|photo|drawing|painting|illustration|artwork|wallpaper|poster|logo|icon|portrait|cartoon|meme|sticker)s?\b)/i;
+const AI_SUGS = () => [
+{ i: I.bulb, t: 'Explain a topic', s: 'Any subject, broken down step by step', f: 'Explain how photosynthesis works like I’m in 9th grade.' },
+{ i: I.clip, t: 'Check my work', s: 'Attach a photo of your worksheet', f: 'Check my work and explain anything I got wrong.', att: 1 },
+isCanvas && !LIB ? { i: I.cal, t: 'What’s due this week?', s: 'Looks at your Canvas to-do list', f: 'What do I have due this week, and what should I work on first?', cv: 1 } : { i: I.quiz, t: 'Quiz me', s: 'Practice questions on any unit', f: 'Make me a 10-question practice quiz on ' },
+{ i: I.pic, t: 'Make a picture', s: 'Describe it and Classboard draws it', f: 'A cozy library on a rainy night with glowing lamps, digital art', pic: 1 }
+];
+const aiRid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function aiS() {
+if (!S.ai) S.ai = { chats: [], cur: null, loaded: false, loading: false, draft: '', att: [], attErr: '', pic: false, think: false, canvas: !!store.get('aiCanvas', false), run: null, left: null, hist: false, delArm: null };
+return S.ai;
+}
+const aiCur = () => { const A = aiS(); return A.chats.find(c => c.id === A.cur) || null; };
+function aiId() {
+let v = store.get('vid', null);
+if (v && typeof v.id === 'string' && /^[A-Za-z0-9]{16,24}$/.test(v.id)) return v.id;
+const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(20));
+v = { id: [...r].map(x => abc[x % 62]).join(''), f: pacDay(), l: '' };
+store.set('vid', v);
+return v.id;
+}
+// chats live in IndexedDB (photos and pictures are too big for localStorage)
+let aiDbP = null;
+const aiDb = () => aiDbP || (aiDbP = new Promise(ok => {
+try { const r = indexedDB.open('classboard-ai', 1); r.onupgradeneeded = () => r.result.createObjectStore('chats', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null); } catch (e) { ok(null); }
+}));
+const aiTx = (mode, fn) => aiDb().then(db => db && new Promise(ok => { try { const t = db.transaction('chats', mode), r = fn(t.objectStore('chats')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } }));
+function aiSave(ch) {
+const copy = { id: ch.id, title: ch.title, at: ch.at, msgs: ch.msgs.filter(m => !m.pending).map(m => { const o = Object.assign({}, m); delete o.pending; return o; }) };
+aiTx('readwrite', s => s.put(copy));
+}
+async function aiInit() {
+const A = aiS();
+if (A.loaded || A.loading) return;
+A.loading = true;
+const all = (await aiTx('readonly', s => s.getAll())) || [];
+all.sort((a, b) => b.at - a.at);
+all.slice(AI_KEEP).forEach(c => aiTx('readwrite', s => s.delete(c.id)));
+const have = new Set(A.chats.map(c => c.id));
+A.chats = A.chats.concat(all.slice(0, AI_KEEP).filter(c => !have.has(c.id) && Array.isArray(c.msgs)));
+A.chats.sort((a, b) => b.at - a.at);
+A.loaded = true; A.loading = false;
+if (S.view === 'ai') renderMain(true);
+aiCall({ o: 'left' }).then(r => r.json()).then(j => { if (j && j.left) aiLeft(j.left); }).catch(() => {});
+}
+const aiCall = (body, signal) => fetch(AI_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ v: aiId() }, body)), credentials: 'omit', cache: 'no-store', signal });
+function aiLeft(l) {
+const A = aiS();
+A.left = Object.assign({}, A.left || {}, ...Object.keys(l).filter(k => l[k] != null).map(k => ({ [k]: l[k] })));
+const n = S.view === 'ai' && $('.ainote');
+if (n) n.innerHTML = aiNote();
+}
+// when Cloudflare's free allowance comes back (midnight UTC), in the student's own time
+function aiBack() {
+const d = new Date(); d.setUTCHours(24, 0, 0, 0);
+const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+return 'at ' + t + (d.toDateString() !== new Date().toDateString() ? ' tomorrow' : ' today');
+}
+function aiErrText(m) {
+const pic = !!m.pic;
+return ({
+out: `Classboard AI has used up today’s free AI for everyone. It’s back ${aiBack()}.`,
+you: pic ? `You’ve made all ${AI_LIMIT.p} of today’s pictures. You can make more ${aiBack()}.` : `You’ve used all ${AI_LIMIT.c} of today’s messages. You get more ${aiBack()}.`,
+net: `Your network has used up today’s AI. It’s back ${aiBack()}.`,
+busy: 'The AI is really busy right now. Try again in a minute.',
+big: 'That was too much to send at once. Try fewer photos, or a shorter file.',
+setup: 'Classboard AI isn’t set up yet.',
+blocked: m.why || 'That picture isn’t something Classboard can make. Try a different idea!',
+offline: 'You’re offline. Check your internet and try again.',
+stopped: 'Stopped.',
+cut: 'The answer got cut off. Try again.'
+})[m.e] || 'Something went wrong. Try again.';
+}
+const aiNote = () => {
+const l = aiS().left;
+const n = l && l.c != null ? `${l.c} message${l.c === 1 ? '' : 's'} · ${l.p != null ? l.p : AI_LIMIT.p} picture${l.p === 1 ? '' : 's'} left today · ` : '';
+return n + 'Classboard AI can make mistakes, so check important answers.';
+};
+// LaTeX the model slips in anyway, turned into plain text math (never inside code)
+const AI_SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const AI_SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+const AI_SYM = { times: '×', cdot: '·', div: '÷', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', ne: '≠', approx: '≈', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', Delta: 'Δ', delta: 'δ', infty: '∞', degree: '°', circ: '°', rightarrow: '→', to: '→', Rightarrow: '⇒', leftarrow: '←', sigma: 'σ', Sigma: 'Σ', mu: 'μ', lambda: 'λ', omega: 'ω', Omega: 'Ω', phi: 'φ', angle: '∠', perp: '⊥', parallel: '∥', cong: '≅', sim: '∼', therefore: '∴', sqrt: '√' };
+function aiMath(s) {
+return s.replace(/\$\$([\s\S]+?)\$\$/g, '$1').replace(/\$(?=\S)([^$\n]*?[\\^_=][^$\n]*?)(?<=\S)\$/g, '$1').replace(/\\\(|\\\)|\\\[|\\\]/g, '')
+.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g, (m, a, b) => (/^[\w.]+$/.test(a) ? a : '(' + a + ')') + '/' + (/^[\w.]+$/.test(b) ? b : '(' + b + ')'))
+.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)').replace(/\\(?:text|mathrm|mathbf|operatorname|textbf)\{([^{}]*)\}/g, '$1')
+.replace(/\^\{?(-?\d+)\}?/g, (m, d) => [...d].map(c => AI_SUP[c]).join('')).replace(/\^\{([^{}]+)\}/g, '^($1)')
+.replace(/([A-Za-z)])_\{?(\d+)\}?/g, (m, a, d) => a + [...d].map(c => AI_SUB[c]).join(''))
+.replace(/\\([A-Za-z]+)\b/g, (m, w) => AI_SYM[w] || m).replace(/\\left|\\right/g, '').replace(/\\[,;!]/g, ' ');
+}
+const aiMd = t => fvMd(String(t || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p, i) => i % 2 ? p : aiMath(p)).join('')).inner;
+const aiAttHtml = (att, big) => {
+const imgs = att.filter(a => a.k === 'img'), docs = att.filter(a => a.k === 'doc');
+return (imgs.length ? `<div class="aiuatt">${imgs.map(a => `<img src="${a.url}" alt="${esc(a.name)}" data-act="ailb" title="${esc(a.name)}">`).join('')}</div>` : '') +
+docs.map(a => `<div class="aidoc">${I.doc}<span class="grow"><b>${esc(a.name)}</b><span class="sub">${esc(a.info || '')}</span></span></div>`).join('');
+};
+function aiBody(m, last) {
+if (m.img) return `<figure class="aiimg"><img src="${m.img.url}" alt="${esc(m.img.prompt)}" data-act="ailb"><figcaption><button class="lnk" data-act="aidl" data-id="${m.id}">${I.down} Download</button><button class="lnk" data-act="aiagain" data-id="${m.id}">${I.refresh} Make another</button></figcaption></figure>`;
+let h = '';
+if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : ''}</div>`;
+else if (m.t) h = `<div class="aimd">${aiMd(m.t)}</div>`;
+if (m.cut && !m.pending) h += `<div class="aierr soft">The answer hit the length limit. Say “keep going” to get the rest.</div>`;
+if (m.e === 'stopped' && !m.pending) h += `<div class="aistopped">Stopped</div>`;
+else if (m.e && !m.pending) h += `<div class="aierr"><span class="grow">${esc(aiErrText(m))}</span>${last && !['you', 'net', 'out', 'setup', 'blocked'].includes(m.e) ? `<button class="btn sm" data-act="airetry">Try again</button>` : ''}</div>`;
+if (!m.pending && m.t) h += `<div class="aitools"><button class="lnk" data-act="aicopy" data-id="${m.id}">${I.copy} Copy</button>${last ? `<button class="lnk" data-act="airetry">${I.refresh} Try again</button>` : ''}</div>`;
+return h;
+}
+function aiMsg(m, last) {
+if (m.r === 'u') return `<div class="aim u" data-aim="${m.id}">${aiAttHtml(m.att || [])}${m.t ? `<div class="aib">${esc(m.t)}</div>` : ''}</div>`;
+return `<div class="aim a${last ? ' last' : ''}" data-aim="${m.id}"><div class="aiav">${I.ai}</div><div class="aibody">${aiBody(m, last)}</div></div>`;
+}
+function aiEmpty() {
+return `<div class="aiempty"><div class="logo">${I.ai}</div><h3>What can I help with?</h3><p>Ask a question, attach a photo of your homework or a file, or make a picture.</p>
+<div class="aisug">${AI_SUGS().map((x, i) => `<button data-act="aisug" data-i="${i}">${x.i}<span><b>${x.t}</b><span>${x.s}</span></span></button>`).join('')}</div>
+<div class="sub wrap aiterms">Classboard AI can make mistakes, so check important answers. Keep it school-appropriate and don’t share personal info. Your chats stay in this browser.</div></div>`;
+}
+const aiCompAtts = () => aiS().att.map((a, i) => a.k === 'wait' ? `<div class="aiac doc"><span class="aispin"></span><span class="grow"><b>${esc(a.name)}</b><span class="sub">Reading…</span></span></div>`
+: a.k === 'img' ? `<div class="aiac img"><img src="${a.url}" alt="${esc(a.name)}" title="${esc(a.name)}"><button class="x" data-act="aiattx" data-i="${i}" aria-label="Remove">×</button></div>`
+: `<div class="aiac doc">${I.doc}<span class="grow"><b>${esc(a.name)}</b><span class="sub">${esc(a.info || '')}</span></span><button class="x" data-act="aiattx" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
+function aiCompBar() {
+const A = aiS(), canvas = isCanvas && !LIB;
+const tg = (act, on, icon, label, tip) => `<button class="aitg${on ? ' on' : ''}" data-act="${act}" data-tip="${tip}" aria-pressed="${on}">${icon}<span>${label}</span></button>`;
+return `<button class="aiic" data-act="aiattach" data-tip="Attach photos or files">${I.clip}</button>` +
+tg('aipic', A.pic, I.pic, 'Picture', 'Make a picture instead of a reply') +
+(A.pic ? '' : tg('aithink', A.think, I.bulb, 'Think harder', 'Slower, but better at hard problems')) +
+(canvas && !A.pic ? tg('aicanvas', A.canvas, I.book, 'Use my Canvas', 'Lets the AI see your to-do list and grades') : '') +
+`<span class="grow"></span>` + (A.run ? `<button class="aisend stop" data-act="aistop" aria-label="Stop">${I.stop}</button>` : `<button class="aisend" data-act="aisend" aria-label="Send">${I.up}</button>`);
+}
+function aiComposer() {
+const A = aiS();
+return `<div class="aicomp"><div class="aibox${A.pic ? ' pic' : ''}"><div class="aiatts">${aiCompAtts()}</div>${A.attErr ? `<div class="aiaerr">${esc(A.attErr)}</div>` : ''}<textarea class="aiin" data-aiin data-keep="aiin" rows="1" placeholder="${A.pic ? 'Describe the picture you want…' : 'Ask anything, or attach a photo or file…'}">${esc(A.draft)}</textarea><div class="aibar">${aiCompBar()}</div></div><div class="ainote">${aiNote()}</div><input type="file" data-aifile multiple hidden accept="image/*,.pdf,.doc,.docx,.rtf,.odt,.pptx,.odp,.xlsx,.xls,.ods,.csv,.tsv,.txt,.md,.html,.htm,.json,.xml,.epub,.js,.py,.java,.c,.cpp,.cs,.ts,.css,.sql"></div>`;
+}
+function vAi() {
+const A = aiS();
+if (!A.loaded) aiInit();
+const ch = aiCur(), msgs = ch ? ch.msgs : [];
+const hist = A.hist ? `<div class="aihbg" data-act="aihist"></div><div class="aihist">${A.chats.length ? A.chats.map(c => `<div class="aihr${c.id === A.cur ? ' on' : ''}"><button class="go" data-act="aichat" data-id="${c.id}"><b>${esc(c.title || 'New chat')}</b><span class="sub">${esc(fmtDue(new Date(c.at).toISOString()))}</span></button><button class="del${A.delArm === c.id ? ' arm' : ''}" data-act="aidel" data-id="${c.id}">${A.delArm === c.id ? 'Delete?' : I.x}</button></div>`).join('') : empty('No chats yet.')}</div>` : '';
+return `<div class="aiw"><div class="aitop"><button class="btn sm" data-act="aihist">${I.hist} Chats</button><div class="aitt">${esc(ch ? ch.title || 'New chat' : '')}</div><button class="btn sm" data-act="ainew">${I.plus} New chat</button></div>${hist}
+<div class="aimsgs"><div class="aicol">${!A.loaded && !msgs.length ? '<div class="spin"></div>' : msgs.length ? msgs.map((m, i) => aiMsg(m, i === msgs.length - 1)).join('') : aiEmpty()}</div></div>${aiComposer()}</div>`;
+}
+const aiEl = sel => S.view === 'ai' && !S.downShown ? root.querySelector(sel) : null;
+const aiAtBottom = () => { const b = aiEl('.aimsgs'); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 80; };
+function aiScroll(force) {
+const b = aiEl('.aimsgs');
+if (!b) return;
+const go = () => { b.scrollTop = b.scrollHeight; };
+go();
+const end = b.scrollHeight;
+b.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', () => { if (force || b.scrollTop + b.clientHeight >= end - 80) go(); }, { once: true }); });
+}
+function aiGrow() { const t = aiEl('[data-aiin]'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 220) + 'px'; }
+function aiAfter(y) {
+const b = aiEl('.aimsgs');
+if (b) { if (y == null) aiScroll(true); else b.scrollTop = y; }
+aiGrow();
+}
+const aiFocus = () => { const t = aiEl('[data-aiin]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } };
+function aiPaintList() {
+const b = aiEl('.aicol'), ch = aiCur();
+if (!b) return;
+const msgs = ch ? ch.msgs : [];
+b.innerHTML = msgs.length ? msgs.map((m, i) => aiMsg(m, i === msgs.length - 1)).join('') : aiEmpty();
+const tt = aiEl('.aitt');
+if (tt) tt.textContent = ch ? ch.title || 'New chat' : '';
+}
+function aiPaintMsg(m) {
+const ch = aiCur();
+if (!ch || !ch.msgs.includes(m)) return;
+const el = aiEl(`[data-aim="${m.id}"] .aibody`);
+if (!el) return aiPaintList();
+const stick = aiAtBottom();
+el.innerHTML = aiBody(m, ch.msgs[ch.msgs.length - 1] === m);
+if (stick) aiScroll();
+}
+let aiRaf = 0;
+const aiPaintSoon = m => { if (!aiRaf) aiRaf = requestAnimationFrame(() => { aiRaf = 0; aiPaintMsg(m); }); };
+function aiPaintComp() {
+const box = aiEl('.aibox');
+if (!box) return;
+const A = aiS();
+box.classList.toggle('pic', A.pic);
+box.querySelector('.aiatts').innerHTML = aiCompAtts();
+let er = box.querySelector('.aiaerr');
+if (A.attErr && !er) { er = document.createElement('div'); er.className = 'aiaerr'; box.querySelector('.aiatts').after(er); }
+if (er) { if (A.attErr) er.textContent = A.attErr; else er.remove(); }
+box.querySelector('.aibar').innerHTML = aiCompBar();
+const t = box.querySelector('[data-aiin]');
+t.placeholder = A.pic ? 'Describe the picture you want…' : 'Ask anything, or attach a photo or file…';
+const n = aiEl('.ainote');
+if (n) n.innerHTML = aiNote();
+}
+// ---- reading attachments
+const aiJpeg = cv => { let q = .86, u = cv.toDataURL('image/jpeg', q); while (u.length > 1.1e6 && q > .4) { q -= .12; u = cv.toDataURL('image/jpeg', q); } return u; };
+async function aiShrink(blob, max) {
+max = max || 1400;
+let src = null, w = 0, h = 0, url = null;
+try { src = await createImageBitmap(blob); w = src.width; h = src.height; }
+catch (e) {
+url = URL.createObjectURL(blob);
+src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('Couldn’t open that picture.')); im.src = url; }).finally(() => setTimeout(() => URL.revokeObjectURL(url), 1000));
+w = src.naturalWidth || 1200; h = src.naturalHeight || 900;
+}
+const s = Math.min(1, max / Math.max(w, h)), cv = document.createElement('canvas');
+cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+const c = cv.getContext('2d');
+c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(src, 0, 0, cv.width, cv.height);
+if (src.close) src.close();
+return aiJpeg(cv);
+}
+function aiText(html) {
+const d = new DOMParser().parseFromString(html || '', 'text/html');
+d.querySelectorAll('script,style,noscript,template,head').forEach(x => x.remove());
+d.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
+d.querySelectorAll('li').forEach(x => x.prepend('• '));
+d.querySelectorAll('td,th').forEach(x => x.append('\t'));
+d.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,section,article,table,pre,blockquote,dt,dd,figcaption,header,footer').forEach(x => x.append('\n'));
+return (d.body ? d.body.textContent : '').replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/[ ]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+function aiDocAtt(name, text, pages) {
+const cut = text.length > AI_DOC_MAX, t = cut ? text.slice(0, AI_DOC_MAX) : text, words = (t.match(/\S+/g) || []).length;
+return { k: 'doc', name, text: t, info: (pages ? pages + ' page' + (pages === 1 ? '' : 's') + ' · ' : '') + words.toLocaleString() + ' words' + (cut ? ' (the first part)' : '') };
+}
+let aiPdfLib = null;
+const aiPdfjs = () => aiPdfLib || (aiPdfLib = import(AI_PDFJS + 'pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = AI_PDFJS + 'pdf.worker.min.mjs'; return m; }).catch(() => { aiPdfLib = null; throw new Error('Couldn’t load the PDF reader. Check your internet and try again.'); }));
+async function aiPdf(buf, name) {
+const lib = await aiPdfjs();
+let doc;
+try { doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; }
+catch (e) { throw new Error(/password/i.test(e && e.name || '') ? name + ' is locked with a password.' : 'Couldn’t open ' + name + '.'); }
+try {
+const n = doc.numPages, parts = [];
+let chars = 0;
+for (let p = 1; p <= Math.min(n, 200) && chars < AI_DOC_MAX; p++) {
+const tc = await (await doc.getPage(p)).getTextContent();
+let s = '', y0 = null;
+tc.items.forEach(it => {
+if (typeof it.str !== 'string') return;
+const y = it.transform ? it.transform[5] : y0;
+if (y0 != null && Math.abs(y - y0) > 2 && !s.endsWith('\n')) s += '\n';
+else if (s && !/\s$/.test(s) && it.str && !/^\s/.test(it.str)) s += ' ';
+s += it.str;
+if (it.hasEOL) s += '\n';
+y0 = y;
+});
+s = s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+parts.push(s); chars += s.length;
+}
+const real = parts.join('').replace(/\s/g, '').length;
+if (real >= Math.min(300, 80 * parts.length)) return aiDocAtt(name, parts.map((s, i) => n > 1 ? `[Page ${i + 1}]\n${s}` : s).join('\n\n'), n);
+// a scan (pictures of pages): send the first pages as pictures instead
+const out = [];
+for (let p = 1; p <= Math.min(n, 4); p++) {
+const page = await doc.getPage(p), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 1500 / Math.max(v1.width, v1.height)) });
+const cv = document.createElement('canvas');
+cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+await page.render({ canvasContext: c, viewport: vp }).promise;
+out.push({ k: 'img', name: name + (n > 1 ? ' (page ' + p + ')' : ''), url: aiJpeg(cv) });
+}
+if (n > 4) aiS().attErr = name + ' is a scan, so only its first 4 pages were added as pictures.';
+return out;
+} finally { doc.destroy(); }
+}
+async function aiRead(f) {
+const name = f.name || 'Pasted image.png', type = (f.type || '').toLowerCase(), e = extOf(name.toLowerCase());
+if (/^(heic|heif)$/.test(e) || /heic|heif/.test(type)) throw new Error('iPhone HEIC photos can’t be read here. Take a screenshot of it, or share it as a JPG.');
+if (f.size > 80e6) throw new Error(name + ' is too big (80 MB max).');
+if (/^image\//.test(type) || /^(jpe?g|png|gif|webp|bmp|avif|svg|ico)$/.test(e)) return { k: 'img', name, url: await aiShrink(f) };
+const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46) return aiPdf(buf, name);
+const out = await fileShow(buf, name, type).catch(() => null);
+try {
+if (out && out.html) { const t = aiText(out.html); if (t.replace(/\s/g, '').length) return aiDocAtt(name, t); }
+if (out && out.as === 'image' && out.url) return { k: 'img', name, url: await aiShrink(await (await fetch(out.url)).blob()) };
+} finally { if (out && out.url) URL.revokeObjectURL(out.url); }
+throw new Error('Classboard AI can’t read ' + name + '. Try a photo, PDF, Word, PowerPoint, Excel or text file.');
+}
+async function aiAddFiles(files) {
+const A = aiS();
+A.attErr = '';
+for (const f of files) {
+if (A.att.length >= 10) { A.attErr = 'That’s the most files for one message.'; break; }
+const slot = { k: 'wait', name: f.name || 'Pasted image' };
+A.att.push(slot); aiPaintComp();
+let got;
+try { got = await aiRead(f); } catch (e) { got = null; A.attErr = (A.attErr ? A.attErr + ' ' : '') + (e.message || 'Couldn’t read ' + slot.name + '.'); }
+const i = A.att.indexOf(slot);
+if (i >= 0) A.att.splice(i, 1, ...(got ? [].concat(got) : []));
+aiPaintComp();
+}
+stat('ai.file', files.length);
+}
+// ---- sending
+function aiCtx() {
+const now = Date.now(), soon = now + 14 * DAY, lines = [];
+const work = S.work.filter(x => x.due && status(x)[1] !== 'Done' && !x.submitted && new Date(x.due) < soon && (x.missing || new Date(x.due) > now - 2 * DAY)).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 30);
+lines.push('Due soon (next 2 weeks, not turned in yet):');
+work.forEach(x => lines.push(`- ${x.title} (${x.courseName}): due ${fmtDue(x.due)}${x.missing ? ', MISSING' : ''}${x.points ? ', ' + x.points + ' points' : ''}`));
+if (!work.length) lines.push('- nothing');
+const cs = S.courses.filter(c => c.score != null && !c.hidden);
+if (cs.length) { lines.push('Current class grades:'); cs.forEach(c => lines.push(`- ${c.name}: ${c.score}%${c.grade ? ' (' + c.grade + ')' : ''}`)); }
+const gs = S.grades.slice(0, 8);
+if (gs.length) { lines.push('Recently graded:'); gs.forEach(g => lines.push(`- ${g.title} (${g.course ? g.course.name : ''}): ${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}`)); }
+return lines.join('\n');
+}
+// the conversation as the server wants it; photos only from the newest messages, and never more than fits in one request
+function aiPayload(ch) {
+const msgs = ch.msgs.filter(m => !m.pending && !(m.r === 'a' && !m.t && !m.img));
+let photos = 0, size = 0;
+const out = [];
+for (let k = msgs.length - 1; k >= 0; k--) {
+const m = msgs[k];
+if (m.r === 'a') { const t = m.img ? '[Classboard made a picture for the student from this prompt: ' + m.img.prompt + ']' : m.t; size += t.length; out.unshift({ r: 'a', t }); continue; }
+let t = m.t || '';
+(m.att || []).filter(a => a.k === 'doc').forEach(a => { t += `\n\n<file name="${a.name}">\n${a.text}\n</file>`; });
+const ims = [];
+(m.att || []).filter(a => a.k === 'img').forEach(a => {
+if (photos < 6 && k >= msgs.length - 4 && size + a.url.length < AI_BODY_MAX - 3e5) { ims.push(a.url); photos++; size += a.url.length; }
+else t += `\n[A photo was attached here earlier: ${a.name}]`;
+});
+size += t.length;
+if (size > AI_BODY_MAX && out.length) break;
+out.unshift({ r: 'u', t, i: ims });
+}
+return out;
+}
+function aiSend() {
+const A = aiS();
+if (A.run) return;
+if (A.att.some(a => a.k === 'wait')) { A.attErr = 'Hang on, still reading your file…'; return aiPaintComp(); }
+const text = A.draft.trim();
+if (!text && !A.att.length) return aiFocus();
+const pic = A.pic || (!A.att.some(a => a.k === 'doc') && AI_PIC_RE.test(text));
+let ch = aiCur();
+const fresh = !ch || !ch.msgs.length;
+if (!ch) { ch = { id: aiRid(), title: '', at: Date.now(), msgs: [] }; A.chats.unshift(ch); A.cur = ch.id; }
+const um = { id: aiRid(), r: 'u', t: text, att: A.att.slice(), at: Date.now() };
+ch.msgs.push(um);
+if (!ch.title) ch.title = (text || (um.att[0] && um.att[0].name) || 'New chat').replace(/\s+/g, ' ').slice(0, 70);
+A.draft = ''; A.att = []; A.attErr = ''; A.pic = false; A.hist = false;
+stat(pic ? 'ai.pic' : 'ai.chat');
+const t = aiEl('[data-aiin]');
+if (t) t.value = '';
+if (fresh && S.view === 'ai') renderMain(true); else aiGrow();
+aiGo(ch, pic);
+}
+async function aiGo(ch, pic) {
+const A = aiS(), um = [...ch.msgs].reverse().find(m => m.r === 'u');
+const am = { id: aiRid(), r: 'a', t: '', pending: true, pic: pic ? 1 : 0, at: Date.now() };
+ch.msgs.push(am); ch.at = Date.now();
+A.chats.sort((a, b) => b.at - a.at);
+const ctl = new AbortController();
+A.run = { ctl, id: am.id };
+aiPaintList(); aiPaintComp(); aiScroll(true);
+try {
+if (pic) {
+const src = (um.att || []).find(a => a.k === 'img');
+const r = await aiCall({ o: 'pic', p: um.t || 'Make this look amazing', i: src ? src.url : undefined }, ctl.signal);
+const j = await r.json().catch(() => ({}));
+if (j.left) aiLeft(j.left);
+if (j.img) am.img = { url: j.img, prompt: j.prompt || um.t };
+else { am.e = j.e || (r.status === 413 ? 'big' : 'down'); am.why = j.why; }
+} else {
+const body = { o: 'chat', m: aiPayload(ch), think: A.think };
+if (A.canvas && isCanvas && !LIB && S.loadedAt) body.ctx = aiCtx();
+const r = await aiCall(body, ctl.signal);
+if (!r.ok || !r.body || !/ndjson/.test(r.headers.get('content-type') || '')) {
+const j = await r.json().catch(() => ({}));
+am.e = j.e || (r.status === 413 ? 'big' : 'down');
+if (j.left) aiLeft(j.left);
+} else {
+const rd = r.body.getReader(), dec = new TextDecoder();
+let buf = '';
+for (;;) {
+const { done, value } = await rd.read();
+if (done) break;
+buf += dec.decode(value, { stream: true });
+let k;
+while ((k = buf.indexOf('\n')) >= 0) {
+const l = buf.slice(0, k); buf = buf.slice(k + 1);
+let j; try { j = JSON.parse(l); } catch (e) { continue; }
+if (j.d) am.t += j.d;
+if (j.th) am.th = 1;
+if (j.cut) am.cut = 1;
+if (j.e && !am.e) am.e = j.e;
+if (j.left) aiLeft(j.left);
+}
+aiPaintSoon(am);
+}
+if (am.t && (am.e === 'empty' || am.e === 'cut')) am.e = am.e === 'cut' ? 'cut' : '';
+}
+}
+} catch (e) {
+if (e && e.name === 'AbortError') am.e = 'stopped';
+else if (!am.t) am.e = navigator.onLine === false ? 'offline' : 'down';
+}
+if (!am.e) delete am.e;
+am.pending = false;
+if (A.run && A.run.id === am.id) A.run = null;
+ch.at = Date.now();
+aiSave(ch);
+aiPaintMsg(am); aiPaintComp();
+}
+function aiRetry() {
+const A = aiS(), ch = aiCur();
+if (A.run || !ch) return;
+const last = ch.msgs[ch.msgs.length - 1];
+if (!last || last.r !== 'a') return;
+ch.msgs.pop();
+aiGo(ch, !!last.pic);
+}
+function aiFromAsg() {
+const key = String(S.asg || ''), cache = S.asgCache[key], a = cache && cache.a;
+if (!a) return;
+const c = byId(key.split(':')[0]);
+const text = [a.name ? 'Assignment: ' + a.name : '', c ? 'Class: ' + c.name : '', a.due_at ? 'Due: ' + fmtDue(a.due_at) : '', a.points_possible ? 'Points: ' + fmtNum(a.points_possible) : '', '', aiText(cleanHtml(a.description || '')) || '(The teacher didn’t write instructions in Canvas.)'].filter((x, i) => x || i === 4).join('\n');
+const A = aiS();
+A.cur = null; A.hist = false; A.pic = false;
+A.att = [aiDocAtt(a.name || 'Assignment', text)];
+A.draft = 'Help me with this assignment. Explain what it’s asking and give me a plan to get it done.';
+stat('ai.asg');
+S.stack = [];
+go('ai');
+aiFocus();
+}
+function aiAct(d, t) {
+const A = aiS(), ch = aiCur(), msg = d.id && ch && ch.msgs.find(m => m.id === d.id);
+const act = d.act;
+if (act === 'aisend') return aiSend();
+if (act === 'aistop') { if (A.run) A.run.ctl.abort(); return; }
+if (act === 'aiattach') { const f = root.querySelector('[data-aifile]'); if (f) f.click(); return; }
+if (act === 'aiattx') { A.att.splice(Number(d.i), 1); A.attErr = ''; aiPaintComp(); return aiFocus(); }
+if (act === 'aipic' || act === 'aithink' || act === 'aicanvas') {
+if (act === 'aipic') A.pic = !A.pic;
+else if (act === 'aithink') A.think = !A.think;
+else { A.canvas = !A.canvas; store.set('aiCanvas', A.canvas); }
+aiPaintComp(); return aiFocus();
+}
+if (act === 'ainew') { A.cur = null; A.hist = false; A.att = []; A.attErr = ''; A.draft = ''; renderMain(); return aiFocus(); }
+if (act === 'aihist') { A.hist = !A.hist; A.delArm = null; return renderMain(true); }
+if (act === 'aichat') { A.cur = d.id; A.hist = false; A.delArm = null; return renderMain(); }
+if (act === 'aidel') {
+if (A.delArm !== d.id) { A.delArm = d.id; return renderMain(true); }
+if (A.run && A.cur === d.id) A.run.ctl.abort();
+A.chats = A.chats.filter(c => c.id !== d.id);
+aiTx('readwrite', s => s.delete(d.id));
+if (A.cur === d.id) A.cur = null;
+A.delArm = null;
+return renderMain(true);
+}
+if (act === 'aisug') {
+const x = AI_SUGS()[Number(d.i)];
+if (!x) return;
+A.draft = x.f; A.pic = !!x.pic;
+if (x.cv) { A.canvas = true; store.set('aiCanvas', true); }
+const ta = aiEl('[data-aiin]');
+if (ta) ta.value = A.draft;
+aiPaintComp(); aiGrow(); aiFocus();
+if (x.att) { const f = root.querySelector('[data-aifile]'); if (f) f.click(); }
+return;
+}
+if (act === 'airetry') return aiRetry();
+if (act === 'aiagain' && msg) {
+const i = ch.msgs.indexOf(msg), um = ch.msgs.slice(0, i).reverse().find(m => m.r === 'u');
+if (A.run || !um) return;
+ch.msgs.push({ id: aiRid(), r: 'u', t: um.t, att: (um.att || []).slice(), at: Date.now() });
+return aiGo(ch, true);
+}
+if (act === 'aicopy' && msg) {
+const done = () => { t.innerHTML = I.tick + ' Copied'; setTimeout(() => { if (t.isConnected) t.innerHTML = I.copy + ' Copy'; }, 1600); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.t).then(done, () => {}); return;
+}
+if (act === 'aidl' && msg && msg.img) {
+const a = document.createElement('a'), ext = (/^data:image\/(\w+)/.exec(msg.img.url) || [, 'jpeg'])[1];
+a.href = msg.img.url; a.download = 'classboard-picture-' + new Date().toISOString().slice(0, 10) + '.' + (ext === 'jpeg' ? 'jpg' : ext);
+document.body.appendChild(a); a.click(); a.remove();
+stat('ai.dl'); return;
+}
+if (act === 'ailb' && t.src) {
+const ov = document.createElement('div');
+ov.className = 'ailb';
+const im = document.createElement('img'); im.src = t.src; im.alt = t.alt || '';
+ov.appendChild(im);
+ov.addEventListener('click', () => ov.remove());
+$('.win').appendChild(ov);
+return;
+}
+if (act === 'aiasg') return aiFromAsg();
+if (act === 'aihgo') return aiHome();
+if (act === 'aiopen') { go('ai'); return aiFocus(); }
+if (act === 'aihclip' || act === 'aicheck' || act === 'aidue' || act === 'aidraw' || act === 'aiquiz') {
+const F = aiFresh();
+if (!F) { go('ai'); return; }
+if (act === 'aicheck' && !F.draft) F.draft = 'Check my work and explain anything I got wrong.';
+if (act === 'aidue') { F.canvas = true; store.set('aiCanvas', true); F.draft = F.draft || 'What do I have due this week, and what should I work on first?'; }
+if (act === 'aidraw') F.pic = true;
+if (act === 'aiquiz' && !F.draft) F.draft = 'Make me a 10-question practice quiz on ';
+stat('ai.home');
+go('ai');
+if (act === 'aidue') return aiSend();
+if (act === 'aihclip' || act === 'aicheck') { const f = root.querySelector('[data-aifile]'); if (f) f.click(); }
+aiGrow(); return aiFocus();
+}
+}
+// The "Classboard is now AI-powered" part at the top of the Overview: ask right here, or jump into the AI page with a
+// shortcut. "AI-powered" uses the website's italic serif (Newsreader) and its violet-to-pink gradient.
+function aiHero() {
+if (!shownNav().some(n => n[0] === 'ai')) return '';
+const chips = [['aidue', I.cal, 'What’s due this week?'], ['aicheck', I.clip, 'Check my work'], ['aidraw', I.pic, 'Make a picture'], ['aiquiz', I.quiz, 'Quiz me']];
+return `<div class="aihero"><div class="aihl"><div class="aik">${I.ai}<span>New in Classboard</span></div><h3>Classboard is now <em>AI-powered.</em></h3><p>Ask anything, snap a photo of your homework, drop in a PDF or Word file, or make a picture.</p></div>
+<div class="aihr2"><div class="aiask"><button class="aiic" data-act="aihclip" data-tip="Attach a photo or file">${I.clip}</button><input data-aihome data-keep="aihome" maxlength="4000" value="${esc(S.aiHome || '')}" placeholder="Ask Classboard AI anything…" autocomplete="off" aria-label="Ask Classboard AI"><button class="aisend" data-act="aihgo" aria-label="Ask">${I.up}</button></div>
+<div class="aichips">${chips.map(([a, i, t]) => `<button data-act="${a}">${i}<span>${t}</span></button>`).join('')}<button class="go" data-act="aiopen"><span>Open AI</span><b>→</b></button></div></div></div>`;
+}
+// a new chat for a shortcut from the Overview; whatever was typed in the Overview box comes along
+function aiFresh() {
+const A = aiS();
+if (A.run) return null;
+A.cur = null; A.hist = false; A.pic = false; A.attErr = ''; A.delArm = null;
+A.draft = (S.aiHome || '').trim(); S.aiHome = '';
+return A;
+}
+function aiHome() {
+const A = aiS();
+if (!(S.aiHome || '').trim() || A.run) { go('ai'); return aiFocus(); }
+if (!aiFresh()) return;
+go('ai');
+stat('ai.home');
+aiSend();
+}
 function vLinks() {
 const here = LIB ? location.origin : '', list = curSite().links;
 return `<div class="card lks-card"><h2>Classboard links<span>${list.length} ${list.length === 1 ? 'link' : 'links'}</span></h2>
@@ -6401,20 +7187,21 @@ let q = raw.trim().toLowerCase();
 if (!q) return omniItems().filter(x => x.kind === 'Page');
 const head = q.split('.')[0];
 if (ALIAS[head]) q = q.replace(head, ALIAS[head]);
-const words = q.split(/[\s.]+/).filter(Boolean);
-const qs = slug(q.replace(/\./g, ' ')).replace(/-/g, ' ');
-return omniItems().map(x => {
+const Q = smPrep(raw.replace(/\./g, ' '));
+const res = omniItems().map(x => {
 const addrs = [x.addr, x.alt].filter(Boolean);
-const name = x.name.toLowerCase(), hay = (name + ' ' + x.kind + ' ' + addrs.join(' ')).toLowerCase();
 let s = 0;
 if (addrs.includes(q)) s = 1000;
 else if (addrs.some(a => a.startsWith(q))) s = 600;
-else if (words.every(w => hay.includes(w))) s = 100 + (name.startsWith(qs) ? 200 : name.includes(qs) ? 80 : 0);
+else s = smScore(Q, x.name, x.kind + ' ' + addrs.join(' '));
 return s ? Object.assign({ s: s + x.w }, x) : null;
 }).filter(Boolean).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)).slice(0, 18);
+// nothing in Classboard has it: offer to ask Classboard AI instead (nothing is sent unless it's picked)
+if (!res.length && shownNav().some(n => n[0] === 'ai')) res.push({ kind: 'Ask Classboard AI', name: raw.trim(), icon: I.ai, open: () => { S.aiHome = raw.trim(); aiHome(); } });
+return res;
 }
 // ---- Search: a Spotlight-style glass bar over the middle of Classboard (click the sidebar Search, or Ctrl/⌘ K) ----
-const SPOT_GROUPS = [[/^Page$/, 'Classboard'], [/^Action$/, 'Actions'], [/^Class$/, 'Classes'], [/^(Assignment|Done)/, 'Assignments'], [/^Your to-do/, 'To-dos'], [/^Quiz/, 'Quizzes'], [/^Grade/, 'Grades'], [/^Discussion/, 'Discussions'], [/^Announcement/, 'Announcements'], [/^Canvas page/, 'Pages'], [/^Module/, 'Modules'], [/^File/, 'Files'], [/^Link/, 'Links'], [/^Study/, 'Study'], [/^Flashcards/, 'Flashcards'], [/^Game$/, 'Games'], [/^Setting$/, 'Settings']];
+const SPOT_GROUPS = [[/^Page$/, 'Classboard'], [/^Action$/, 'Actions'], [/^Class$/, 'Classes'], [/^(Assignment|Done)/, 'Assignments'], [/^Your to-do/, 'To-dos'], [/^Quiz/, 'Quizzes'], [/^Grade/, 'Grades'], [/^Discussion/, 'Discussions'], [/^Announcement/, 'Announcements'], [/^Canvas page/, 'Pages'], [/^Module/, 'Modules'], [/^File/, 'Files'], [/^Link/, 'Links'], [/^Study/, 'Study'], [/^Flashcards/, 'Flashcards'], [/^Game$/, 'Games'], [/^Setting$/, 'Settings'], [/^Ask Classboard AI$/, 'Classboard AI']];
 const spotGroup = x => (SPOT_GROUPS.find(g => g[0].test(x.kind)) || [0, x.kind])[1];
 function paintOmni() {
 const box = $('[data-omni]'), drop = $('.spres');
@@ -6515,6 +7302,7 @@ else if (d.act === 'settings') go('settings');
 else if (d.act === 'changelog') go('changelog');
 else if (d.act && d.act.startsWith('fc')) fcAct(d);
 else if (d.act && d.act.startsWith('xfer')) xferAct(d);
+else if (d.act && d.act.startsWith('ai')) aiAct(d, t);
 else if (d.act === 'gmore') { const m = root.querySelector('.gmenu'); if (m) m.hidden = !m.hidden; }
 else if (d.act === 'report') { const b = root.querySelector('.rep'); if (b) b.hidden = !b.hidden; const m = root.querySelector('.gmenu'); if (m) m.hidden = true; }
 else if (d.act === 'reportsend') sendReport();
@@ -6586,6 +7374,8 @@ else if (t.matches('[data-fcimp]')) S.fc.imp = t.value;
 else if (t.matches('[data-xin]')) S.xfer.inCode = t.value;
 else if (t.matches('[data-tdin]')) S.tdDraft = t.value;
 else if (t.matches('[data-tddate]')) S.tdDate = t.value;
+else if (t.matches('[data-aiin]')) { aiS().draft = t.value; aiGrow(); }
+else if (t.matches('[data-aihome]')) S.aiHome = t.value;
 });
 root.addEventListener('change', e => {
 const t = e.target;
@@ -6615,12 +7405,18 @@ clearTimeout(dqTimer); dqTimer = setTimeout(() => { if (S.view === 'cpage') rend
 });
 root.addEventListener('change', e => {
 if (e.target.matches('[data-tinfile]')) { tinAdd(Array.from(e.target.files || [])); e.target.value = ''; }
+else if (e.target.matches('[data-aifile]')) { const fs = Array.from(e.target.files || []); e.target.value = ''; aiAddFiles(fs); }
 else if (e.target.matches('[data-dfile]')) { const f = e.target.files && e.target.files[0]; if (f) { const r = drepOf(String(S.cv || ''), e.target.dataset.dfile); r.file = f; r.err = ''; renderMain(true); } e.target.value = ''; }
 });
 const tinZone = e => S.view === 'asg' && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') ? $('.tdrop:not(.off)') : null;
 root.addEventListener('dragover', e => { const z = tinZone(e); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('over'); });
 root.addEventListener('dragleave', e => { const z = $('.tdrop.over'); if (z && (!e.relatedTarget || !root.contains(e.relatedTarget))) z.classList.remove('over'); });
 root.addEventListener('drop', e => { const z = tinZone(e); if (!z) return; e.preventDefault(); z.classList.remove('over'); tinAdd(Array.from(e.dataTransfer.files || [])); });
+const aiZone = e => S.view === 'ai' && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') ? $('.aibox') : null;
+root.addEventListener('dragover', e => { const z = aiZone(e); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('drag'); });
+root.addEventListener('dragleave', e => { const z = $('.aibox.drag'); if (z && (!e.relatedTarget || !root.contains(e.relatedTarget))) z.classList.remove('drag'); });
+root.addEventListener('drop', e => { const z = aiZone(e); if (!z) return; e.preventDefault(); z.classList.remove('drag'); aiAddFiles(Array.from(e.dataTransfer.files || [])); });
+root.addEventListener('paste', e => { if (!(e.target.matches && e.target.matches('[data-aiin]')) || !e.clipboardData) return; const fs = Array.from(e.clipboardData.files || []); if (!fs.length) return; e.preventDefault(); aiAddFiles(fs); });
 root.addEventListener('submit', e => {
 if (e.target.closest && e.target.closest('[data-unlock]')) { e.preventDefault(); unlockAdmin(); return; }
 const f = e.target.closest && e.target.closest('[data-reqform]');
@@ -6675,6 +7471,9 @@ if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matche
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-xin]')) { e.preventDefault(); e.stopPropagation(); xferAct({ act: 'xferload' }); return; }
 if (down && e.key === 'Enter' && root.activeElement && (root.activeElement.matches('input[data-tin]') || ((e.ctrlKey || e.metaKey) && root.activeElement.matches('[data-tin],[data-drep]')))) { e.preventDefault(); e.stopPropagation(); const f = root.activeElement; if (f.matches('[data-drep]')) drepGo(f.dataset.drep); else tinGo(String(S.asg || '')); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-tdin],[data-tddate]')) { e.preventDefault(); e.stopPropagation(); addMine(); return; }
+if (down && e.key === 'Enter' && !e.shiftKey && !e.isComposing && root.activeElement && root.activeElement.matches('[data-aiin]')) { e.preventDefault(); e.stopPropagation(); aiSend(); return; }
+if (down && e.key === 'Enter' && !e.isComposing && root.activeElement && root.activeElement.matches('[data-aihome]')) { e.preventDefault(); e.stopPropagation(); aiHome(); return; }
+if (down && e.key === 'Escape' && S.view === 'ai' && ($('.ailb') || aiS().hist)) { e.preventDefault(); e.stopPropagation(); const lb = $('.ailb'); if (lb) lb.remove(); else { aiS().hist = false; renderMain(true); } return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-unlock] [data-tok]')) { e.preventDefault(); e.stopPropagation(); unlockAdmin(); return; }
 if (down && (e.key === 'Enter' || e.key === ' ') && root.activeElement && root.activeElement.matches('.rr,.ccard,.cph[data-sfold]')) { e.preventDefault(); e.stopPropagation(); root.activeElement.click(); return; }
 const box = usesLib(S.view) && $('[data-search]'), typing = box && root.activeElement === box;
@@ -7026,7 +7825,7 @@ S.lunch = store.get('lunch', 1); S.periods = store.get('periods', {});
 SEEN = store.get('seenDocs', null);
 applyPrefs();
 const a = root.activeElement;
-if (S.view === 'play' || S.view === 'read' || S.view === 'admin' || S.view === 'settings' || (a && a.matches('input,textarea,select'))) return paintChrome();
+if (S.view === 'play' || S.view === 'read' || S.view === 'admin' || S.view === 'settings' || S.view === 'ai' || (a && a.matches('input,textarea,select'))) return paintChrome();
 renderMain(true);
 }, 400);
 }
