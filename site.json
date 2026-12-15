@@ -2,7 +2,20 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [],
+  "banners": [
+    {
+      "id": "bmxo85m3p",
+      "title": "Testing Season |",
+      "text": "Since there are lots of tests now and after break, a reminder you can request study resources and now use ai to see your assignments to make flashcards and practice resources. The Biology practice test will be posted tomorrow (Dec. 14)",
+      "button": "",
+      "link": "",
+      "color": "#e46fd0",
+      "icon": "cap",
+      "where": "both",
+      "start": "",
+      "end": ""
+    }
+  ],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
