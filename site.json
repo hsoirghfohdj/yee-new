@@ -23,7 +23,7 @@
     "https://educationalcanvas.vercel.app"
   ],
   "down": {
-    "on": true,
+    "on": false,
     "title": "Couldn't load {page}",
     "text": "Classboard returned an error (503). ",
     "button": "Try again",
