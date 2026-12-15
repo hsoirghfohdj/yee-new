@@ -34,16 +34,17 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'When Classboard is down, you’ll now see status updates under the message, so you know what’s going on.';
+const WHATSNEW = 'A new search bar that finds anything: every assignment, quiz, discussion, page, file and setting. Click Search or press Ctrl K (⌘K on a Mac). Plus discussions work like Canvas now: reply to anyone, edit or delete your own replies, like, search and sort.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
-const RELEASE = 66;
+const RELEASE = 67;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
 const CHANGELOG = [
+[67, '2026-12-14', 'Discussions do what Canvas does: reply to anyone (even replies to replies), edit or delete your own, likes, New marks, search, sort, collapse threads, subscribe, attach a file, and group discussions. Search is now a glass bar in the middle of Classboard that finds anything: every assignment (even old ones), quiz, discussion, announcement, page, file, module, to-do, flashcard set and setting. Click Search or press Ctrl K (⌘K on a Mac).'],
 [66, '2026-12-13', 'When Classboard is down, status updates show under the message, so you know what’s going on and when it’ll be fixed.'],
 [65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.'],
 [64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.'],
@@ -215,7 +216,7 @@ const S = {
 view: startView(), back: 'classes', seg: 'all',
 loading: false, error: null, loadedAt: null,
 me: null, courses: [], work: [], grades: [], ann: [],
-done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null, asg: null, asgFrom: 'home', asgCache: {}, asgUrl: {}, cv: null, cvCache: {}, cvUrl: {}, stack: [], navFrom: 'home', ctab: 'home', ctCache: {}, cfolder: {}, tin: {}, drep: {}, drepOpen: {},
+done: new Set(store.get('done', [])), courseCache: {}, courseId: null, tdDraft: '', tdDate: '', gradeSince: null, asg: null, asgFrom: 'home', asgCache: {}, asgUrl: {}, cv: null, cvCache: {}, cvUrl: {}, stack: [], navFrom: 'home', ctab: 'home', ctCache: {}, cfolder: {}, tin: {}, drep: {}, dui: {},
 game: null,
 lib: store.get('lib', null), libLoading: false, libError: null, libTried: 0, q: '', cat: 'All',
 lunch: store.get('lunch', 1), schedKey: null,
@@ -327,8 +328,6 @@ display:grid;grid-template-columns:208px 1fr;overflow:hidden;box-shadow:0 40px 1
 .omni input::placeholder{color:var(--mu)}
 .omni:not(:focus-within) input{color:var(--mu);font-family:ui-monospace,monospace;font-size:13px}
 .omni:focus-within>.kbd{display:none}
-.odrop{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);background:var(--p1);border:1px solid var(--ln);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.5);padding:6px;z-index:20;max-height:min(440px,62vh);overflow:auto}
-.odrop[hidden]{display:none}
 .oit{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;cursor:pointer;color:var(--tx)}
 .oit.on{background:var(--p3)}
 .oit .oic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--p3);color:var(--tx)}
@@ -339,7 +338,10 @@ display:grid;grid-template-columns:208px 1fr;overflow:hidden;box-shadow:0 40px 1
 .ohint b{font:12px ui-monospace,monospace;color:var(--tx);background:var(--p3);border-radius:5px;padding:1px 5px}
 .sb .omni{flex:none;max-width:none;margin:0 0 12px;height:36px;padding:0 8px 0 11px;z-index:30}
 .sb .omni input{font-size:13.5px}
-.sb .odrop{right:auto;width:min(440px,calc(100vw / var(--z,1) - 40px))}
+button.omni{font:inherit;text-align:left;cursor:pointer;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.omni .oph{flex:1;min-width:0;font-size:13.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.omni:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--ln))}
+.sb .omni .kbd{font-size:11px;padding:1px 6px;flex:none}
 .ubar{display:flex;align-items:center;gap:12px;margin:12px 24px 0;padding:10px 12px 10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);animation:pop .22s ease}
 .ubar[hidden]{display:none}
 .ubar .uic{width:32px;height:32px;border-radius:9px;background:var(--ac);color:#0b0a10;display:grid;place-items:center;flex:none}
@@ -940,7 +942,7 @@ a.ares:hover .t{color:var(--act)}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}
 .calh{display:none}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hd h1,.omni>.kbd{display:none}
-.sb .omni{flex:1 0 150px;margin:0 6px 0 0;height:34px}.sb .odrop{position:fixed;top:52px;left:8px;right:8px;width:auto}
+.sb .omni{flex:1 0 150px;margin:0 6px 0 0;height:34px}
 .due{min-width:0}.ct{padding:16px}
 }
 .win{position:relative}
@@ -1115,8 +1117,34 @@ textarea.tinp{min-height:150px}
 .tok{display:flex;align-items:center;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:11px;background:color-mix(in srgb,var(--gd) 14%,transparent);color:var(--gd);font-weight:600;font-size:13px;animation:tpop .4s cubic-bezier(.34,1.56,.64,1)}
 .tnote{margin-top:2px}
 .tnote a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
-.dact{margin-top:4px}
+.dact{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .lnk{all:unset;cursor:pointer;font-size:12px;font-weight:650;color:var(--mu);padding:2px 0;transition:color .15s}
+.dbox.ed{margin-top:6px}
+.dent .tconf{margin-top:8px}
+.dtools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
+.dsrch{position:relative;flex:1 1 220px;min-width:170px;display:flex;align-items:center}
+.dsrch>svg{position:absolute;left:11px;width:14px;height:14px;color:var(--mu);pointer-events:none}
+.dsrch .tinp{padding-left:32px;padding-right:36px}
+.dsrch .ib{position:absolute;right:4px}
+.dtools .seg{margin:0}
+.dnewall{display:inline-flex;align-items:center;gap:10px}
+.dlike{display:inline-flex;align-items:center;gap:5px}
+.dlike svg{width:13px;height:13px;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.dlike.on{color:var(--bad)}
+.dlike.on svg{fill:currentColor;transform:scale(1.12)}
+.dlike.ro{font-size:12px;font-weight:650;color:var(--mu)}
+.cmt .t .chip{margin-left:6px;vertical-align:1px;font-size:10.5px;padding:1px 7px}
+.dnew{transition:opacity .8s}
+.dnew.gone{opacity:0}
+.ddel{padding:10px 0}
+.ddel .lnk{margin-left:6px}
+.dqn{margin:0 0 4px}
+.derr{margin-bottom:10px}
+.btn.dbad{background:var(--bad);color:#fff}
+.btn.dsub.on{color:var(--act)}
+.btn.datt{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;margin-right:auto}
+.btn.datt svg{margin:0}
+.btn.datt input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .lnk:hover,.lnk:focus-visible{color:var(--act)}
 .dbox{display:grid;gap:8px}
 .dbox.inl{margin:2px 0 12px 42px}
@@ -1158,7 +1186,7 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.glass .ib.bx,.bd.glass .ib.rx{background:transparent;box-shadow:none}
 .bd.glass .omni{border-radius:999px;background:var(--p2);border-color:transparent}
 .bd.glass .omni:focus-within{background:var(--p3);border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
-.bd.glass .odrop,.bd.glass .gmenu,.bd.glass .sttip{background:var(--pop);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid var(--gb);border-radius:18px;box-shadow:inset 0 1px 0 var(--hi),0 24px 60px -12px rgba(0,0,0,.45)}
+.bd.glass .gmenu,.bd.glass .sttip{background:var(--pop);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid var(--gb);border-radius:18px;box-shadow:inset 0 1px 0 var(--hi),0 24px 60px -12px rgba(0,0,0,.45)}
 .bd.glass .oit{border-radius:11px}
 .bd.glass .ct{padding:14px 22px 24px 24px}
 .bd.glass .card,.bd.glass .cpan,.bd.glass .day,.bd.glass .req,.bd.glass .fcslim,.bd.glass .rep,.bd.glass .tdadd,.bd.glass .stile,.bd.glass .ccard,.bd.glass .alr,.bd.glass .fcf,.bd.glass .fcb{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
@@ -1213,6 +1241,54 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.glass .hd{padding:10px 14px 4px}
 .bd.glass .ct{padding:12px 14px 18px}
 }
+.bd .spot{position:absolute;inset:0;z-index:70;display:flex;justify-content:center;align-items:flex-start;padding:clamp(64px,22vh,230px) 20px 20px;box-sizing:border-box;background:rgba(4,3,8,.3);animation:spfade .16s ease}
+.bd .spot[hidden]{display:none}
+.bd .spw{position:relative;width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:32px;overflow:hidden;color:#f4f3f8;background:linear-gradient(180deg,rgba(62,60,74,.52),rgba(26,25,33,.6));-webkit-backdrop-filter:blur(40px) saturate(2) brightness(1.08);backdrop-filter:blur(40px) saturate(2) brightness(1.08);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06),0 40px 100px -26px rgba(0,0,0,.8),0 0 0 .5px rgba(0,0,0,.55);animation:spgrow .3s cubic-bezier(.2,.9,.25,1.12);transition:border-radius .2s ease}
+.bd .spw::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 120px at 18% 0,rgba(255,255,255,.13),transparent 70%),radial-gradient(60% 90px at 100% 100%,rgba(255,255,255,.05),transparent 70%)}
+.bd .spw.has{border-radius:26px}
+.bd .spbar{position:relative;display:flex;align-items:center;gap:14px;height:64px;padding:0 20px 0 23px;flex:none;cursor:text}
+.bd .spbar .spi{display:grid;color:rgba(255,255,255,.5)}
+.bd .spbar .spi svg{width:21px;height:21px}
+.bd .spbar input{all:unset;flex:1;min-width:0;font-size:22px;line-height:1.2;letter-spacing:-.012em;color:#f6f5fa;caret-color:var(--act)}
+.bd .spbar input::placeholder{color:rgba(255,255,255,.4)}
+.bd .spot .kbd{background:rgba(255,255,255,.09);color:rgba(255,255,255,.5);font-size:11px;padding:2px 7px;flex:none}
+.bd .spres{position:relative;flex:1 1 auto;min-height:0;max-height:min(470px,58vh);overflow:auto;padding:4px 8px 8px;border-top:1px solid rgba(255,255,255,.09);overscroll-behavior:contain}
+.bd .spres:empty{display:none}
+.bd .spot .ohd{padding:11px 12px 4px;font-size:11.5px;font-weight:650;letter-spacing:.02em;color:rgba(255,255,255,.44)}
+.bd .spot .oit{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:13px;color:#f4f3f8;transform:none}
+.bd .spot .oit.on{background:color-mix(in srgb,var(--ac) 58%,rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.bd .spot .oit .t{font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .spot .oit .sub{color:rgba(255,255,255,.55);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .spot .oit.on .sub{color:rgba(255,255,255,.8)}
+.bd .spot .oit .oic{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);color:#f4f3f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.bd .spot .oit .oic svg{width:16px;height:16px}
+.bd .spot .oit.top{padding:9px 10px}
+.bd .spot .oit.top .oic{width:44px;height:44px;border-radius:12px}
+.bd .spot .oit.top .oic svg{width:21px;height:21px}
+.bd .spot .oit.top .t{font-size:16px;font-weight:600}
+.bd .spot .oit .addr{color:rgba(255,255,255,.38)}
+.bd .spot .oit.on .addr{color:rgba(255,255,255,.75)}
+.bd .spot .oit .kbd{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
+.bd .spot .ohint{padding:14px 12px;color:rgba(255,255,255,.52);font-size:13px}
+.bd .spot .ohint.sload{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-size:12px}
+.bd .spot .sload .aspin{width:11px;height:11px}
+.sflash{border-radius:12px;animation:tfresh 2.2s ease}
+.bd.th-light .spot{background:rgba(255,255,255,.12)}
+.bd.th-light .spw{color:#16141d;background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(244,243,249,.66));border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 34px 90px -26px rgba(40,30,80,.38),0 0 0 .5px rgba(20,10,40,.14)}
+.bd.th-light .spbar .spi,.bd.th-light .spot .ohd{color:rgba(20,16,30,.45)}
+.bd.th-light .spbar input{color:#16141d}
+.bd.th-light .spbar input::placeholder{color:rgba(20,16,30,.38)}
+.bd.th-light .spres{border-top-color:rgba(20,16,30,.08)}
+.bd.th-light .spot .oit{color:#16141d}
+.bd.th-light .spot .oit .sub,.bd.th-light .spot .oit .addr,.bd.th-light .spot .ohint{color:rgba(20,16,30,.55)}
+.bd.th-light .spot .oit .oic{background:rgba(20,16,30,.06);color:#16141d}
+.bd.th-light .spot .oit.on{background:color-mix(in srgb,var(--ac) 30%,rgba(255,255,255,.5))}
+.bd.th-light .spot .oit.on .sub{color:rgba(20,16,30,.7)}
+.bd.th-light .spot .kbd{background:rgba(20,16,30,.07);color:rgba(20,16,30,.5)}
+@keyframes spfade{from{background-color:transparent}}
+@keyframes spgrow{from{transform:translateY(-10px) scale(.965)}to{transform:none}}
+@media (max-width:720px){.bd .spot{padding:14px 10px}.bd .spbar{height:54px;padding:0 16px}.bd .spbar input{font-size:18px}.bd .spw{border-radius:27px}.bd .spw.has{border-radius:22px}}
+
 `;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = html => { try { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -1267,16 +1343,17 @@ const out = [], walk = x => { if (!x) return; if (typeof x === 'string') out.pus
 walk(d.errors);
 return out.slice(0, 2).join(' ').slice(0, 200);
 };
-async function apiSend(path, body) {
+async function apiSend(path, body, method) {
 let r;
-try { r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfTok(), 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(body) }); }
+const form = typeof FormData === 'function' && body instanceof FormData;
+try { r = await fetch(path, { method: method || 'POST', credentials: 'same-origin', headers: Object.assign(form ? {} : { 'Content-Type': 'application/json' }, { Accept: 'application/json', 'X-CSRF-Token': csrfTok(), 'X-Requested-With': 'XMLHttpRequest' }), body: form ? body : JSON.stringify(body) }); }
 catch (e) { throw new Error('Couldn’t reach Canvas. Check your internet and try again.'); }
 let data = null;
 try { const txt = (await r.text()).replace(/^while\(1\);/, ''); data = txt ? JSON.parse(txt) : null; } catch (e) {}
 if (r.ok) return data;
-const said = canvasSaid(data);
-const err = new Error(r.status === 401 ? 'Canvas logged you out. Log back in to Canvas, then try again.' : r.status === 403 ? 'Canvas didn’t allow this' + (said ? ': ' + said : '. It may be locked or closed.') : said ? 'Canvas said: ' + said : 'Canvas returned an error (' + r.status + '). Try again in a minute.');
-err.status = r.status;
+const said = canvasSaid(data), denied = r.status === 403 || (r.status === 401 && !!data && data.status === 'unauthorized');
+const err = new Error(denied ? 'Canvas didn’t allow this' + (said ? ': ' + said : '. It may be locked or closed.') : r.status === 401 ? 'Canvas logged you out. Log back in to Canvas, then try again.' : said ? 'Canvas said: ' + said : 'Canvas returned an error (' + r.status + '). Try again in a minute.');
+err.status = r.status; err.denied = denied;
 throw err;
 }
 function upFile(url, params, field, file, onp) {
@@ -1307,6 +1384,32 @@ return id;
 }
 const cssq = v => String(v).replace(/["\\]/g, '\\$&');
 const textHtml = t => String(t || '').trim().split(/\n\s*\n/).map(x => '<p>' + esc(x.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+// Editing a reply: links typed as web addresses stay clickable
+const linkText = s => { let o = '', i = 0; s.replace(/https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}]/g, (u, at) => { o += esc(s.slice(i, at)) + '<a href="' + esc(u) + '">' + esc(u) + '</a>'; i = at + u.length; return u; }); return o + esc(s.slice(i)); };
+const editHtml = t => String(t || '').trim().split(/\n\s*\n/).map(x => '<p>' + linkText(x.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+// A reply as plain text for the edit box, or null if it has things a plain box would lose (pictures, lists, bold, named links…)
+function htmlText(html) {
+let box;
+try { box = new DOMParser().parseFromString(String(html || ''), 'text/html').body; } catch (e) { return null; }
+if (!box) return '';
+let out = '', rich = false;
+const walk = n => {
+for (const c of n.childNodes) {
+if (rich) return;
+if (c.nodeType === 3) { out += c.nodeValue.replace(/[\s ]+/g, ' '); continue; }
+if (c.nodeType !== 1) continue;
+const tg = c.tagName, href = (c.getAttribute('href') || '').trim();
+if (tg === 'BR') out += '\n';
+else if (tg === 'P' || tg === 'DIV') { const gap = tg === 'P' ? '\n\n' : '\n'; out += gap; walk(c); out += gap; }
+else if (tg === 'SPAN' && /font-weight\s*:\s*(bold|[6-9]00)|font-style\s*:\s*italic|text-decoration[^;]*(underline|line-through)/i.test(c.getAttribute('style') || '')) rich = true;
+else if (tg === 'SPAN' || (tg === 'B' && /^docs-internal-guid/.test(c.id))) walk(c);
+else if (tg === 'A' && href && !c.children.length && c.textContent.trim() === href) out += href;
+else rich = true;
+}
+};
+walk(box);
+return rich ? null : out.split('\n').map(l => l.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 const wordCount = t => { const n = (String(t || '').trim().match(/\S+/g) || []).length; return n === 1 ? '1 word' : n + ' words'; };
 function sayToast(title, text) {
 const w = root.querySelector('.win');
@@ -1470,15 +1573,17 @@ const host = document.createElement('div');
 host.id = ID;
 host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
 const root = host.attachShadow({ mode: 'open' });
+const MODK = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '') ? '⌘' : 'Ctrl ';
 root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div class="win">
 <aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">${I.refresh.replace('width="18" height="18"', 'width="13" height="13"')}<span class="cul">Check for updates</span></button><button class="cupd" data-act="changelog" title="Every Classboard update">${I.hist.replace('width="18" height="18"', 'width="13" height="13"')}Changelog</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
 <main class="mn"><header class="hd"><h1></h1>
-<div class="omni"><span class="oi">${I.search}</span><input data-omni placeholder="Search Classboard, or go to study.ecology-study" autocomplete="off" spellcheck="false" aria-label="Search or go to"><span class="kbd">Ctrl K</span><div class="odrop" hidden></div></div><span class="upd"></span>
+<button type="button" class="omni" aria-label="Search Classboard"><span class="oi">${I.search}</span><span class="oph">Search</span><span class="kbd">${MODK}K</span></button><span class="upd"></span>
 <button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
 <div class="bnrs"></div>
 <div class="ubar zbar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Sync with the Classboard website</div><div class="sub">Your game saves, study progress and settings, the same here and on the site.</div></div>
 <button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
-<div class="ct"></div></main></div></div>`;
+<div class="ct"></div></main>
+<div class="spot" hidden><div class="spw" role="dialog" aria-label="Search Classboard"><label class="spbar"><span class="spi">${I.search}</span><input data-omni placeholder="Search Classboard" autocomplete="off" spellcheck="false" aria-label="Search Classboard"><span class="kbd">esc</span></label><div class="spres" role="listbox"></div></div></div></div></div>`;
 document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
@@ -2078,6 +2183,7 @@ loadAsg(key, true);
 t.step = ''; t.prog = 0; t.err = e.message || String(e); paint();
 }
 }
+let dqTimer = 0;
 function postAct(d) {
 const key = String(S.asg || ''), ck = String(S.cv || ''), to = d.to || 'top';
 const focus = sel => { const f = $(sel); if (f) { f.focus({ preventScroll: true }); if (f.matches('textarea,input[type=url]')) { const n = f.value.length; try { f.setSelectionRange(n, n); } catch (e) {} } } return f; };
@@ -2088,11 +2194,32 @@ else if (d.act === 'tinrm') { const t = tinOf(key); if (t.step === 'send') retur
 else if (d.act === 'tingo') tinGo(key);
 else if (d.act === 'tinno') { tinOf(key).step = ''; renderMain(true); focus('[data-act="tingo"]'); }
 else if (d.act === 'tinyes') tinSend(key);
-else if (d.act === 'drepopen') { S.drepOpen[ck] = String(d.en); renderMain(true); const f = focus(`[data-drep="${cssq(String(d.en))}"]`); if (f) f.scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
-else if (d.act === 'drepclose') { delete S.drepOpen[ck]; renderMain(true); }
+else if (d.act === 'drepopen') { const st = dui(ck); st.open = String(d.en); renderMain(true); const f = focus(`[data-drep="${cssq(String(d.en))}"]`); if (f) f.scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
+else if (d.act === 'drepclose') { dui(ck).open = ''; renderMain(true); }
 else if (d.act === 'drepgo') drepGo(to);
 else if (d.act === 'drepno') { drepOf(ck, to).step = ''; renderMain(true); focus(`[data-drep="${cssq(to)}"]`); }
 else if (d.act === 'drepyes') drepSend(to);
+else if (d.act === 'drepedit') {
+const st = dui(ck), v = (S.cvCache[ck] || {}).v, en = v && !v.err && findEntry(v.view, d.en);
+if (!en || htmlText(en.message) === null) return;
+st.edit = String(d.en); st.del = ''; deditOf(ck, en); renderMain(true);
+const f = focus(`[data-drep="e${cssq(String(d.en))}"]`); if (f) f.scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' });
+}
+else if (d.act === 'drepeditx') { const r = drepOf(ck, to); if (r.step === 'send') return; delete S.drep[ck + '|' + to]; draftKeep('rep:' + ck + '|' + to, null); dui(ck).edit = ''; renderMain(true); }
+else if (d.act === 'drepdel') { const st = dui(ck); st.del = String(d.en); st.delErr = ''; st.edit = ''; renderMain(true); focus('[data-act="drepdelno"]'); }
+else if (d.act === 'drepdelno') { const st = dui(ck); if (st.delBusy) return; st.del = ''; st.delErr = ''; renderMain(true); }
+else if (d.act === 'drepdelyes') drepDel();
+else if (d.act === 'dreplike') drepLike(String(d.en));
+else if (d.act === 'drepshut') { const sh = dui(ck).shut, id = String(d.en); if (sh[id]) delete sh[id]; else sh[id] = 1; renderMain(true); }
+else if (d.act === 'drepshutall') {
+const st = dui(ck), v = (S.cvCache[ck] || {}).v, tops = (v && !v.err && v.view || []).filter(e => countReps(e) > 0), shut = tops.length && tops.every(e => st.shut[e.id]);
+st.shut = {}; if (!shut) tops.forEach(e => { st.shut[e.id] = 1; }); renderMain(true);
+}
+else if (d.act === 'drepsort') { dui(ck).sort = d.s; renderMain(true); }
+else if (d.act === 'drepqx') { dui(ck).q = ''; renderMain(true); focus('[data-dq]'); }
+else if (d.act === 'drepreadall') drepReadAll();
+else if (d.act === 'drepsub') drepSub();
+else if (d.act === 'drepfrm') { const r = drepOf(ck, to); if (r.step === 'send') return; r.file = null; r.err = ''; renderMain(true); }
 }
 function vAsg() {
 const key = String(S.asg || ''), cid = key.split(':')[0], c = byId(cid), cache = S.asgCache[key];
@@ -2239,7 +2366,7 @@ function loadCv(key) {
 const [kind, cid, id] = cvParts(key), cb = '/api/v1/courses/' + cid, en = encodeURIComponent;
 S.cvCache[key] = { loading: true };
 let p;
-if (kind === 'disc' || kind === 'ann') p = Promise.all([api(cb + '/discussion_topics/' + en(id)), api(cb + '/discussion_topics/' + en(id) + '/view', 1).catch(e => ({ err: e.message || String(e) }))]).then(([t, v]) => ({ t, v: mergeNew(v) }));
+if (kind === 'disc' || kind === 'ann') p = loadDisc(cid, id);
 else if (kind === 'page') p = api(id === 'front_page' ? cb + '/front_page' : cb + '/pages/' + en(id)).then(pg => ({ pg }));
 else if (kind === 'quiz') p = Promise.all([api(cb + '/quizzes/' + en(id)), api(cb + '/quizzes/' + en(id) + '/submissions', 1).catch(() => null)]).then(([q, qs]) => ({ q, qs: (qs && qs.quiz_submissions) || [] }));
 else if (kind === 'file') p = api((cid ? cb : '/api/v1') + '/files/' + en(id)).then(f => ({ f }));
@@ -2298,37 +2425,103 @@ const x = S.work.find(w => w.type === 'planner_note' && String(w.pid) === String
 if (!x) return cvTop('') + `<div class="card">${empty('This note isn’t in your planner anymore.')}</div>`;
 return cvTop('') + cvHead(x.course, x.title, 'Planner note' + (x.due ? ' · ' + fmtDue(x.due) : ''), [status(x)], '') + `<div class="card">${x.details ? `<div class="ctx">${esc(x.details)}</div>` : empty('No details on this note.')}</div>`;
 }
+// Discussions and announcement comments, like on Canvas: reply to anyone, edit or delete your own, likes, new-reply
+// marks, subscribe, sort, search, collapse threads, a file on your reply, and group discussions (your group's copy).
+const dui = ck => S.dui[ck] || (S.dui[ck] = { open: '', edit: '', del: '', delErr: '', delBusy: false, q: '', sort: '', shut: {}, err: '', liking: {}, subBusy: false });
+const findEntry = (l, id) => { for (const e of l || []) { if (String(e.id) === String(id)) return e; const f = findEntry(e.replies, id); if (f) return f; } return null; };
+const countReps = en => (en.replies || []).reduce((n, r) => n + (r.deleted ? 0 : 1) + countReps(r), 0);
+const afileHtml = (f, cid) => `<a class="afile" href="${esc(f.url || '#')}" target="_blank" rel="noopener" data-cv="file:${cid || ''}:${Number(f.id)}">${I.file}<div class="grow"><div class="t">${esc(f.display_name || f.filename || 'File')}</div><div class="sub">${esc(fmtSize(f.size))}</div></div></a>`;
 function vDisc(c, kind, cache, fb) {
-const t = cache.t || {}, v = cache.v || {}, ann = kind === 'ann' || !!t.is_announcement, people = {}, ck = String(S.cv || '');
+const t = cache.t || {}, tp = cache.tp || t, v = cache.v || {}, ann = kind === 'ann' || !!t.is_announcement, people = {}, ck = String(S.cv || ''), st = dui(ck);
 (v.participants || []).forEach(p => { people[p.id] = p; });
-const canRep = isCanvas && !LIB && !t.locked && !t.locked_for_user && !t.group_category_id && !(t.permissions && t.permissions.reply === false);
-const dt = t.discussion_type || '', nest = depth => canRep && (dt === 'threaded' || (depth === 0 && dt !== 'not_threaded' && dt !== 'flat'));
-const open = S.drepOpen[ck];
-const entry = (en, depth) => {
-const kids = (en.replies || []).map(r => entry(r, depth + 1)).join(''), eid = String(en.id);
-if (en.deleted) return `<div class="dent${depth > 2 ? ' flat' : ''}"><div class="sub wrap">This reply was deleted.</div>${kids}</div>`;
-const p = people[en.user_id] || {}, name = p.display_name || en.user_name || 'Someone', here = nest(depth) && open === eid;
-const act = nest(depth) && !here ? `<div class="dact"><button class="lnk" data-act="drepopen" data-en="${esc(eid)}">Reply</button></div>` : '';
-return `<div class="dent${depth > 2 ? ' flat' : ''}${en._new && Date.now() - en._new < 4000 ? ' fresh' : ''}"><div class="cmt">${avHtml(name, p.avatar_image_url || p.avatar_url)}<div class="grow"><div class="t">${esc(name)} <span class="sub">${rel(en.created_at)}</span></div><div class="adesc">${cleanHtml(en.message)}</div>${act}</div></div>${here ? drepBox(ck, eid, 'Post reply', false) : ''}${kids}</div>`;
+const live = isCanvas && !LIB && !!cache.base, word = ann ? 'comment' : 'reply', words = ann ? 'comments' : 'replies';
+const canRep = live && !tp.locked && !tp.locked_for_user && !(tp.permissions && tp.permissions.reply === false);
+const nest = canRep && t.discussion_type !== 'flat';
+const meId = S.me && S.me.id != null ? String(S.me.id) : '', canEd = live && !!meId && !tp.locked && !tp.locked_for_user;
+const showRate = !!t.allow_rating, rate = live && showRate && !t.only_graders_can_rate, liked = v.entry_ratings || {};
+const tUrl = String(t.html_url || fb || '').split('#')[0], unread = cache.unread || new Set();
+const teach = new Set(c ? c.teachers || [] : []), authorId = t.author && t.author.id != null ? String(t.author.id) : '';
+const fileCid = cache.group ? '' : c ? c.id : '';
+const nameOf = en => { const p = people[en.user_id] || {}; return p.display_name || en.user_name || 'Someone'; };
+const entry = (en, depth, solo) => {
+const eid = String(en.id), n = depth === 0 && !solo ? countReps(en) : 0, shut = n > 0 && !!st.shut[eid];
+const kids = solo || shut ? '' : (en.replies || []).map(r => entry(r, depth + 1)).join('');
+const cls = `dent${depth > 2 ? ' flat' : ''}${en._new && Date.now() - en._new < 4000 ? ' fresh' : ''}`;
+const tog = n ? `<button class="lnk" data-act="drepshut" data-en="${esc(eid)}">${shut ? `Show ${n} ${n === 1 ? 'reply' : 'replies'}` : 'Hide replies'}</button>` : '';
+if (en.deleted) return `<div class="${cls}" data-did="${esc(eid)}"><div class="sub wrap ddel">This ${word} was deleted.${tog ? ' ' + tog : ''}</div>${kids}</div>`;
+const p = people[en.user_id] || {}, name = nameOf(en), mine = !!meId && String(en.user_id) === meId;
+const ed = canEd && mine && st.edit === eid, del = canEd && mine && st.del === eid, here = nest && st.open === eid;
+if (ed) deditOf(ck, en);
+const links = [];
+if (nest && !here && !ed) links.push(`<button class="lnk" data-act="drepopen" data-en="${esc(eid)}">Reply</button>`);
+if (showRate) {
+const on = !!liked[eid], cnt = en.rating_sum || 0;
+if (rate && !mine) links.push(`<button class="lnk dlike${on ? ' on' : ''}" data-act="dreplike" data-en="${esc(eid)}" aria-pressed="${on}" title="${on ? 'Unlike' : 'Like'}">${I.heart}<span>${cnt ? cnt : 'Like'}</span></button>`);
+else if (cnt) links.push(`<span class="dlike ro" title="${cnt} ${cnt === 1 ? 'like' : 'likes'}">${I.heart}<span>${cnt}</span></span>`);
+}
+if (canEd && mine && !ed && !del) {
+links.push(htmlText(en.message) !== null ? `<button class="lnk" data-act="drepedit" data-en="${esc(eid)}">Edit</button>`
+: tUrl ? `<a class="lnk" data-ext href="${esc(tUrl + (tUrl.includes('?') ? '&' : '?') + 'entry_id=' + encodeURIComponent(eid))}" target="_blank" rel="noopener" title="This one has pictures or formatting, so it opens in Canvas">Edit in Canvas</a>` : '');
+links.push(`<button class="lnk" data-act="drepdel" data-en="${esc(eid)}">Delete</button>`);
+}
+if (tog) links.push(tog);
+const atts = (Array.isArray(en.attachments) && en.attachments.length ? en.attachments : en.attachment ? [en.attachment] : []).map(f => afileHtml(f, fileCid)).join('');
+const tags = (teach.has(p.display_name) ? '<span class="chip ac">Teacher</span>' : '') + (!ann && authorId && String(en.user_id) === authorId ? '<span class="chip">Author</span>' : '') + (unread.has(eid) ? '<span class="chip wn dnew">New</span>' : '');
+const body = ed ? drepBox(ck, 'e' + eid, 'Save changes', ann) : `<div class="adesc">${cleanHtml(en.message)}</div>${atts ? `<div class="afiles">${atts}</div>` : ''}`;
+const dis = st.delBusy ? ' disabled' : '';
+const delBox = del ? `<div class="tconf"><div class="grow"><b>Delete this ${word}?</b><div class="sub wrap">You can’t undo this. Replies to it stay.</div>${st.delErr ? `<div class="terr">${esc(st.delErr)}</div>` : ''}</div><div class="tbtns"><button class="btn" data-act="drepdelno"${dis}>Cancel</button><button class="btn dbad" data-act="drepdelyes"${dis}>${st.delBusy ? 'Deleting…' : 'Delete'}</button></div></div>` : '';
+return `<div class="${cls}" data-did="${esc(eid)}"${unread.has(eid) ? ` data-unread="${esc(eid)}"` : ''}><div class="cmt">${avHtml(name, p.avatar_image_url || p.avatar_url)}<div class="grow"><div class="t">${esc(name)}${tags} <span class="sub">${rel(en.created_at)}${en.editor_id || en._edited ? ' · edited' : ''}</span></div>${body}${delBox}${links.length && !del && !ed ? `<div class="dact">${links.join('')}</div>` : ''}</div></div>${here ? drepBox(ck, eid, 'Post reply', false, name) : ''}${kids}</div>`;
 };
-const list = v.err ? `<div class="sub wrap">${/\(403\)/.test(v.err) ? 'Post your own reply first, then you can see what your classmates wrote.' : 'Couldn’t load the replies.'}</div>`
-: (v.view || []).length ? `<div class="dents">${v.view.map(en => entry(en, 0)).join('')}</div>` : empty(ann ? 'No comments yet.' : 'No replies yet.');
-const n = t.discussion_subentry_count || 0, a = t.assignment || null, who = (t.author && t.author.display_name) || t.user_name || '', url = t.html_url || fb;
+const all = [];
+const walk = (l, d) => (l || []).forEach(e => { all.push([e, d]); walk(e.replies, d + 1); });
+if (!v.err) walk(v.view, 0);
+const total = all.filter(x => !x[0].deleted).length, q = st.q.trim().toLowerCase();
+const sorts = [['old', 'Oldest'], ['new', 'Newest']].concat(showRate ? [['liked', 'Most liked']] : []);
+const sort = sorts.some(x => x[0] === st.sort) ? st.sort : showRate && t.sort_by_rating ? 'liked' : 'old';
+const when = e => +new Date(e.created_at) || 0;
+const tops = (v.view || []).slice().sort(sort === 'new' ? (x, y) => when(y) - when(x) : sort === 'liked' ? (x, y) => (y.rating_sum || 0) - (x.rating_sum || 0) || when(x) - when(y) : (x, y) => when(x) - when(y));
+const withKids = tops.filter(e => countReps(e) > 0), allShut = withKids.length > 0 && withKids.every(e => st.shut[e.id]);
+let list;
+if (v.err === 'nogroup') list = `<div class="sub wrap">You’re not in a group for this discussion yet, so it only opens in Canvas.</div>`;
+else if (v.err) list = `<div class="sub wrap">${/\(403\)/.test(v.err) ? 'Post your own reply first, then you can see what your classmates wrote.' : 'Couldn’t load the replies.'}</div>`;
+else if (q) { const hits = all.filter(([e]) => !e.deleted && (plain(e.message).toLowerCase().includes(q) || nameOf(e).toLowerCase().includes(q))); list = hits.length ? `<div class="sub dqn">${hits.length} ${hits.length === 1 ? 'match' : 'matches'}</div><div class="dents">${hits.map(([e]) => entry(e, 0, true)).join('')}</div>` : empty('Nothing matches “' + esc(st.q.trim()) + '”.'); }
+else list = tops.length ? `<div class="dents">${tops.map(e => entry(e, 0)).join('')}</div>` : empty(ann ? 'No comments yet.' : 'No replies yet.');
+const tools = total > 1 || q ? `<div class="dtools"><div class="dsrch">${I.search}<input class="tinp sm" data-dq data-keep="dq" placeholder="Search ${words}" value="${esc(st.q)}">${st.q ? `<button class="ib bx" data-act="drepqx" title="Clear">${I.x}</button>` : ''}</div>
+<div class="seg mini">${sorts.map(([k, l]) => `<button data-act="drepsort" data-s="${k}"${k === sort ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
+${withKids.length && !q ? `<button class="lnk" data-act="drepshutall">${allShut ? 'Expand all' : 'Collapse all'}</button>` : ''}${unread.size ? `<span class="dnewall"><span class="chip wn" data-dnewn>${unread.size} new</span><button class="lnk" data-act="drepreadall">Mark all as read</button></span>` : ''}</div>` : '';
+const n = tp.discussion_subentry_count || 0, a = t.assignment || null, who = (t.author && t.author.display_name) || t.user_name || '', url = t.html_url || fb;
 const chips = [];
 if (t.pinned) chips.push(['', 'Pinned']);
 if (a) chips.push(['ac', 'Graded']);
-if (t.locked) chips.push(['', 'Closed for replies']);
-const facts = a ? `<div class="card asgfacts">${cvFact('Due', a.due_at ? fmtDue(a.due_at) : 'No due date', a.due_at ? rel(a.due_at) : '')}${cvFact('Points', a.points_possible ? fmtNum(a.points_possible) : '—', '')}${cvFact('Replies', String(n), t.unread_count ? t.unread_count + ' new' : '')}</div>` : '';
-const files = (t.attachments || []).map(f => `<a class="afile" href="${esc(f.url || '#')}" target="_blank" rel="noopener" data-cv="file:${c ? c.id : ''}:${Number(f.id)}">${I.file}<div class="grow"><div class="t">${esc(f.display_name || 'File')}</div><div class="sub">${esc(fmtSize(f.size))}</div></div></a>`).join('');
+if (cache.group) chips.push(['', 'Group: ' + esc(cache.group)]);
+if (tp.locked) chips.push(['', 'Closed for replies']);
+const facts = a ? `<div class="card asgfacts">${cvFact('Due', a.due_at ? fmtDue(a.due_at) : 'No due date', a.due_at ? rel(a.due_at) : '')}${cvFact('Points', a.points_possible ? fmtNum(a.points_possible) : '—', '')}${cvFact('Replies', String(n), unread.size ? unread.size + ' new' : '')}</div>` : '';
+const files = (t.attachments || []).map(f => afileHtml(f, c ? c.id : '')).join('');
 const grade = a && c ? `<button class="btn" data-asg="${c.id}:${Number(t.assignment_id || a.id)}">Grade & comments</button>` : '';
+const sub = live && !ann && typeof tp.subscribed === 'boolean' ? `<button class="btn dsub${tp.subscribed ? ' on' : ''}" data-act="drepsub" aria-pressed="${tp.subscribed}"${st.subBusy ? ' disabled' : ''} title="${tp.subscribed ? 'Canvas tells you about new replies. Click to stop.' : 'Get a Canvas notification for new replies'}">${I.bell}${tp.subscribed ? 'Subscribed' : 'Subscribe'}</button>` : '';
 const reply = canRep ? drepBox(ck, 'top', ann ? 'Post comment' : 'Post reply', ann)
-: t.group_category_id && !t.locked && !t.locked_for_user && url ? `<a class="btn pri" data-ext href="${esc(url)}" target="_blank" rel="noopener">${ann ? 'Comment' : 'Reply'} in Canvas ${I.ext}</a>` : '';
-return cvTop(url, grade) + cvHead(c, t.title || (ann ? 'Announcement' : 'Discussion'), (ann ? 'Announcement' : 'Discussion') + (who ? ' · ' + esc(who) : '') + (t.posted_at ? ' · ' + rel(t.posted_at) : ''), chips, '') + facts + cvLock(t)
+: !cache.base && t.group_category_id && !t.locked && url ? `<a class="btn pri" data-ext href="${esc(url)}" target="_blank" rel="noopener">${ann ? 'Comment' : 'Reply'} in Canvas ${I.ext}</a>` : '';
+setTimeout(discWatch, 0);
+return cvTop(url, sub + grade) + cvHead(c, t.title || (ann ? 'Announcement' : 'Discussion'), (ann ? 'Announcement' : 'Discussion') + (who ? ' · ' + esc(who) : '') + (t.posted_at ? ' · ' + rel(t.posted_at) : ''), chips, '') + facts + cvLock(t)
 + `<div class="card">${t.message ? `<div class="adesc">${cleanHtml(t.message)}</div>` : empty('No message.')}${files ? `<div class="afiles">${files}</div>` : ''}</div>`
-+ `<div class="card"><h2>${ann ? 'Comments' : 'Replies'}<span>${n}</span></h2>${list}${reply ? `<div class="dreply">${reply}</div>` : ''}</div>`;
++ `<div class="card"><h2>${ann ? 'Comments' : 'Replies'}<span>${n}</span></h2>${st.err ? `<div class="terr derr">${esc(st.err)}</div>` : ''}${tools}${list}${reply ? `<div class="dreply">${reply}</div>` : ''}</div>`;
 }
-// Replying from Classboard: a box under the discussion, or under one reply, with a "Post this?" step first.
-const findEntry = (l, id) => { for (const e of l || []) { if (String(e.id) === String(id)) return e; const f = findEntry(e.replies, id); if (f) return f; } return null; };
+// Where this discussion's replies live: the course, or your group's copy of a group discussion
+const discGroup = t => api('/api/v1/users/self/groups?per_page=100', 3).then(gs => {
+const g = (gs || []).find(x => String(x.group_category_id) === String(t.group_category_id)), ch = g && (t.group_topic_children || []).find(x => String(x.group_id) === String(g.id));
+return ch ? { base: '/api/v1/groups/' + Number(g.id) + '/discussion_topics/' + Number(ch.id), name: g.name || 'Your group' } : null;
+}).catch(() => null);
+function loadDisc(cid, id) {
+const b0 = '/api/v1/courses/' + Number(cid) + '/discussion_topics/' + Number(id), view = b => api(b + '/view', 1).catch(e => ({ err: e.message || String(e) }));
+return Promise.all([api(b0), view(b0)]).then(([t, v]) => !t.group_category_id ? { t, tp: t, v, base: b0, group: '' }
+: discGroup(t).then(g => g ? Promise.all([view(g.base), api(g.base).catch(() => t)]).then(([gv, gt]) => ({ t, tp: gt, v: gv, base: g.base, group: g.name })) : { t, tp: t, v: { err: 'nogroup' }, base: '', group: '' }))
+.then(r => {
+r.v = mergeNew(r.v);
+r.unread = new Set((r.v && !r.v.err && Array.isArray(r.v.unread_entries) ? r.v.unread_entries : []).map(String));
+if (r.base && isCanvas && !LIB) apiSend(r.base + '/read', {}, 'PUT').catch(() => {});
+return r;
+});
+}
 function mergeNew(v) {
 if (!v || v.err || !Array.isArray(v.new_entries) || !v.new_entries.length) return v;
 const view = Array.isArray(v.view) ? v.view : (v.view = []);
@@ -2339,50 +2532,141 @@ if (p) (p.replies = p.replies || []).push(e); else view.push(e);
 });
 return v;
 }
-const drepOf = (ck, to) => { const k = ck + '|' + to; if (!S.drep[k]) { const d = draftsAll()['rep:' + k] || {}; S.drep[k] = { text: d.text || '', step: '', err: '' }; } return S.drep[k]; };
-function drepBox(ck, to, label, ann) {
-const r = drepOf(ck, to), busy = r.step === 'send', top = to === 'top', q = esc(to);
-const act = r.step === 'confirm' ? `<div class="tconf"><div class="grow"><b>Post this ${ann ? 'comment' : 'reply'}?</b><div class="sub wrap">Everyone in the class can see it.</div></div><div class="tbtns"><button class="btn" data-act="drepno" data-to="${q}">Cancel</button><button class="btn pri" data-act="drepyes" data-to="${q}">Post it</button></div></div>`
-: busy ? `<div class="tsend"><div class="tbar run"><i></i></div><div class="sub">Posting…</div></div>`
-: `<div class="tbtns">${top ? '' : `<button class="btn" data-act="drepclose" data-to="${q}">Cancel</button>`}<button class="btn pri" data-act="drepgo" data-to="${q}">${I.send} ${label}</button></div>`;
-return `<div class="dbox${top ? '' : ' inl'}"><textarea class="tinp" rows="${top ? 4 : 3}" data-drep="${q}" data-keep="drep-${q}" placeholder="${ann ? 'Write a comment' : 'Write a reply'}"${busy ? ' disabled' : ''}>${esc(r.text)}</textarea>${r.err ? `<div class="terr">${esc(r.err)}</div>` : ''}${act}</div>`;
+// New replies stop being "New" once they've been on screen for a moment (Canvas does the same)
+let dObs = null;
+function discWatch() {
+if (dObs) { dObs.disconnect(); dObs = null; }
+const ck = String(S.cv || ''), cache = S.cvCache[ck];
+if (S.view !== 'cpage' || !cache || !cache.base || !cache.unread || !cache.unread.size || typeof IntersectionObserver !== 'function') return;
+dObs = new IntersectionObserver(list => list.forEach(x => {
+if (!x.isIntersecting) return;
+const el = x.target;
+dObs.unobserve(el);
+setTimeout(() => discSeen(ck, el), 1500);
+}), { threshold: 0.2 });
+root.querySelectorAll('.dent[data-unread]').forEach(el => dObs.observe(el));
+}
+function discSeen(ck, el) {
+const cache = S.cvCache[ck], id = el.dataset.unread;
+if (!el.isConnected || !cache || !cache.unread || !cache.unread.has(id)) return;
+cache.unread.delete(id);
+el.removeAttribute('data-unread');
+const ch = el.querySelector(':scope > .cmt .dnew'); if (ch) ch.classList.add('gone');
+const nn = root.querySelector('[data-dnewn]');
+if (nn) { if (cache.unread.size) nn.textContent = cache.unread.size + ' new'; else nn.closest('.dnewall').remove(); }
+apiSend(cache.base + '/entries/' + Number(id) + '/read', {}, 'PUT').catch(() => {});
+}
+const drepOf = (ck, to) => { const k = ck + '|' + to; if (!S.drep[k]) { const d = draftsAll()['rep:' + k] || {}; S.drep[k] = { text: d.text || '', step: '', err: '', file: null }; } return S.drep[k]; };
+// the edit box starts with your reply as it is now (or what you were typing last time)
+const deditOf = (ck, en) => { const k = ck + '|e' + en.id; if (!S.drep[k]) { const txt = htmlText(en.message) || '', d = draftsAll()['rep:' + k]; S.drep[k] = { text: d && d.text ? d.text : txt, step: '', err: '', file: null, orig: txt }; } return S.drep[k]; };
+function drepBox(ck, to, label, ann, who) {
+const r = drepOf(ck, to), busy = r.step === 'send', top = to === 'top', ed = /^e\d/.test(to), q = esc(to), word = ann ? 'comment' : 'reply';
+const cache = S.cvCache[ck] || {}, tp = cache.tp || cache.t || {}, canAtt = !ed && !!(tp.permissions && tp.permissions.attach);
+const file = canAtt && r.file ? `<div class="tfile">${I.file}<div class="grow"><div class="t">${esc(r.file.name)}</div><div class="sub">${esc(fmtSize(r.file.size) || '0 KB')}</div></div>${busy ? '' : `<button class="ib" data-act="drepfrm" data-to="${q}" title="Remove">${I.x}</button>`}</div>` : '';
+const att = canAtt && !r.file && !busy && r.step !== 'confirm' ? `<label class="btn datt" title="Attach a file">${I.file}Attach<input type="file" data-dfile="${q}"></label>` : '';
+const act = r.step === 'confirm' ? `<div class="tconf"><div class="grow"><b>${ed ? 'Save your changes?' : `Post this ${word}?`}</b><div class="sub wrap">${ed ? 'Everyone in the class sees the new version.' : 'Everyone in the class can see it.'}</div></div><div class="tbtns"><button class="btn" data-act="drepno" data-to="${q}">Cancel</button><button class="btn pri" data-act="drepyes" data-to="${q}">${ed ? 'Save it' : 'Post it'}</button></div></div>`
+: busy ? `<div class="tsend"><div class="tbar run"><i></i></div><div class="sub">${ed ? 'Saving…' : r.file ? 'Posting with your file…' : 'Posting…'}</div></div>`
+: `<div class="tbtns">${att}${top ? '' : `<button class="btn" data-act="${ed ? 'drepeditx' : 'drepclose'}" data-to="${q}">Cancel</button>`}<button class="btn pri" data-act="drepgo" data-to="${q}">${ed ? I.tick : I.send} ${label}</button></div>`;
+const ph = ed ? 'Edit your ' + word : who ? 'Reply to ' + who : ann ? 'Write a comment' : 'Write a reply';
+return `<div class="dbox${top ? '' : ed ? ' ed' : ' inl'}"><textarea class="tinp" rows="${top || ed ? 4 : 3}" data-drep="${q}" data-keep="drep-${q}" placeholder="${esc(ph)}"${busy ? ' disabled' : ''}>${esc(r.text)}</textarea>${file}${r.err ? `<div class="terr">${esc(r.err)}</div>` : ''}${act}</div>`;
 }
 function drepGo(to) {
-const r = drepOf(String(S.cv || ''), to);
+const ck = String(S.cv || ''), r = drepOf(ck, to);
 if (r.step === 'send') return;
+if (/^e\d/.test(to) && r.orig != null && r.text.trim() === r.orig.trim()) { delete S.drep[ck + '|' + to]; draftKeep('rep:' + ck + '|' + to, null); dui(ck).edit = ''; renderMain(true); return; }
 r.err = r.text.trim() ? '' : 'Write something first.';
 r.step = r.err ? '' : 'confirm';
 renderMain(true);
 const f = $(r.step === 'confirm' ? `[data-act="drepyes"][data-to="${cssq(to)}"]` : `[data-drep="${cssq(to)}"]`);
 if (f) { f.focus({ preventScroll: true }); (f.closest('.tconf') || f).scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
 }
+const formOf = (fields, file) => { const fd = new FormData(); Object.keys(fields).forEach(k => fd.append(k, fields[k])); if (file) fd.append('attachment', file, file.name); return fd; };
 async function drepSend(to) {
-const ck = String(S.cv || ''), r = drepOf(ck, to), [kind, cid, tid] = cvParts(ck);
-if (r.step !== 'confirm') return;
+const ck = String(S.cv || ''), r = drepOf(ck, to), kind = cvParts(ck)[0], cache = S.cvCache[ck], st = dui(ck), ed = /^e\d/.test(to), eid = ed ? to.slice(1) : '';
+if (r.step !== 'confirm' || !cache || !cache.base) return;
 const paint = () => { if (S.view === 'cpage' && S.cv === ck) renderMain(true); };
+const v = cache.v && !cache.v.err ? cache.v : null, tp = cache.tp || cache.t || {}, ann = kind === 'ann';
 r.step = 'send'; r.err = ''; paint();
 try {
-const html = textHtml(r.text), base = '/api/v1/courses/' + Number(cid) + '/discussion_topics/' + Number(tid) + '/entries';
-const en = await apiSend(to === 'top' ? base : base + '/' + Number(to) + '/replies', { message: html });
-S.drep[ck + '|' + to] = { text: '', step: '', err: '' };
+const base = cache.base + '/entries';
+if (ed) {
+const html = editHtml(r.text), res = await apiSend(base + '/' + Number(eid), { message: html }, 'PUT');
+delete S.drep[ck + '|' + to]; draftKeep('rep:' + ck + '|' + to, null); st.edit = '';
+const e = v && findEntry(v.view, eid);
+if (e) Object.assign(e, { message: (res && res.message) || html, _edited: true, _new: Date.now() }); else delete S.cvCache[ck];
+sayToast(ann ? 'Comment updated' : 'Reply updated', 'Your class sees the new version.');
+} else {
+let target = to;
+// in discussions without threads, a reply to a reply goes into the same thread (like Canvas)
+if (to !== 'top' && v && (cache.t || {}).discussion_type !== 'threaded') { const top = (v.view || []).find(x => String(x.id) === String(to) || findEntry(x.replies, to)); if (top) target = String(top.id); }
+const html = textHtml(r.text), url = target === 'top' ? base : base + '/' + Number(target) + '/replies';
+const res = await apiSend(url, r.file ? formOf({ message: html }, r.file) : { message: html });
+S.drep[ck + '|' + to] = { text: '', step: '', err: '', file: null };
 draftKeep('rep:' + ck + '|' + to, null);
-if (to !== 'top') delete S.drepOpen[ck];
-const cache = S.cvCache[ck], v = cache && cache.v;
-if (v && !v.err) {
+if (to !== 'top') st.open = '';
+if (v) {
 const me = S.me || {};
 if (me.id != null && !(v.participants || []).some(p => String(p.id) === String(me.id))) (v.participants = v.participants || []).push({ id: me.id, display_name: me.short_name || me.name || 'You', avatar_image_url: me.avatar_url });
-const e = Object.assign({ user_id: me.id, created_at: new Date().toISOString(), message: html }, en || {}, { replies: [], _new: Date.now() });
-const p = to !== 'top' && findEntry(v.view, to);
+const e = Object.assign({ user_id: me.id, created_at: new Date().toISOString(), message: html }, res || {}, { replies: [], _new: Date.now() });
+const p = target !== 'top' && findEntry(v.view, target);
 if (p) (p.replies = p.replies || []).push(e); else (v.view = v.view || []).push(e);
-if (cache.t) cache.t.discussion_subentry_count = (cache.t.discussion_subentry_count || 0) + 1;
+if (target !== 'top') delete st.shut[target];
+tp.discussion_subentry_count = (tp.discussion_subentry_count || 0) + 1;
+if (tp.subscribed === false && !ann) tp.subscribed = true;
+st.q = '';
 } else delete S.cvCache[ck];
-sayToast(kind === 'ann' ? 'Comment posted' : 'Reply posted', 'Your class can see it now.');
+sayToast(ann ? 'Comment posted' : 'Reply posted', 'Your class can see it now.');
+}
 paint();
 const fresh = S.view === 'cpage' && S.cv === ck && $('.dent.fresh');
 if (fresh) fresh.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' });
 } catch (e) {
-r.step = ''; r.err = e.message || String(e); paint();
+r.step = ''; r.err = ed && e.denied ? 'Canvas didn’t let you edit this. Your teacher may have turned off editing replies in this class.' : e.message || String(e); paint();
 }
+}
+async function drepDel() {
+const ck = String(S.cv || ''), cache = S.cvCache[ck], st = dui(ck), id = st.del, ann = cvParts(ck)[0] === 'ann';
+if (!id || st.delBusy || !cache || !cache.base) return;
+const paint = () => { if (S.view === 'cpage' && S.cv === ck) renderMain(true); };
+st.delBusy = true; st.delErr = ''; paint();
+try {
+await apiSend(cache.base + '/entries/' + Number(id), {}, 'DELETE');
+const v = cache.v, e = v && !v.err && findEntry(v.view, id), tp = cache.tp || cache.t || {};
+if (e) { e.deleted = true; e.message = ''; } else delete S.cvCache[ck];
+if (tp.discussion_subentry_count) tp.discussion_subentry_count--;
+st.del = '';
+sayToast(ann ? 'Comment deleted' : 'Reply deleted', '');
+} catch (e) {
+st.delErr = e.denied ? 'Canvas didn’t let you delete this. Your teacher may have turned off deleting replies in this class.' : e.message || String(e);
+}
+st.delBusy = false; paint();
+}
+async function drepLike(id) {
+const ck = String(S.cv || ''), cache = S.cvCache[ck], st = dui(ck), v = cache && cache.v, e = v && !v.err && findEntry(v.view, id);
+if (!e || !cache.base || st.liking[id]) return;
+const mine = v.entry_ratings = v.entry_ratings || {}, on = !mine[id];
+const flip = x => { mine[id] = x ? 1 : 0; e.rating_sum = Math.max(0, (e.rating_sum || 0) + (x ? 1 : -1)); e.rating_count = Math.max(0, (e.rating_count || 0) + (x ? 1 : -1)); };
+flip(on); st.liking[id] = 1; st.err = ''; renderMain(true);
+try { await apiSend(cache.base + '/entries/' + Number(id) + '/rating', { rating: on ? 1 : 0 }); }
+catch (er) { flip(!on); st.err = 'Couldn’t ' + (on ? 'like' : 'unlike') + ' that. ' + (er.message || er); if (S.view === 'cpage' && S.cv === ck) renderMain(true); }
+delete st.liking[id];
+}
+async function drepReadAll() {
+const ck = String(S.cv || ''), cache = S.cvCache[ck], st = dui(ck);
+if (!cache || !cache.base || !cache.unread || !cache.unread.size) return;
+const was = new Set(cache.unread), tp = cache.tp || cache.t || {}, n = tp.unread_count;
+cache.unread.clear(); tp.unread_count = 0; st.err = ''; renderMain(true);
+try { await apiSend(cache.base + '/read_all', {}, 'PUT'); }
+catch (er) { cache.unread = was; tp.unread_count = n; st.err = 'Couldn’t mark them as read. ' + (er.message || er); if (S.view === 'cpage' && S.cv === ck) renderMain(true); }
+}
+async function drepSub() {
+const ck = String(S.cv || ''), cache = S.cvCache[ck], st = dui(ck), tp = cache && (cache.tp || cache.t);
+if (!tp || !cache.base || st.subBusy) return;
+const on = !tp.subscribed, paint = () => { if (S.view === 'cpage' && S.cv === ck) renderMain(true); };
+tp.subscribed = on; st.subBusy = true; st.err = ''; paint();
+try { await apiSend(cache.base + '/subscribed', {}, on ? 'PUT' : 'DELETE'); sayToast(on ? 'Subscribed' : 'Unsubscribed', on ? 'Canvas will tell you about new replies.' : 'No more alerts for new replies.'); }
+catch (er) { tp.subscribed = !on; st.err = 'Couldn’t ' + (on ? 'subscribe' : 'unsubscribe') + '. ' + (er.message || er); }
+st.subBusy = false; paint();
 }
 function vQuiz(c, cache, fb) {
 const q = cache.q || {}, pp = q.points_possible, now = Date.now(), url = q.html_url || fb;
@@ -3951,7 +4235,7 @@ $('.bd').style.setProperty('--ac', !S.draft && hexOk(P.accent) ? P.accent : hexO
 const nm = !s.name || /^class dash$/i.test(s.name) ? 'Classboard' : s.name;
 $('.brand .logo').innerHTML = I[s.icon] || I.board;
 $('.bname').textContent = nm;
-$('[data-omni]').placeholder = 'Search';
+$('[data-omni]').placeholder = LIB ? 'Search games and study' : 'Search Classboard';
 paintBanners();
 }
 function loadSite() {
@@ -5052,6 +5336,79 @@ ${tog('recent', 'Show "Jump back in"', 'Your recently played games at the top of
 <button type="button" class="btn" data-act="preset">${S.resetArm ? 'Click again to reset everything' : 'Reset all settings'}</button>
 <span class="amsg ${m ? m.cls : ''}">${m ? esc(m.text) : ''}</span></div></div>`;
 }
+// ---- Everything in your classes for search: every assignment, quiz, discussion, announcement, page, file and module.
+// Loaded the first time you open search on Canvas, kept for this tab only (sessionStorage, never synced), refreshed after 15 minutes.
+const SIDX_KEY = 'classdash_sidx', SIDX_AGE = 15 * 6e4;
+let SIDX = null, SIDX_NEW = null;
+const sidxMe = () => S.me && S.me.id != null ? String(S.me.id) + '@' + location.host : '';
+function sidxCur() {
+if (!SIDX) { try { const j = JSON.parse(sessionStorage.getItem(SIDX_KEY) || 'null'); if (j && Array.isArray(j.items)) SIDX = j; } catch (e) {} }
+return SIDX && SIDX.me === sidxMe() ? SIDX : null;
+}
+function sidxDrop() { SIDX = null; try { sessionStorage.removeItem(SIDX_KEY); } catch (e) {} }
+async function spotIndex() {
+if (!isCanvas || LIB || SIDX_NEW || !S.courses.length || !sidxMe()) return;
+const cur = sidxCur();
+if (cur && Date.now() - cur.at < SIDX_AGE) return;
+const run = SIDX_NEW = { me: sidxMe(), at: Date.now(), items: [], done: 0, total: S.courses.length };
+const one = async c => {
+const got = (path, n) => api('/api/v1/courses/' + c.id + path, n || 4).then(x => Array.isArray(x) ? x : []).catch(() => []);
+const [asg, topics, anns, pages, quizzes, files, mods] = await Promise.all([got('/assignments?per_page=100&include[]=submission&order_by=due_at', 6), got('/discussion_topics?per_page=100'),
+got('/discussion_topics?only_announcements=true&per_page=100', 2), got('/pages?per_page=100&sort=title'), got('/quizzes?per_page=100'), got('/files?per_page=100&sort=updated_at&order=desc', 3), got('/modules?include[]=items&per_page=50')]);
+const out = [], seenA = new Set(), seenQ = new Set(), seenD = new Set();
+asg.forEach(a => {
+const sb = a.submission || {}, done = !!(sb.submitted_at || sb.workflow_state === 'graded' || sb.excused), q = a.quiz_id && !a.discussion_topic;
+const g = sb.score != null ? fmtNum(sb.score) + (a.points_possible ? '/' + fmtNum(a.points_possible) : '') : '';
+seenA.add(String(a.id)); if (a.quiz_id) seenQ.add(String(a.quiz_id)); if (a.discussion_topic) seenD.add(String(a.discussion_topic.id));
+out.push({ t: q ? 'q' : 'a', n: a.name, c: c.id, i: String(q ? a.quiz_id : a.id), u: a.html_url, d: a.due_at || '', x: sb.missing ? 'Missing' : done ? 'Done' : '', g });
+});
+quizzes.forEach(z => { if (!seenQ.has(String(z.id))) out.push({ t: 'q', n: z.title, c: c.id, i: String(z.id), u: z.html_url, d: z.due_at || '' }); });
+topics.forEach(t => { if (!seenD.has(String(t.id)) && !(t.assignment_id && seenA.has(String(t.assignment_id)))) out.push({ t: 'd', n: t.title, c: c.id, i: String(t.id), u: t.html_url, d: t.last_reply_at || t.posted_at || '' }); });
+anns.forEach(t => out.push({ t: 'n', n: t.title, c: c.id, i: String(t.id), u: t.html_url, d: t.posted_at || '' }));
+pages.forEach(pg => out.push({ t: 'p', n: pg.title, c: c.id, i: pg.url, u: pg.html_url, d: pg.updated_at || '' }));
+files.forEach(f => out.push({ t: 'f', n: f.display_name || f.filename, c: c.id, i: String(f.id), u: '', d: f.updated_at || '' }));
+mods.forEach(m => {
+out.push({ t: 'm', n: m.name, c: c.id, i: String(m.id), u: '', d: '' });
+(m.items || []).forEach(it => { if (/^(ExternalUrl|ExternalTool)$/.test(it.type)) out.push({ t: 'l', n: it.title, c: c.id, i: String(it.id), u: it.html_url || it.external_url || '', d: '', m: m.name }); });
+});
+run.items.push(...out.filter(x => x.n));
+run.done++;
+if (!$('.spot').hidden) paintOmni();
+};
+const list = S.courses.slice();
+await Promise.all([0, 1].map(async () => { while (list.length) await one(list.shift()); }));
+if (SIDX_NEW !== run) return;
+SIDX_NEW = null;
+SIDX = { me: run.me, at: run.at, items: run.items };
+try { sessionStorage.setItem(SIDX_KEY, JSON.stringify(SIDX)); } catch (e) {}
+if (!$('.spot').hidden) paintOmni();
+}
+// what each kind of class thing is called in search, which page opens it, and how high it ranks
+const SIDX_KIND = { a: ['Assignment', I.check], q: ['Quiz', I.quiz], d: ['Discussion', I.talk], n: ['Announcement', I.news], p: ['Canvas page', I.doc], f: ['File', I.file], m: ['Module', I.folder], l: ['Link', I.link] };
+function sidxItems() {
+const src = SIDX_NEW && (!sidxCur() || SIDX_NEW.items.length > sidxCur().items.length) ? SIDX_NEW : sidxCur();
+if (!src) return [];
+const have = new Set(S.work.filter(x => x.course && x.aid).map(x => x.course.id + ':a:' + x.aid).concat(S.work.filter(x => x.course && x.type === 'quiz' && x.pid).map(x => x.course.id + ':q:' + x.pid)).concat(S.ann.filter(a => a.course).map(a => a.course.id + ':n:' + a.id)));
+const now = Date.now();
+return src.items.filter(x => !have.has(x.c + ':' + x.t + ':' + x.i)).map(x => {
+const c = byId(x.c), k = SIDX_KIND[x.t] || SIDX_KIND.a, due = x.d ? new Date(x.d) : null, soon = due && due > now && due - now < 14 * DAY;
+const when = (x.t === 'a' || x.t === 'q') && due ? 'due ' + due.toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+const kind = [k[0] + (x.x === 'Done' && x.t !== 'q' ? ' · done' : ''), c ? c.name : '', x.m || '', x.g || x.x || when].filter(Boolean).join(' · ');
+const w = x.t === 'a' || x.t === 'q' ? (soon && x.x !== 'Done' ? 14 : due && due > now ? 9 : 4) : x.t === 'd' || x.t === 'n' ? 3 : 1;
+const key = x.c + ':' + x.i, open = x.t === 'a' ? () => openAsg(key, x.u) : x.t === 'm' ? () => openCourse(x.c, 'modules')
+: () => openCv({ q: 'quiz', d: 'disc', n: 'ann', p: 'page', f: 'file', l: 'item' }[x.t] + ':' + key, x.u || undefined);
+return { kind, name: x.n, icon: k[1], color: c ? c.color : '', w, open };
+});
+}
+// every setting on the Settings page, found by its name; opening one scrolls to it and lights it up
+let SET_NAMES = null;
+function setItems() {
+if (!SET_NAMES) { try { SET_NAMES = [...new DOMParser().parseFromString(vSettings(), 'text/html').querySelectorAll('.srow .t, .stog .t')].map(el => el.textContent.trim()).filter(Boolean); } catch (e) { SET_NAMES = []; } }
+return SET_NAMES.map(name => ({ kind: 'Setting', name, icon: I.gear, w: 6, open: () => {
+go('settings');
+setTimeout(() => { const el = [...root.querySelectorAll('.srow .t, .stog .t')].find(x => x.textContent.trim() === name), r = el && el.closest('.srow,.stog'); if (r) { r.scrollIntoView({ block: 'center', behavior: P.motion ? 'smooth' : 'auto' }); r.classList.add('sflash'); setTimeout(() => r.classList.remove('sflash'), 2200); } }, 80);
+} }));
+}
 function omniItems() {
 const out = shownNav().map(([v, label, icon]) => ({ kind: 'Page', name: label, addr: v, icon, w: 40, open: () => go(v) }));
 out.push({ kind: 'Page', name: 'Settings', addr: 'settings', icon: I.gear, w: 35, open: () => go('settings') });
@@ -5069,7 +5426,18 @@ S.courses.forEach(c => out.push({ kind: 'Class', name: c.name, addr: 'classes.' 
 open: () => openCourse(c.id) }));
 S.work.forEach(x => x.url && out.push({ kind: (x.done || x.submitted ? 'Done · ' : 'Assignment · ') + x.courseName, name: x.title, icon: I.check, w: x.open ? 10 : 0,
 open: () => openWork(x) }));
+S.ann.forEach(a => a.course && out.push({ kind: 'Announcement · ' + a.course.name, name: a.title || 'Announcement', icon: I.news, w: 5,
+open: () => a.id ? openCv('ann:' + a.course.id + ':' + Number(a.id), a.url) : null }));
+S.grades.slice(0, 40).forEach(g => g.course && g.aid && out.push({ kind: 'Grade · ' + (g.score != null ? fmtNum(g.score) + (g.points ? '/' + fmtNum(g.points) : '') : g.grade || ''), name: g.title, icon: I.chart, w: 4,
+open: () => openAsg(g.course.id + ':' + Number(g.aid), g.url) }));
+S.work.forEach(x => x.mine && out.push({ kind: x.doneAt ? 'Your to-do · done' : 'Your to-do', name: x.title, icon: I.check, w: x.doneAt ? 2 : 10, open: () => go('todo') }));
+out.push(...sidxItems());
+out.push({ kind: 'Action', name: 'Refresh Canvas', addr: 'refresh', icon: I.refresh, w: 8, open: () => { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; sidxDrop(); load(); } });
 }
+fcSets().forEach(f => out.push({ kind: 'Flashcards · ' + ((f.cards || []).length) + ' cards', name: f.title || 'Flashcards', icon: I.cards, w: 8, open: () => fcGo(f.id, 'study') }));
+out.push(...setItems());
+out.push({ kind: 'Action', name: 'Check for updates', addr: 'update', icon: I.down, w: 8, open: () => checkUpdates() });
+out.push({ kind: 'Action', name: P.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode', addr: 'theme', alt: 'dark light mode', icon: I.display || I.gear, w: 8, open: () => setPref('theme', P.theme === 'light' ? 'dark' : 'light') });
 return out;
 }
 function omniSearch(raw) {
@@ -5087,53 +5455,74 @@ if (addrs.includes(q)) s = 1000;
 else if (addrs.some(a => a.startsWith(q))) s = 600;
 else if (words.every(w => hay.includes(w))) s = 100 + (name.startsWith(qs) ? 200 : name.includes(qs) ? 80 : 0);
 return s ? Object.assign({ s: s + x.w }, x) : null;
-}).filter(Boolean).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)).slice(0, 9);
+}).filter(Boolean).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)).slice(0, 18);
 }
+// ---- Search: a Spotlight-style glass bar over the middle of Classboard (click the sidebar Search, or Ctrl/⌘ K) ----
+const SPOT_GROUPS = [[/^Page$/, 'Classboard'], [/^Action$/, 'Actions'], [/^Class$/, 'Classes'], [/^(Assignment|Done)/, 'Assignments'], [/^Your to-do/, 'To-dos'], [/^Quiz/, 'Quizzes'], [/^Grade/, 'Grades'], [/^Discussion/, 'Discussions'], [/^Announcement/, 'Announcements'], [/^Canvas page/, 'Pages'], [/^Module/, 'Modules'], [/^File/, 'Files'], [/^Link/, 'Links'], [/^Study/, 'Study'], [/^Flashcards/, 'Flashcards'], [/^Game$/, 'Games'], [/^Setting$/, 'Settings']];
+const spotGroup = x => (SPOT_GROUPS.find(g => g[0].test(x.kind)) || [0, x.kind])[1];
 function paintOmni() {
-const box = $('[data-omni]');
-if (!box) return;
-if (root.activeElement !== box) { box.value = currentAddr(); return; }
-const drop = $('.odrop'), q = box.value;
-S.omni = omniSearch(q === S.omniFrom ? '' : q);
+const box = $('[data-omni]'), drop = $('.spres');
+if (!box || $('.spot').hidden) return;
+const q = box.value, res = q.trim() ? omniSearch(q) : [], order = [], groups = {};
+res.slice(1).forEach(x => { const g = spotGroup(x); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(x); });
+S.omni = res.length ? [res[0]].concat(...order.map(g => groups[g])) : [];
 if (S.omniSel >= S.omni.length) S.omniSel = 0;
-drop.hidden = false;
-drop.innerHTML = S.omni.map((x, i) => `<div class="oit${i === S.omniSel ? ' on' : ''}" data-oi="${i}"><span class="oic"${x.color ? ` style="background:${esc(x.color)};color:#0b0a10"` : ''}>${x.icon || I.search}</span>
-<div class="grow"><div class="t">${esc(x.name)}</div><div class="sub">${esc(x.kind)}</div></div>${x.addr ? `<span class="addr">${esc(x.addr)}</span>` : ''}</div>`).join('')
-+ (S.omni.length ? '' : `<div class="ohint">Nothing matches “${esc(q.trim())}”.</div>`)
-+ (q === S.omniFrom || !q.trim() ? (LIB ? `<div class="ohint">Type to search games and study.</div>` : `<div class="ohint">Type to search everything, or jump straight there with <b>study.</b> <b>games.</b> <b>classes.</b></div>`) : '');
+let i = 0;
+const row = (x, top) => { const n = i++; return `<div class="oit${top ? ' top' : ''}${n === S.omniSel ? ' on' : ''}" data-oi="${n}" role="option" aria-selected="${n === S.omniSel}"><span class="oic"${x.color ? ` style="background:${esc(x.color)};color:#0b0a10"` : ''}>${x.icon || I.search}</span>
+<div class="grow"><div class="t">${esc(x.name)}</div><div class="sub">${esc(x.kind)}</div></div>${x.addr && x.kind !== 'Action' ? `<span class="addr">${esc(x.addr)}</span>` : ''}${top ? '<span class="kbd">↵</span>' : ''}</div>`; };
+drop.innerHTML = S.omni.length ? `<div class="ohd">Top hit</div>${row(S.omni[0], true)}` + order.map(g => `<div class="ohd">${esc(g)}</div>${groups[g].map(x => row(x)).join('')}`).join('')
+: q.trim() ? `<div class="ohint">${SIDX_NEW && !sidxCur() ? 'Still looking through your classes…' : `Nothing in Classboard matches “${esc(q.trim())}”.`}</div>` : '';
+if (SIDX_NEW && q.trim() && S.omni.length) drop.innerHTML += `<div class="ohint sload"><span class="aspin"></span>Looking through your classes… ${SIDX_NEW.done} of ${SIDX_NEW.total}</div>`;
+$('.spw').classList.toggle('has', !!drop.innerHTML);
+}
+function spotOpen() {
+const sp = $('.spot');
+if (!sp.hidden) { omniBox.focus(); omniBox.select(); return; }
+sp.hidden = false; S.omniSel = 0; omniBox.value = '';
+loadLib(); spotIndex(); paintOmni();
+omniBox.focus({ preventScroll: true });
+}
+function spotClose() {
+const sp = $('.spot');
+if (sp.hidden) return;
+clearTimeout(searchT.o);
+sp.hidden = true; $('.spres').innerHTML = ''; $('.spw').classList.remove('has');
+if (root.activeElement === omniBox) omniBox.blur();
 }
 function omniOpen(i) {
 const x = S.omni && S.omni[i];
-const box = $('[data-omni]');
 if (!x) return;
-box.blur();
-$('.odrop').hidden = true;
+spotClose();
 x.open();
 }
-function omniClose() { $('.odrop').hidden = true; }
+function omniClose() { spotClose(); }
 const omniBox = $('[data-omni]');
-omniBox.addEventListener('focus', () => { S.omniFrom = omniBox.value; S.omniSel = 0; omniBox.select(); loadLib(); paintOmni(); });
-omniBox.addEventListener('blur', () => { omniClose(); omniBox.value = currentAddr(); });
-omniBox.addEventListener('input', () => { S.omniFrom = null; S.omniSel = 0; paintOmni(); statSearch('o', omniBox.value, (S.omni || []).length); });
-$('.odrop').addEventListener('mousedown', e => e.preventDefault());
-$('.odrop').addEventListener('click', e => { const it = e.target.closest('[data-oi]'); if (it) omniOpen(Number(it.dataset.oi)); });
-$('.odrop').addEventListener('mousemove', e => {
+$('.sb .omni').addEventListener('click', spotOpen);
+omniBox.addEventListener('input', () => { S.omniSel = 0; paintOmni(); statSearch('o', omniBox.value, (S.omni || []).length); });
+omniBox.addEventListener('blur', () => setTimeout(() => { if (root.activeElement !== omniBox && document.hasFocus()) spotClose(); }, 0));
+$('.spot').addEventListener('mousedown', e => {
+if (e.target === e.currentTarget) { e.preventDefault(); spotClose(); }
+else if (e.target !== omniBox) e.preventDefault();
+});
+$('.spres').addEventListener('click', e => { const it = e.target.closest('[data-oi]'); if (it) omniOpen(Number(it.dataset.oi)); });
+$('.spres').addEventListener('mousemove', e => {
 const it = e.target.closest('[data-oi]');
-if (it && Number(it.dataset.oi) !== S.omniSel) { S.omniSel = Number(it.dataset.oi); root.querySelectorAll('.oit').forEach((el, i) => el.classList.toggle('on', i === S.omniSel)); }
+if (it && Number(it.dataset.oi) !== S.omniSel) { S.omniSel = Number(it.dataset.oi); root.querySelectorAll('.spres .oit').forEach((el, i) => { el.classList.toggle('on', i === S.omniSel); el.setAttribute('aria-selected', i === S.omniSel); }); }
 });
 function omniKey(e) {
 if (e.type !== 'keydown') return;
 const n = (S.omni || []).length;
 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 e.preventDefault();
-if (n) { S.omniSel = (S.omniSel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; paintOmni(); const on = root.querySelector('.oit.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+if (n) { S.omniSel = (S.omniSel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; paintOmni(); const on = root.querySelector('.spres .oit.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 } else if (e.key === 'Enter') {
 e.preventDefault();
 const v = omniBox.value, sel = S.omniSel || 0;
 clearTimeout(searchT.o);
-sealed(v).then(ok => { if (ok) { omniBox.blur(); omniClose(); openAdmin(); } else omniOpen(sel); });
+sealed(v).then(ok => { if (ok) { spotClose(); openAdmin(); } else omniOpen(sel); });
 }
-else if (e.key === 'Escape') { e.preventDefault(); omniBox.blur(); omniClose(); omniBox.value = currentAddr(); }
+else if (e.key === 'Escape') { e.preventDefault(); if (omniBox.value) { omniBox.value = ''; S.omniSel = 0; paintOmni(); } else spotClose(); }
+else if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); spotClose(); }
 }
 root.addEventListener('click', e => {
 if (e.target === $('.bd')) return LIB || !P.outside ? null : close();
@@ -5231,7 +5620,7 @@ else if (d.act === 'calsub') { S.calSub = !S.calSub; renderMain(true); }
 else if (d.act === 'calcopy') calCopy();
 else if (d.act === 'downretry') { stat('down.retry'); downRetry(); }
 else if (d.act === 'downpvx') { S.downPv = false; go('admin'); }
-else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
+else if (d.act === 'refresh') { if (usesLib(S.view)) loadLib(true); else { sidxDrop(); S.courseCache = {}; S.asgCache = {}; S.cvCache = {}; S.ctCache = {}; load(); } }
 });
 root.addEventListener('input', e => {
 const t = e.target;
@@ -5263,9 +5652,15 @@ if (t.dataset.tin === 'text') { const wc = $('[data-tinwc]'); if (wc) wc.textCon
 const ck = String(S.cv || ''), r = drepOf(ck, t.dataset.drep);
 r.text = t.value;
 draftKeep('rep:' + ck + '|' + t.dataset.drep, { text: r.text });
+} else if (t.matches('[data-dq]')) {
+dui(String(S.cv || '')).q = t.value;
+clearTimeout(dqTimer); dqTimer = setTimeout(() => { if (S.view === 'cpage') renderMain(true); }, 160);
 }
 });
-root.addEventListener('change', e => { if (e.target.matches('[data-tinfile]')) { tinAdd(Array.from(e.target.files || [])); e.target.value = ''; } });
+root.addEventListener('change', e => {
+if (e.target.matches('[data-tinfile]')) { tinAdd(Array.from(e.target.files || [])); e.target.value = ''; }
+else if (e.target.matches('[data-dfile]')) { const f = e.target.files && e.target.files[0]; if (f) { const r = drepOf(String(S.cv || ''), e.target.dataset.dfile); r.file = f; r.err = ''; renderMain(true); } e.target.value = ''; }
+});
 const tinZone = e => S.view === 'asg' && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') ? $('.tdrop:not(.off)') : null;
 root.addEventListener('dragover', e => { const z = tinZone(e); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('over'); });
 root.addEventListener('dragleave', e => { const z = $('.tdrop.over'); if (z && (!e.relatedTarget || !root.contains(e.relatedTarget))) z.classList.remove('over'); });
@@ -5319,7 +5714,7 @@ const act = { ' ': 'fcflip', ArrowRight: 'fcnext', ArrowLeft: 'fcprev', '1': 'fc
 if (act) { e.preventDefault(); e.stopPropagation(); fcAct({ act }); return; }
 }
 if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
-if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); omniBox.focus(); return; }
+if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); spotOpen(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-xin]')) { e.preventDefault(); e.stopPropagation(); xferAct({ act: 'xferload' }); return; }
 if (down && e.key === 'Enter' && root.activeElement && (root.activeElement.matches('input[data-tin]') || ((e.ctrlKey || e.metaKey) && root.activeElement.matches('[data-tin],[data-drep]')))) { e.preventDefault(); e.stopPropagation(); const f = root.activeElement; if (f.matches('[data-drep]')) drepGo(f.dataset.drep); else tinGo(String(S.asg || '')); return; }
