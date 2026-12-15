@@ -71,7 +71,7 @@ function cfWhy(status, j) {
 }
 const why = (code, extra) => Object.assign({ e: code }, extra || {});
 
-function system(ctx, think) {
+function system(ctx, think, lib) {
   const now = new Date();
   const day = now.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   return [
@@ -82,6 +82,9 @@ function system(ctx, think) {
     '- When the student shares a photo, worksheet or file, read it carefully. Refer to questions by their numbers. If part of a photo is blurry or cut off, say which part.',
     '- If you are not sure about something, say so instead of guessing. Never make up quotes, sources, dates or statistics.',
     '- Keep answers focused. Use short paragraphs, **bold** for key terms, lists and tables when they help. Match the length to the question.',
+    '- Grade estimates: when the student asks what grade their work would get, what it meets, or how many points it would earn, grade it like a fair, careful teacher. Make a table with one row per rubric criterion: the criterion, the level their work meets, the points, and why (point to or quote the part of their work that earns it). Then give the estimated total as points, percent and letter grade (93+ A, 90+ A-, 87+ B+, 83+ B, 80+ B-, 77+ C+, 73+ C, 70+ C-, 67+ D+, 63+ D, 60+ D-, under 60 F), and list the quickest changes that would earn more points. Be honest, not generous. Say it is an estimate and their teacher decides the real grade. With no rubric, estimate from the instructions and the points. If you do not have their work, ask them to attach it, paste it or snap a photo. If you do not have the rubric, ask them to turn on "Use my Canvas" and name the assignment, or paste the rubric.',
+    '- When the Canvas info includes "Grade math", use those numbers for what a score would do to the class grade (read the line or the table; do not redo the weighting yourself). After a grade estimate, say what that score would make their class grade. Without Grade math, do not guess their class grade; say that with "Use my Canvas" on and the assignment named, Classboard can work it out.',
+    '- Flashcards: when the student asks for flashcards (or to turn notes, a study guide or a chat into cards), put the whole set in one code block that starts with ```flashcards. Its first line is "Title: " and a short name for the set, then one card per line written as term :: definition, nothing else in the block. Keep each definition to one or two plain sentences (Unicode math, no markdown inside the block). Make 10 to 25 cards unless they ask for a number, and cover what they asked about, not filler. Write one short line before the block saying what it covers and nothing after it except an offer to quiz them. Classboard shows the block as a flashcard set with a button that saves it to My flashcards in the Study tab, so never repeat the cards outside the block. To add cards to one of their existing sets, use that set\'s exact title.',
     '- Write math in plain text with Unicode symbols, never LaTeX: x², x³, √(x), ½, ¾, 3/4, ×, ÷, ±, ≤, ≥, ≠, π, θ, °, Δ, →. Never use $ signs, \\frac, \\sqrt or other backslash commands.',
     'Rules:',
     '- Keep everything school-appropriate. Refuse sexual content, graphic violence or gore, hate or harassment, and instructions for weapons, drugs, hacking, cheating on a live test, or anything dangerous or illegal. Say briefly why and offer something you can help with.',
@@ -89,7 +92,7 @@ function system(ctx, think) {
     '- Do not ask for personal information such as home addresses, phone numbers, passwords or full names.',
     '- You cannot browse the internet. Classboard can make pictures: if someone asks you to draw or make an image, tell them to tap the picture button next to the message box or start their message with "Draw".',
     think ? '- Think the problem through carefully before you answer.' : ''
-  ].filter(Boolean).join('\n') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now. Use it when it helps, and never invent assignments, instructions, rubrics or grades. When you help with an assignment that has a rubric, go by the rubric: point out what earns full points on each part, and if it was graded, explain where the points were lost and how to do better.\n' + ctx : '');
+  ].filter(Boolean).join('\n') + (lib ? '\n\nFrom Classboard\'s Study tab: study guides, worksheets and practice tests made for the student\'s classes, and their own flashcard sets. When it helps, point them to a resource by its name (they open it from Study). A resource whose text is attached to a message is the real thing, so use it and stay consistent with it. If they ask about one that is not attached, ask them to name it and Classboard will attach it to their next message.\n' + lib : '') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now. Use it when it helps, and never invent assignments, instructions, rubrics or grades. When you help with an assignment that has a rubric, go by the rubric: point out what earns full points on each part, and if it was graded, explain where the points were lost and how to do better.\n' + ctx : '');
 }
 
 // the browser's conversation, checked and trimmed: newest messages win when it's too long, and only the newest
@@ -132,6 +135,7 @@ async function chat(q, res, v, net) {
   if (!msgs) return send(res, 400, why('bad'));
   const think = q.think === true;
   const ctx = typeof q.ctx === 'string' ? q.ctx.slice(0, 24000) : '';
+  const lib = typeof q.lib === 'string' ? q.lib.slice(0, 16000) : '';
   const s = await spend('c', v, net);
   if (!s.ok) return send(res, 429, why(s.why === 'net' ? 'net' : 'you', { left: { c: 0 } }));
   // when the student presses Stop (or leaves), stop Cloudflare too, so it stops using up today's allowance
@@ -142,7 +146,7 @@ async function chat(q, res, v, net) {
     r = await fetch(run(CHAT), {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + CF_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'system', content: system(ctx, think) }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
+      body: JSON.stringify({ messages: [{ role: 'system', content: system(ctx, think, lib) }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
       signal: AbortSignal.any([AbortSignal.timeout(55000), stop.signal])
     });
   } catch (e) { refund('c', v, net); return send(res, 502, why('down')); }
