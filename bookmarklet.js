@@ -34,19 +34,20 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI can see your assignments now, rubrics included. Turn on Use my Canvas and ask about any assignment by name to get help that matches what your teacher is grading.';
+const WHATSNEW = 'Classboard AI can grade your work against the rubric and show what that score would do to your class grade. It also makes flashcards you can save to Study with one tap, and it can read the study guides in Study.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 71;
+const RELEASE = 72;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
 // Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
 // 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
+[72, '2026-12-14', 'Classboard AI grades your work: press Grade my work on an assignment (or ask what your work would get) for a rubric-by-rubric estimate, and with Use my Canvas on it shows what each score would make your class grade. It also makes flashcards you save to My flashcards in one tap, reads the study guides in Study when you name one, and quizzes you on your own sets.', 1],
 [71, '2026-12-14', 'Classboard AI can read every assignment in your classes now, with the instructions and rubric. Ask about one by name, even a short one like "my dbq", and with Use my Canvas on it sees what the rubric wants for full points, how you scored on each part and what your teacher said. Ask AI on an assignment brings its rubric too.', 1],
 [70, '2026-12-14', 'Classboard AI, a free AI helper on the new AI page. Ask anything, attach photos of your homework or PDF, Word, PowerPoint and Excel files, let it see your Canvas to-dos and grades, make pictures from a description or change a photo, and pick up old chats (they stay in your browser). Ask it right from the top of the Overview, or with Ask AI on any assignment. Search is smarter too: capitals, apostrophes, word order, missing spaces and small typos don’t matter anymore. Plus all 5 Classboard links are back on the Links page.', 0],
 [69, '2026-12-14', 'The file viewer opens way more kinds of files right in Classboard: Word, Excel and PowerPoint, Google Docs and LibreOffice files, Photoshop (.psd), TIFF, RTF, old .doc files, ePub books, Pages, Keynote and Numbers previews, zips, fonts, CSV, Markdown and any code or text file.', 1],
@@ -1375,6 +1376,17 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .aiuatt img{width:116px;height:116px;object-fit:cover;border-radius:14px;border:1px solid var(--ln);cursor:zoom-in;background:#fff}
 .aidoc{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:14px;background:var(--p2);border:1px solid var(--ln);max-width:300px;font-size:13px;text-align:left}
 .aidoc svg{flex:none;color:var(--act)}
+.aifc{margin:10px 0;border:1px solid var(--ln);border-radius:14px;background:var(--p2);padding:12px 14px}
+.aifch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aifch .grow{min-width:140px}
+.aifch b{display:block;font-size:14px}
+.aifch .sub{font-size:12px}
+.aifcok{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--gd)}
+.aifcl{display:grid;gap:6px;margin-top:10px}
+.aifcr{display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:10px;padding:7px 10px;border-radius:9px;background:var(--p1,rgba(127,127,127,.06));font-size:13px;line-height:1.4}
+.aifcr b{font-weight:600}
+.aifcr span{color:var(--mu)}
+@media (max-width:640px){.aifcr{grid-template-columns:1fr;gap:2px}}
 .aidoc .grow,.aiac .grow{min-width:0}
 .aidoc b,.aiac b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aiempty{max-width:620px;margin:0 auto;padding:5vh 0 8px;text-align:center}
@@ -1436,8 +1448,8 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .aihr .del.arm{color:#fff;background:var(--bad)}
 .ailb{position:absolute;inset:0;z-index:66;background:rgba(5,4,9,.84);display:grid;place-items:center;padding:28px;cursor:zoom-out;animation:fd .2s ease}
 .ailb img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#fff}
-.asgtop .btn[data-act=aiasg]{display:inline-flex;align-items:center;gap:6px}
-.asgtop .btn[data-act=aiasg] svg{margin:0;color:var(--act)}
+.asgtop .btn[data-act=aiasg],.asgtop .btn[data-act=aigrade]{display:inline-flex;align-items:center;gap:6px}
+.asgtop .btn[data-act=aiasg] svg,.asgtop .btn[data-act=aigrade] svg{margin:0;color:var(--act)}
 .bd.th-light .aim.u .aib{background:color-mix(in srgb,var(--ac) 14%,#fff)}
 .bd.glass .aibox,.bd.glass .aisug button{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:transparent;box-shadow:inset 0 0 0 1px var(--gb),inset 0 1px 0 var(--hi),var(--sh)}
 .bd.glass .aibox:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 1px 0 var(--hi),0 0 0 3px color-mix(in srgb,var(--ac) 13%,transparent),var(--sh)}
@@ -1655,7 +1667,7 @@ const grade = e.computed_current_grade || e.current_period_computed_current_grad
 return {
 id: Number(c.id), name: c.name, code: c.course_code, term: c.term && c.term.name && !/default/i.test(c.term.name) ? c.term.name : '',
 teachers: (c.teachers || []).map(t => t.display_name), score: score == null ? null : fmtNum(score), grade,
-color: colors['course_' + c.id] || PAL[Number(c.id) % PAL.length], hidden: !!c.hide_final_grades
+color: colors['course_' + c.id] || PAL[Number(c.id) % PAL.length], hidden: !!c.hide_final_grades, weighted: !!c.apply_assignment_group_weights
 };
 }
 function refreshOpen() {
@@ -2425,7 +2437,7 @@ function vAsg() {
 const key = String(S.asg || ''), cid = key.split(':')[0], c = byId(cid), cache = S.asgCache[key];
 if (!cache) loadAsg(key);
 const back = `<button class="btn" data-act="asgback">← Back</button>`, fallback = S.asgUrl[key];
-const top = (url, ai) => `<div class="asgtop">${back}${ai && shownNav().some(n => n[0] === 'ai') ? `<span class="grow"></span><button class="btn" data-act="aiasg">${I.ai} Ask AI</button>` : ''}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
+const top = (url, ai) => `<div class="asgtop">${back}${ai && shownNav().some(n => n[0] === 'ai') ? `<span class="grow"></span><button class="btn" data-act="aigrade">${I.check} Grade my work</button><button class="btn" data-act="aiasg">${I.ai} Ask AI</button>` : ''}${url ? `<a class="btn" data-ext href="${esc(url)}" target="_blank" rel="noopener">Open in Canvas ${I.ext}</a>` : ''}</div>`;
 if (!cache || cache.loading) return top(fallback) + '<div class="spin"></div>';
 if (cache.error) return top(fallback) + `<div class="card">${empty(whyErr(cache.error, 'this assignment'))}</div>`;
 const a = cache.a || {}, s = cache.s || {}, pp = a.points_possible, types = a.submission_types || [], now = Date.now();
@@ -4642,7 +4654,7 @@ const k = !!(S.docKey && p.key);
 return `<div class="play"><div class="gbar wide"><button class="btn" data-go="study">← Study</button>
 <div class="grow"><div class="t">${esc(p.name)}</div><div class="sub">${esc(p.cls)}${k ? ' · Answer key' : ''}</div></div>
 ${p.key ? `<div class="seg mini kseg" role="group" aria-label="Show"><button data-dockeyview="0" class="${k ? '' : 'on'}">Worksheet</button><button data-dockeyview="1" class="${k ? 'on' : ''}">${I.key}Answer key</button></div>` : ''}
-<button class="btn" data-act="newtab">New tab</button><button class="btn" data-act="full">Full screen</button></div>
+${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aidocfc">${I.cards}Make flashcards</button><button class="btn" data-act="aidoc">${I.ai}Ask AI</button>` : ''}<button class="btn" data-act="newtab">New tab</button><button class="btn" data-act="full">Full screen</button></div>
 ${rateBar(p)}<div class="frame"><div class="spin"></div></div></div>`;
 };
 // ---- My flashcards (saved in this browser; shared with a code that holds the whole set) ----
@@ -4671,9 +4683,9 @@ return { title: String(j.t || 'Shared set').slice(0, 80), cards };
 function fcPanel() {
 const sets = fcSets(), F = S.fc;
 const imp = F.impOpen || F.msg ? `<div class="fcimp"><input data-fcimp placeholder="Paste a flashcard code here (starts with CD1-)" value="${esc(F.imp || '')}" autocomplete="off" spellcheck="false"><button class="btn" data-act="fcimport">Import</button><span class="amsg ${F.msg ? F.msg.cls : ''}">${esc(F.msg ? F.msg.text : '')}</span></div>` : '';
-if (!sets.length) return `<div class="fcslim"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><b>Make your own flashcards</b> <span class="sub">Saved in this browser. Share them with a code.</span></div><button class="btn sm pri" data-act="fcnew">${I.plus}New set</button><button class="btn sm" data-act="fcimpopen">Import a code</button>${imp}</div>`;
+if (!sets.length) return `<div class="fcslim"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><b>Make your own flashcards</b> <span class="sub">Saved in this browser. Share them with a code.</span></div><button class="btn sm pri" data-act="fcnew">${I.plus}New set</button>${shownNav().some(n => n[0] === 'ai') ? `<button class="btn sm" data-act="aifcnew">${I.ai}Make with AI</button>` : ''}<button class="btn sm" data-act="fcimpopen">Import a code</button>${imp}</div>`;
 return `<div class="card fcp"><div class="fch"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><div class="t">My flashcards</div><div class="sub">${sets.length ? sets.length + ' ' + (sets.length === 1 ? 'set' : 'sets') + ' · saved in this browser' : 'Make your own sets, study them, and share them with a code'}</div></div>
-<button class="btn pri" data-act="fcnew">${I.plus}New set</button></div>
+${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aifcnew">${I.ai}Make with AI</button>` : ''}<button class="btn pri" data-act="fcnew">${I.plus}New set</button></div>
 ${sets.map(s => `<div class="fcrow"><div class="grow"><div class="t">${esc(s.title || 'Untitled')}</div><div class="sub">${s.cards.filter(c => c.t || c.d).length} cards${s.cards.some(c => c.k) ? ' · ' + s.cards.filter(c => c.k).length + ' known' : ''}</div></div>
 <button class="btn sm pri" data-act="fcstudy" data-set="${s.id}">Study</button><button class="btn sm" data-act="fcedit" data-set="${s.id}">Edit</button><button class="btn sm" data-act="fcshare" data-set="${s.id}">Share</button>
 <button class="btn sm${F.arm === s.id ? ' danger' : ''}" data-act="fcdel" data-set="${s.id}">${F.arm === s.id ? 'Click again to delete' : 'Delete'}</button></div>
@@ -4699,7 +4711,7 @@ if (!all.length) return `<button class="btn" data-go="study">← Study</button>`
 if (!order.length) return `<div class="gbar wide"><button class="btn" data-go="study">← Study</button></div><div class="card nc"><div class="logo" style="background:var(--gd)">${I.tick}</div><h3>You know all ${all.length} cards!</h3><p class="sub">Nice work.</p><button class="btn pri" data-act="fcreset">Start over</button></div>`;
 const pos = Math.min(F.idx || 0, order.length - 1), c = s.cards[order[pos]];
 return `<div class="gbar wide" style="margin-bottom:14px"><button class="btn" data-go="study">← Study</button><div class="grow"><div class="t">${esc(s.title)}</div><div class="sub">Card ${pos + 1} of ${order.length} · ${known} of ${all.length} known</div></div>
-<button class="btn${F.shuffle ? ' pri' : ''}" data-act="fcshuffle">${I.shuffle}Shuffle</button><button class="btn${F.learning ? ' pri' : ''}" data-act="fclearn">Only still learning</button><button class="btn" data-act="fcedit" data-set="${s.id}">Edit</button></div>
+<button class="btn${F.shuffle ? ' pri' : ''}" data-act="fcshuffle">${I.shuffle}Shuffle</button><button class="btn${F.learning ? ' pri' : ''}" data-act="fclearn">Only still learning</button><button class="btn" data-act="fcedit" data-set="${s.id}">Edit</button>${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aiset" data-set="${s.id}">${I.ai}Quiz me with AI</button>` : ''}</div>
 <div class="fcard${F.flip ? ' flip' : ''}" data-act="fcflip" title="Click or press Space to flip"><div class="fin"><div class="fcf"><span class="fcl">Term</span>${esc(c.t)}</div><div class="fcb"><span class="fcl">Definition</span>${esc(c.d)}</div></div></div>
 <div class="fcbar"><button class="btn" data-act="fcprev" title="Previous (←)">←</button><button class="btn" data-act="fcno">Still learning</button><button class="btn pri" data-act="fcyes">${I.tick} Got it</button><button class="btn" data-act="fcnext" title="Next (→)">→</button></div>
 <p class="note" style="margin-top:12px">Space flips · ← → move · 1 still learning · 2 got it</p>`;
@@ -6563,7 +6575,14 @@ function aiBody(m, last) {
 if (m.img) return `<figure class="aiimg"><img src="${m.img.url}" alt="${esc(m.img.prompt)}" data-act="ailb"><figcaption><button class="lnk" data-act="aidl" data-id="${m.id}">${I.down} Download</button><button class="lnk" data-act="aiagain" data-id="${m.id}">${I.refresh} Make another</button></figcaption></figure>`;
 let h = '';
 if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : ''}</div>`;
-else if (m.t) h = `<div class="aimd">${aiMd(m.t)}</div>`;
+else if (m.t) {
+let k = 0, at = 0, i = 0, x;
+const t = m.t, parts = [];
+AI_FC_RE.lastIndex = 0;
+while ((x = AI_FC_RE.exec(t))) { if (x.index > at) parts.push(`<div class="aimd">${aiMd(t.slice(at, x.index))}</div>`); parts.push(aiFcCard(m, i++, aiFcParse(x[1]))); at = x.index + x[0].length; if (++k > 5) break; }
+if (at < t.length && t.slice(at).trim()) parts.push(`<div class="aimd">${aiMd(t.slice(at))}</div>`);
+h = parts.join('');
+}
 if (m.cut && !m.pending) h += `<div class="aierr soft">The answer hit the length limit. Say “keep going” to get the rest.</div>`;
 if (m.e === 'stopped' && !m.pending) h += `<div class="aistopped">Stopped</div>`;
 else if (m.e && !m.pending) h += `<div class="aierr"><span class="grow">${esc(aiErrText(m))}</span>${last && !['you', 'net', 'out', 'setup', 'blocked'].includes(m.e) ? `<button class="btn sm" data-act="airetry">Try again</button>` : ''}</div>`;
@@ -6681,8 +6700,8 @@ d.querySelectorAll('td,th').forEach(x => x.append('\t'));
 d.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,section,article,table,pre,blockquote,dt,dd,figcaption,header,footer').forEach(x => x.append('\n'));
 return (d.body ? d.body.textContent : '').replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/[ ]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
-function aiDocAtt(name, text, pages) {
-const cut = text.length > AI_DOC_MAX, t = cut ? text.slice(0, AI_DOC_MAX) : text, words = (t.match(/\S+/g) || []).length;
+function aiDocAtt(name, text, pages, max = AI_DOC_MAX) {
+const cut = text.length > max, t = cut ? text.slice(0, max) : text, words = (t.match(/\S+/g) || []).length;
 return { k: 'doc', name, text: t, info: (pages ? pages + ' page' + (pages === 1 ? '' : 's') + ' · ' : '') + words.toLocaleString() + ' words' + (cut ? ' (the first part)' : '') };
 }
 let aiPdfLib = null;
@@ -6817,6 +6836,9 @@ L.push('- ' + (cr.description || 'Criterion') + ' (' + fmtNum(cr.points || 0) + 
 if (r.points != null || r.comments) L.push('  → The student got ' + (r.points != null ? fmtNum(r.points) : '?') + '/' + fmtNum(cr.points || 0) + (r.comments ? '. Teacher: "' + String(r.comments).trim() + '"' : ''));
 });
 }
+const body = s.body ? aiText(cleanHtml(s.body)).trim() : '', files = (s.attachments || []).map(f => f && f.display_name).filter(Boolean);
+if (body) L.push('What the student typed in for this assignment:\n' + (body.length > 5000 ? body.slice(0, 5000) + '…' : body));
+if (files.length) L.push('Files the student turned in: ' + files.join(', ') + ' (to grade them, the student can attach them to the chat)');
 const me = S.me && S.me.id, cms = (s.submission_comments || []).filter(m => m && m.comment).slice(-8);
 if (cms.length) L.push('Comments on the submission:\n' + cms.map(m => '- ' + (me != null && m.author_id === me ? 'Student' : 'Teacher') + ': ' + String(m.comment).trim()).join('\n'));
 const t = L.join('\n');
@@ -6826,11 +6848,13 @@ return t.length > 9000 ? t.slice(0, 9000) + '…' : t;
 // "help with my dbq" finds "Unit 3 DBQ Essay"; naming the class ("bio lab") favours that class.
 const AI_ASK_WORDS = new Set(['help', 'what', 'whats', 'when', 'how', 'does', 'need', 'about', 'due', 'this', 'that', 'next', 'week', 'today', 'tonight', 'tomorrow', 'assignment', 'assignments', 'homework', 'class', 'rubric', 'points', 'grade', 'can', 'you', 'please', 'should', 'have', 'did', 'get', 'got', 'why', 'work', 'with', 'from', 'it', 'me', 'i', 'im', 'do']);
 const AI_CUE_RE = /\b(my|help|rubric|due|points?|grades?|graded|score|assignment|quiz|test|essay|lab|worksheet|project|hw|homework|turn|submit|finish|lose|lost|teacher|instructions)\b/;
-function aiPickAsg(text, list) {
+function aiPickAsg(text, list, o = {}) {
 const Q = smPrep(text), qw = Q.w.filter(t => !SM_SKIP.has(t) && !AI_ASK_WORDS.has(t));
 if (!qw.length || !list.length) return [];
-const QF = { w: qw, c: qw.join(''), i: '' }, nums = qw.some(t => /^\d+$/.test(t)), cue = AI_CUE_RE.test(Q.n), now = Date.now();
-const cls = new Set(S.courses.filter(c => { const C = smPrep(c.name + ' ' + (c.course_code || '')); return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); }).map(c => c.id));
+const QF = { w: qw, c: qw.join(''), i: '' }, nums = qw.some(t => /^\d+$/.test(t)), cue = o.cue === true || (o.cue instanceof RegExp ? o.cue : AI_CUE_RE).test(Q.n), now = Date.now();
+// a class counts as named when a word matches, but "algebra 1" never means Algebra 2
+const qn = qw.filter(t => /^\d+$/.test(t));
+const cls = new Set((o.classes || S.courses.map(c => ({ id: c.id, n: c.name + ' ' + (c.course_code || '') }))).filter(c => { const C = smPrep(c.n), cn = C.w.filter(w => /^\d+$/.test(w)); if (qn.length && cn.length && !cn.some(w => qn.includes(w))) return false; return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); }).map(c => c.id));
 const df = new Map(), names = list.map(x => { const w = [...new Set(smPrep(x.a.name).w.filter(t => !SM_SKIP.has(t)))]; w.forEach(t => df.set(t, (df.get(t) || 0) + 1)); return w; });
 const n = list.length, rare = t => t.length > 2 && !/^\d+$/.test(t) && df.get(t) <= Math.max(2, n * .02), common = t => n > 20 && df.get(t) > n * .15;
 const out = [];
@@ -6854,9 +6878,82 @@ out.push({ key: x.key, sc: got * ratio * (strong ? 1.5 : 1) * (inCls ? 1.6 : cls
 }
 });
 out.sort((a, b) => b.sc - a.sc);
-return out.filter(x => x.sc >= out[0].sc * .4).slice(0, 3).map(x => x.key);
+const keep = out.filter(x => x.sc >= out[0].sc * .4).slice(0, 3);
+return o.scored ? keep : keep.map(x => x.key);
 }
 const AI_DUE_RE = /\b(due|this week|tomorrow|tonight|today|upcoming|coming up|missing|late|work on|to-?do|homework|hw|assignments?|rubric)\b/i;
+// "Grade math": what each score on an assignment would make the class grade, worked out like Canvas does (only graded
+// work counts, categories weighted when the class weights them, dropped low scores), then lined up with the grade
+// Canvas shows. Sent with questions about grades so the AI answers "what if I get a 40?" with real numbers.
+const AI_GRP = {}, AI_GRADE_RE = /\b(grades?|graded|grading|scores?|points?|pts|percent|percentage|what if|meets?|meeting|passing|pass|fail|failing|letter|average|gpa)\b|%|\b(an?|get|got|keep|reach|need) [abcdf][+-]?(?=$|[\s.,!?])|\bwould\b[^.?!]{0,60}\b(get|earn|receive)\b|\bhow (did|would|will) i do\b/i;
+function aiGroups(cid) {
+return AI_GRP[cid] || (AI_GRP[cid] = api('/api/v1/courses/' + cid + '/assignment_groups?per_page=100', 2).then(x => Array.isArray(x) ? x : []).catch(() => { delete AI_GRP[cid]; return []; }));
+}
+function aiCalc(c, list, groups, key, w) {
+const G = new Map(groups.map(g => [String(g.id), { g, xs: [] }]));
+list.forEach(x => {
+const a = x.a, sb = a.submission || {};
+if (x.c.id !== c.id || a.omit_from_final_grade || a.grading_type === 'not_graded') return;
+const sc = x.key === key ? w : sb.excused ? null : sb.score;
+if (sc == null) return;
+const id = String(a.assignment_group_id);
+if (!G.has(id)) G.set(id, { g: {}, xs: [] });
+G.get(id).xs.push({ s: +sc, p: +a.points_possible || 0, id: String(a.id) });
+});
+let E = 0, P = 0, ws = 0, wt = 0;
+G.forEach(({ g, xs }) => {
+const r = g.rules || {}, keep = new Set((r.never_drop || []).map(String));
+const can = xs.filter(y => y.p > 0 && !keep.has(y.id)).sort((a, b) => a.s / a.p - b.s / b.p);
+const lo = Math.min(r.drop_lowest | 0, Math.max(0, can.length - 1)), hi = Math.min(r.drop_highest | 0, Math.max(0, can.length - lo - 1));
+const drop = new Set(can.slice(0, lo).concat(hi ? can.slice(can.length - hi) : []));
+let e = 0, p = 0;
+xs.forEach(y => { if (!drop.has(y)) { e += y.s; p += y.p; } });
+E += e; P += p;
+if (p > 0) { const gw = +g.group_weight || 0; ws += e / p * gw; wt += gw; }
+});
+if (c.weighted) return wt > 0 ? ws / Math.min(100, wt) * 100 : null;
+return P > 0 ? E / P * 100 : null;
+}
+const aiPct = v => fmtNum(Math.round(v * 10) / 10) + '% ' + letterOf(v)[1];
+async function aiGradeMath(keys, list) {
+const xs = keys.map(k => list.find(y => y.key === k)).filter(Boolean), out = [];
+for (const c of S.courses.filter(c => xs.some(x => x.c.id === c.id))) {
+if (c.hidden) { out.push(c.name + ' hides its total grade in Canvas, so there is no class grade math for it.'); continue; }
+const groups = await Promise.race([aiGroups(c.id), new Promise(r => setTimeout(() => r([]), 4000))]);
+const now = aiCalc(c, list, groups, null), shown = c.score != null ? +c.score : null;
+const off = now != null && shown != null ? shown - now : 0;
+const gw = c.weighted ? groups.filter(g => +g.group_weight).map(g => g.name + ' ' + fmtNum(+g.group_weight) + '%') : [];
+const H = ['Grade math for ' + c.name + ': ' + (shown != null ? 'Canvas shows ' + aiPct(shown) + ' now. ' : now == null ? 'Nothing is graded in this class yet, so for now the class grade would be just this work. ' : '')
++ (gw.length ? 'The grade is weighted by category: ' + gw.join(', ') + '.' : 'The grade is total points earned out of total points.')
++ (Math.abs(off) > 1.5 ? ' Classboard’s own math came out ' + aiPct(now) + ', so the teacher has settings it can’t see (like grading periods); the numbers below are lined up with Canvas, so call them close estimates.' : '')];
+xs.filter(x => x.c.id === c.id).forEach(x => {
+const a = x.a, P = +a.points_possible || 0, sb = a.submission || {}, nm = '"' + a.name + '"';
+if (a.omit_from_final_grade || a.grading_type === 'not_graded') return H.push('- ' + nm + ' does not count toward the class grade.');
+if (!P) return H.push('- ' + nm + ' is worth 0 points, so any points on it are extra credit.');
+const g = v => { const r = aiCalc(c, list, groups, x.key, v); return r == null ? null : r + off; };
+const top = g(P), bot = g(0);
+if (top == null) return;
+const grp = groups.find(y => String(y.id) === String(a.assignment_group_id));
+const pts = v => fmtNum(Math.round(v * 10) / 10) + '/' + fmtNum(P);
+const rows = [1, .9, .8, .7, .6, .5, 0].map(f => pts(P * f) + ' → ' + aiPct(g(P * f)));
+const need = [];
+let over = null;
+LETTERS.forEach(([cut, lt]) => {
+if (cut < 0) return;
+if (top < cut - 1e-9) { over = lt + ' (' + cut + '%)'; return; }
+if (bot >= cut) return;
+let lo = 0, hi = Math.ceil(P);
+while (lo < hi) { const m = (lo + hi) >> 1; if (g(m) >= cut - 1e-9) hi = m; else lo = m + 1; }
+need.push(lt + ' (' + cut + '%) needs at least ' + pts(Math.min(lo, P)));
+});
+H.push('- ' + nm + ' (' + fmtNum(P) + ' pts' + (grp ? ', in "' + grp.name + '"' + (c.weighted && +grp.group_weight ? ', ' + fmtNum(+grp.group_weight) + '% of the grade' : '') : '')
++ (sb.excused ? '; excused now' : sb.score != null ? '; graded ' + pts(+sb.score) + ' now, so these are what a regrade or redo would do' : '; not graded yet') + '). Class grade with each score: ' + rows.join(' · ') + '.'
++ (need.length ? ' To get a class grade of ' + need.slice(0, 6).join('; ') + '.' : '') + (over ? ' ' + over + ' isn’t reachable with this assignment alone.' : ''));
+});
+out.push(H.join('\n'));
+}
+return out.join('\n\n');
+}
 // what goes with a message when "Use my Canvas" is on: the short summary, then the assignments it's about in full
 async function aiCtxFor(ch, um) {
 const base = aiCtx(), text = um.t || '';
@@ -6882,8 +6979,171 @@ const t = aiAsgText(x.a, sb || x.a.submission, x.c);
 if (size + t.length > AI_CTX_MAX - 400) break;
 parts.push(t); size += t.length;
 }
+let math = '';
+if (AI_GRADE_RE.test(text) || ch.gm) {
+const recent = ch.msgs.slice().reverse().flatMap(m => (m.att || []).filter(a => a.asg).map(a => a.asg));
+const focus = [...new Set(keys.concat(recent))].slice(0, 3);
+if (focus.length) math = await aiGradeMath(focus, list).catch(() => '');
+if (math) ch.gm = 1;
+}
 const more = '\n\n(Classboard can see all ' + list.length + ' assignments in the student’s classes. If they ask about one that isn’t written out here, ask them for its name and it will come with their next message.)';
-return base + (parts.length ? '\n\nFull details for the assignments this message is about (instructions, rubric, the student’s rubric scores and teacher comments):\n\n' + parts.join('\n\n') : '') + more;
+return base + (parts.length ? '\n\nFull details for the assignments this message is about (instructions, rubric, the student’s rubric scores and teacher comments):\n\n' + parts.join('\n\n') : '') + (math ? '\n\n' + math : '') + more;
+}
+// ---- Study tab for Classboard AI: the study resources and flashcard sets it knows about, a study resource's text
+// when a message names one (or Ask AI is pressed on it), and flashcard sets it writes that save into My flashcards.
+const AI_STUDY_RE = /\b(study|studying|guides?|flash ?cards?|cards|practice|review|worksheets?|quiz|quizzes|test|exam|final|vocab|vocabulary|notes|unit|topic|chapter|lesson|memori[sz]e)\b/i;
+const AI_SUPS = Object.assign({ '+': '⁺', '−': '⁻', n: 'ⁿ', x: 'ˣ', '(': '⁽', ')': '⁾' }, AI_SUP);
+const aiFrag = h => {
+h = String(h || '').replace(/<sup>([\s\S]*?)<\/sup>/gi, (m, x) => { const t = x.replace(/<[^>]+>/g, ''); return t && [...t].every(c => AI_SUPS[c]) ? [...t].map(c => AI_SUPS[c]).join('') : '^(' + t + ')'; })
+.replace(/<sub>([\s\S]*?)<\/sub>/gi, (m, x) => '_' + x.replace(/<[^>]+>/g, ''));
+// stacked fractions (a box of two spans, top and bottom) read as a/b
+if (/flex-direction:\s*column/.test(h)) {
+const d = new DOMParser().parseFromString(h, 'text/html'), w = x => { const t = x.textContent.replace(/\s+/g, ' ').trim(); return /^[^\s+\-−·×÷=]+$/.test(t) ? t : '(' + t + ')'; };
+d.querySelectorAll('[style*="flex-direction"]').forEach(f => { if (/column/.test(f.getAttribute('style')) && f.children.length === 2) f.replaceWith(w(f.children[0]) + '/' + w(f.children[1])); });
+h = d.body.innerHTML;
+}
+return aiText(h).replace(/[ \t]+/g, ' ').replace(/ *\n[\s]*/g, '\n').trim();
+};
+// study pages build themselves with scripts, so their words live in the script: the newer guides keep everything in
+// one DATA object (guide sections, quiz with answers, vocab); for the rest, the readable strings are pulled out
+function aiStudyText(html, name) {
+const m = html.match(/const DATA = (\{[\s\S]*?\});\s*\n/);
+let D = null;
+try { D = m && JSON.parse(m[1]); } catch (e) {}
+if (D && (D.guide || D.quiz || D.vocab)) {
+const L = ['# ' + aiFrag(D.title || name) + (D.kick ? ' (' + aiFrag(D.kick) + ')' : '')];
+if (D.lede) L.push(aiFrag(D.lede));
+(D.guide || []).forEach(g => L.push('## ' + aiFrag(g.title) + '\n' + aiFrag(g.body)));
+if ((D.vocab || []).length) L.push('## Vocab\n' + D.vocab.map(v => '- ' + aiFrag(v[0]) + ': ' + aiFrag(v[1])).join('\n'));
+if ((D.quiz || []).length) L.push('## Practice quiz\n' + D.quiz.map((q, i) => (i + 1) + '. ' + aiFrag(q.q) + '\n' + (q.c || []).map((c, j) => '   ' + 'ABCDEFGH'[j] + ') ' + aiFrag(c)).join('\n')
++ (q.a != null ? '\n   Answer: ' + (typeof q.a === 'number' ? 'ABCDEFGH'[q.a] || q.a : aiFrag(q.a)) : '') + (q.why ? '. ' + aiFrag(q.why) : '')).join('\n'));
+return L.join('\n\n');
+}
+const d = new DOMParser().parseFromString(html, 'text/html'), code = [...d.querySelectorAll('script')].map(x => x.textContent).join('\n');
+const out = [aiText(html).trim()], seen = new Set(out), lit = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\$]|\\.|\$(?!\{))*)`/g;
+let x;
+while ((x = lit.exec(code))) {
+let t = x[1] != null ? x[1] : x[2] != null ? x[2] : x[3];
+try { t = JSON.parse('"' + t.replace(/\\'/g, "'").replace(/\\`/g, '`').replace(/(^|[^\\])"/g, '$1\\"').replace(/\n/g, '\\n') + '"'); } catch (e) {}
+if (!/[A-Za-z]{3}/.test(t) || /[{};]|=>|^[.#@]|^https?:|\bvar\(|\bfunction\b|^[\w-]+:[\w-]/.test(t)) continue;
+t = /[<&]/.test(t) ? aiFrag(t) : t.replace(/\s+/g, ' ').trim();
+const words = t.match(/[A-Za-z]{2,}/g) || [];
+if (!(words.length >= 3 || (words.length && /^[A-Z0-9]/.test(t) && t.length > 2)) || (t.replace(/[^A-Za-z]/g, '').length / t.length) < .5 || seen.has(t)) continue;
+seen.add(t); out.push(t);
+}
+return out.filter(Boolean).join('\n');
+}
+async function aiStudyAtt(d, withKey) {
+const one = async (p, nm) => {
+const r = await fetch(rawUrl(p.id));
+if (!r.ok) throw new Error('Couldn’t load ' + nm + '.');
+if (p.kind === 'html') return [Object.assign(aiDocAtt(nm, aiStudyText(await r.text(), p.name), 0, 30000), { doc: p.id })];
+const got = await aiRead(new File([await r.blob()], p.file.split('/').pop(), { type: MIME[p.ext] || '' }));
+return [].concat(got).map(a => Object.assign(a, { name: a.k === 'doc' ? nm : a.name, doc: p.id }));
+};
+const out = await one(d, d.name + ' (Study)');
+if (withKey && d.key) out.push(...await one(d.key, d.name + ' (answer key)').catch(() => []));
+return out;
+}
+const AI_KEY_RE = /\b(answers?|answer key|key|check|checking|right|correct|wrong)\b/i;
+// what goes with a message about studying: the Study tab's list, the student's flashcard sets, the set they named,
+// and (attached to the message itself, so it shows) the study resource they named
+async function aiStudyFor(ch, um) {
+const text = um.t || '', asked = AI_STUDY_RE.test(text);
+if (!asked && !ch.st) return '';
+if (!DOCS.length) await Promise.race([loadLib(), new Promise(r => setTimeout(r, 5000))]).catch(() => {});
+const sets = fcSets(), L = [];
+if (DOCS.length) {
+const by = {};
+DOCS.forEach(d => { (by[d.cls] = by[d.cls] || []).push(d.name + (d.kind === 'html' ? ' (interactive)' : d.kind === 'pdf' ? ' (PDF)' : '') + (d.key ? ' + answer key' : '')); });
+L.push('Study resources in Classboard’s Study tab, by class:\n' + Object.keys(by).sort().map(c => '- ' + c + (myClass(c) ? ' (one of the student’s classes)' : '') + ': ' + by[c].join('; ')).join('\n'));
+}
+L.push(sets.length ? 'The student’s own flashcard sets (Study → My flashcards): ' + sets.slice(0, 40).map(x => '"' + x.title + '" (' + x.cards.filter(c => c.t || c.d).length + ' cards)').join(', ') : 'The student has no flashcard sets yet.');
+const o = { cue: ch.st ? true : AI_STUDY_RE, scored: 1 };
+const fs = aiPickAsg(text, sets.map(x => ({ key: x.id, a: { name: x.title }, c: { id: 0 } })), Object.assign({ classes: [] }, o));
+if (fs.length && (fs.length < 2 || fs[1].sc < fs[0].sc * .75)) {
+const set = sets.find(x => x.id === fs[0].key), cs = set.cards.filter(c => c.t || c.d);
+let t = cs.map(c => '- ' + c.t + ' :: ' + c.d + (c.k ? ' (known)' : '')).join('\n');
+if (t.length > 8000) t = t.slice(0, 8000) + '…';
+L.push('Cards in "' + set.title + '":\n' + t);
+}
+const shown = new Set(ch.msgs.flatMap(m => (m.att || []).filter(a => a.doc).map(a => a.doc)));
+if (DOCS.length && !(um.att || []).some(a => a.doc)) {
+let ds = aiPickAsg(text, DOCS.map(d => ({ key: d.id, a: { name: d.cls + ' ' + d.name }, c: { id: d.cls } })), Object.assign({ classes: [...new Set(DOCS.map(d => d.cls))].map(c => ({ id: c, n: c })) }, o));
+// a study guide and its worksheet tie on the topic; unless the worksheet is asked for, the guide is the one to study from
+if (ds.length > 1 && ds[1].sc >= ds[0].sc * .75 && !/\b(worksheets?|pdf|answers?|key|problems?)\b/i.test(text)) { const g = ds.filter(x => (DOCS.find(y => y.id === x.key) || {}).kind === 'html'); if (g.length) ds = g; }
+const d = ds.length && (ds.length < 2 || ds[1].sc < ds[0].sc * .75) && !shown.has(ds[0].key) && DOCS.find(x => x.id === ds[0].key);
+if (d) {
+const got = await Promise.race([aiStudyAtt(d, AI_KEY_RE.test(text)), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null);
+if (got && got.length) { um.att = (um.att || []).concat(got); aiPaintList(); }
+}
+}
+ch.st = 1;
+return L.join('\n\n');
+}
+// flashcard sets the AI writes: a ```flashcards block, "Title: …" then one "term :: definition" per line
+const AI_FC_RE = /```flashcards?[^\n]*\n([\s\S]*?)(?:```|$)/gi;
+function aiFcParse(b) {
+let title = '';
+const cards = [];
+String(b || '').split('\n').forEach(l => {
+const tm = l.match(/^\s*(?:title|set)\s*:\s*(.+)$/i);
+if (tm && !title && !l.includes('::')) { title = tm[1].replace(/[*_`"]/g, '').trim(); return; }
+const k = l.indexOf('::');
+if (k < 0) return;
+const t = l.slice(0, k).replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/\*\*/g, '').trim(), d = l.slice(k + 2).replace(/\*\*/g, '').trim();
+if (t || d) cards.push({ t: t.slice(0, 500), d: d.slice(0, 1500) });
+});
+return { title: (title || 'Flashcards').slice(0, 80), cards: cards.slice(0, 300) };
+}
+function aiFcCard(m, i, f) {
+const n = f.cards.length, saved = m.fc && m.fc[i] && fcFind(m.fc[i]), same = !saved && fcSets().find(x => x.title.trim().toLowerCase() === f.title.trim().toLowerCase());
+const btns = m.pending ? `<span class="sub">Writing cards…</span>` : !n ? '' : saved ? `<span class="aifcok">${I.tick} Saved to My flashcards</span><button class="btn sm pri" data-act="aifcgo" data-set="${saved.id}">Study now</button>`
+: `<button class="btn sm pri" data-act="aifcsave" data-id="${m.id}" data-i="${i}">${I.plus}Save to Study</button>${same ? `<button class="btn sm" data-act="aifcadd" data-id="${m.id}" data-i="${i}" data-set="${same.id}">Add to “${esc(same.title)}”</button>` : ''}`;
+return `<div class="aifc"><div class="aifch"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><b>${esc(f.title)}</b><span class="sub">${n} card${n === 1 ? '' : 's'}</span></div>${btns}</div>
+<div class="aifcl">${f.cards.slice(0, 8).map(c => `<div class="aifcr"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}${n > 8 ? `<div class="sub">and ${n - 8} more</div>` : ''}</div></div>`;
+}
+function aiFcSave(m, i, into) {
+const ch = aiCur(), b = [...(m.t || '').matchAll(AI_FC_RE)][i];
+if (!ch || !b) return;
+const f = aiFcParse(b[1]);
+if (!f.cards.length) return;
+let set;
+if (into) set = fcUpdate(into, x => { const have = new Set(x.cards.map(c => c.t.trim().toLowerCase())); x.cards = x.cards.filter(c => c.t || c.d).concat(f.cards.filter(c => !have.has(c.t.trim().toLowerCase()))); });
+if (!set) set = fcNew(f.title, f.cards);
+m.fc = Object.assign({}, m.fc, { [i]: set.id });
+stat(into ? 'ai.cardsadd' : 'ai.cards');
+aiSave(ch); aiPaintMsg(m);
+}
+// Ask AI and Make flashcards on a study resource, and on one of the student's flashcard sets
+async function aiFromDoc(fc) {
+const p = DOCS.find(x => x.id === S.doc);
+if (!p) return;
+const A = aiS(), slot = { k: 'wait', name: p.name };
+A.cur = null; A.hist = false; A.pic = false; A.attErr = '';
+A.att = [slot];
+A.draft = fc ? 'Make me flashcards from this.' : 'Help me study this. Start with the most important ideas, then quiz me.';
+stat(fc ? 'ai.docfc' : 'ai.doc');
+S.stack = [];
+go('ai');
+aiFocus();
+let got = null;
+try { got = await aiStudyAtt(p, !!(S.docKey && p.key)); } catch (e) { A.attErr = e.message || 'Couldn’t read ' + p.name + '.'; }
+const i = A.att.indexOf(slot);
+if (i >= 0) A.att.splice(i, 1, ...(got || []));
+aiPaintComp();
+}
+function aiFromSet(id) {
+const set = fcFind(id), A = aiS();
+if (!set) return;
+const cs = set.cards.filter(c => c.t || c.d);
+A.cur = null; A.hist = false; A.pic = false; A.attErr = '';
+A.att = [Object.assign(aiDocAtt(set.title + ' (my flashcards)', cs.map(c => c.t + ' :: ' + c.d).join('\n'), 0, 30000), { set: id })];
+A.draft = 'Quiz me on these flashcards one question at a time. Mix it up and tell me how I did after each answer.';
+stat('ai.set');
+S.stack = [];
+go('ai');
+aiFocus();
 }
 // the conversation as the server wants it; photos only from the newest messages, and never more than fits in one request
 function aiPayload(ch) {
@@ -6943,7 +7203,9 @@ if (j.left) aiLeft(j.left);
 if (j.img) am.img = { url: j.img, prompt: j.prompt || um.t };
 else { am.e = j.e || (r.status === 413 ? 'big' : 'down'); am.why = j.why; }
 } else {
+const lib = await aiStudyFor(ch, um).catch(() => '');
 const body = { o: 'chat', m: aiPayload(ch), think: A.think };
+if (lib) body.lib = lib;
 if (A.canvas && isCanvas && !LIB && S.loadedAt) body.ctx = await aiCtxFor(ch, um);
 const r = await aiCall(body, ctl.signal);
 if (!r.ok || !r.body || !/ndjson/.test(r.headers.get('content-type') || '')) {
@@ -6991,15 +7253,16 @@ if (!last || last.r !== 'a') return;
 ch.msgs.pop();
 aiGo(ch, !!last.pic);
 }
-function aiFromAsg() {
+function aiFromAsg(grade) {
 const key = String(S.asg || ''), cache = S.asgCache[key], a = cache && cache.a;
 if (!a) return;
 const c = byId(key.split(':')[0]);
 const A = aiS();
 A.cur = null; A.hist = false; A.pic = false;
 A.att = [Object.assign(aiDocAtt(a.name || 'Assignment', aiAsgText(a, cache.s, c)), { asg: key })];
-A.draft = 'Help me with this assignment. Explain what it’s asking and give me a plan to get it done.';
-stat('ai.asg');
+A.draft = grade ? 'Here’s my work. Grade it against the rubric: what score would it get, and what would get me more points?' : 'Help me with this assignment. Explain what it’s asking and give me a plan to get it done.';
+if (grade) A.attErr = 'Attach your work (a photo, PDF or Word doc) or paste it in, then send.';
+stat(grade ? 'ai.grade' : 'ai.asg');
 S.stack = [];
 go('ai');
 aiFocus();
@@ -7066,7 +7329,12 @@ ov.addEventListener('click', () => ov.remove());
 $('.win').appendChild(ov);
 return;
 }
-if (act === 'aiasg') return aiFromAsg();
+if (act === 'aiasg' || act === 'aigrade') return aiFromAsg(act === 'aigrade');
+if (act === 'aidoc' || act === 'aidocfc') return aiFromDoc(act === 'aidocfc');
+if (act === 'aiset') return aiFromSet(d.set);
+if (act === 'aifcnew') { A.cur = null; A.hist = false; A.pic = false; A.att = []; A.attErr = ''; A.draft = 'Make me flashcards on '; S.stack = []; go('ai'); return aiFocus(); }
+if (act === 'aifcsave' || act === 'aifcadd') { if (msg) aiFcSave(msg, Number(d.i), act === 'aifcadd' ? d.set : null); return; }
+if (act === 'aifcgo') return fcGo(d.set, 'study');
 if (act === 'aihgo') return aiHome();
 if (act === 'aiopen') { go('ai'); return aiFocus(); }
 if (act === 'aihclip' || act === 'aicheck' || act === 'aidue' || act === 'aidraw' || act === 'aiquiz') {
