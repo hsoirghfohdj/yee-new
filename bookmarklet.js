@@ -34,19 +34,20 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI can grade your work against the rubric and show what that score would do to your class grade. It also makes flashcards you can save to Study with one tap, and it can read the study guides in Study.';
+const WHATSNEW = 'Classboard AI can open a unit from your Canvas class. Ask for flashcards on unit 4 in bio and it reads that module (its pages, files and assignments) so the cards match what your class covers.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 72;
+const RELEASE = 73;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
 // Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
 // 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
+[73, '2026-12-14', 'Classboard AI can open a unit from your Canvas class: ask about unit 4 in bio (with Use my Canvas on) and it reads that module’s pages, files and assignments, so its flashcards and quizzes match your class. Asking for unit 4 no longer pulls in unit 3 or another class’s topic 4, and if two classes both have a unit 4 it asks which one.', 1],
 [72, '2026-12-14', 'Classboard AI grades your work: press Grade my work on an assignment (or ask what your work would get) for a rubric-by-rubric estimate, and with Use my Canvas on it shows what each score would make your class grade. It also makes flashcards you save to My flashcards in one tap, reads the study guides in Study when you name one, and quizzes you on your own sets.', 1],
 [71, '2026-12-14', 'Classboard AI can read every assignment in your classes now, with the instructions and rubric. Ask about one by name, even a short one like "my dbq", and with Use my Canvas on it sees what the rubric wants for full points, how you scored on each part and what your teacher said. Ask AI on an assignment brings its rubric too.', 1],
 [70, '2026-12-14', 'Classboard AI, a free AI helper on the new AI page. Ask anything, attach photos of your homework or PDF, Word, PowerPoint and Excel files, let it see your Canvas to-dos and grades, make pictures from a description or change a photo, and pick up old chats (they stay in your browser). Ask it right from the top of the Overview, or with Ask AI on any assignment. Search is smarter too: capitals, apostrophes, word order, missing spaces and small typos don’t matter anymore. Plus all 5 Classboard links are back on the Links page.', 0],
@@ -6574,7 +6575,7 @@ docs.map(a => `<div class="aidoc">${I.doc}<span class="grow"><b>${esc(a.name)}</
 function aiBody(m, last) {
 if (m.img) return `<figure class="aiimg"><img src="${m.img.url}" alt="${esc(m.img.prompt)}" data-act="ailb"><figcaption><button class="lnk" data-act="aidl" data-id="${m.id}">${I.down} Download</button><button class="lnk" data-act="aiagain" data-id="${m.id}">${I.refresh} Make another</button></figcaption></figure>`;
 let h = '';
-if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : ''}</div>`;
+if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : esc(m.st || '')}</div>`;
 else if (m.t) {
 let k = 0, at = 0, i = 0, x;
 const t = m.t, parts = [];
@@ -6848,39 +6849,58 @@ return t.length > 9000 ? t.slice(0, 9000) + '…' : t;
 // "help with my dbq" finds "Unit 3 DBQ Essay"; naming the class ("bio lab") favours that class.
 const AI_ASK_WORDS = new Set(['help', 'what', 'whats', 'when', 'how', 'does', 'need', 'about', 'due', 'this', 'that', 'next', 'week', 'today', 'tonight', 'tomorrow', 'assignment', 'assignments', 'homework', 'class', 'rubric', 'points', 'grade', 'can', 'you', 'please', 'should', 'have', 'did', 'get', 'got', 'why', 'work', 'with', 'from', 'it', 'me', 'i', 'im', 'do']);
 const AI_CUE_RE = /\b(my|help|rubric|due|points?|grades?|graded|score|assignment|quiz|test|essay|lab|worksheet|project|hw|homework|turn|submit|finish|lose|lost|teacher|instructions)\b/;
+// words that say what kind of thing it is ("quiz", "unit", "study guide"), not what it's about: they can match, but
+// they're never enough on their own to pick something
+const AI_KIND_WORDS = new Set(['unit', 'units', 'module', 'chapter', 'topic', 'week', 'lesson', 'section', 'part', 'quiz', 'quizzes', 'test', 'exam', 'final', 'practice', 'review', 'study', 'guide', 'worksheet', 'notes', 'slides', 'vocab', 'vocabulary', 'key', 'answer', 'answers', 'homework', 'assignment', 'project', 'lab', 'essay', 'reading', 'packet', 'sheet']);
 function aiPickAsg(text, list, o = {}) {
+text = String(text || '').replace(/\b(quiz|test|drill)\s+(me|us)\b/gi, ' ');
 const Q = smPrep(text), qw = Q.w.filter(t => !SM_SKIP.has(t) && !AI_ASK_WORDS.has(t));
 if (!qw.length || !list.length) return [];
-const QF = { w: qw, c: qw.join(''), i: '' }, nums = qw.some(t => /^\d+$/.test(t)), cue = o.cue === true || (o.cue instanceof RegExp ? o.cue : AI_CUE_RE).test(Q.n), now = Date.now();
+const QF = { w: qw, c: qw.join(''), i: '' }, cue = o.cue === true || (o.cue instanceof RegExp ? o.cue : AI_CUE_RE).test(Q.n), now = Date.now();
+const isNum = t => /^\d+$/.test(t), numsOf = n => smPrep(n).w.filter(isNum), qn = qw.filter(isNum);
 // a class counts as named when a word matches, but "algebra 1" never means Algebra 2
-const qn = qw.filter(t => /^\d+$/.test(t));
-const cls = new Set((o.classes || S.courses.map(c => ({ id: c.id, n: c.name + ' ' + (c.course_code || '') }))).filter(c => { const C = smPrep(c.n), cn = C.w.filter(w => /^\d+$/.test(w)); if (qn.length && cn.length && !cn.some(w => qn.includes(w))) return false; return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); }).map(c => c.id));
+const classes = o.classes || S.courses.map(c => ({ id: c.id, n: c.name + ' ' + (c.course_code || '') }));
+const named = classes.filter(c => { const C = smPrep(c.n), cn = C.w.filter(isNum); if (qn.length && cn.length && !cn.some(w => qn.includes(w))) return false; return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); });
+const cls = new Set(named.map(c => c.id)), clsWords = new Set(classes.flatMap(c => smPrep(c.n).w));
+// numbers that name a class ("algebra 2") aren't unit numbers; the rest have to agree, so "unit 4" never picks Unit 3
+const cnums = new Set(named.flatMap(c => numsOf(c.n))), qnum = qn.filter(t => !cnums.has(t)), nums = qnum.length > 0;
+const clsNums = new Map(classes.map(c => [c.id, numsOf(c.n)]));
 const df = new Map(), names = list.map(x => { const w = [...new Set(smPrep(x.a.name).w.filter(t => !SM_SKIP.has(t)))]; w.forEach(t => df.set(t, (df.get(t) || 0) + 1)); return w; });
-const n = list.length, rare = t => t.length > 2 && !/^\d+$/.test(t) && df.get(t) <= Math.max(2, n * .02), common = t => n > 20 && df.get(t) > n * .15;
+const n = list.length, rare = t => t.length > 2 && !isNum(t) && !AI_KIND_WORDS.has(t) && !clsWords.has(t) && df.get(t) <= Math.max(2, n * .02), common = t => n > 20 && df.get(t) > n * .15;
 const out = [];
 list.forEach((x, i) => {
-let all = 0, got = 0, strong = false;
+const own = clsNums.get(x.c.id) || [], nn = names[i].filter(t => isNum(t) && !own.includes(t));
+if (qnum.length && nn.length && !nn.some(t => qnum.includes(t))) return;
+let all = 0, got = 0, strong = false, real = false, kind = false, kstrong = false;
 names[i].forEach(t => {
 let fit = smWord(t, QF);
 if (fit < .85 && t.length > 3) qw.forEach(q => { if (q.length > 2 && t.startsWith(q)) fit = Math.max(fit, q.length >= 4 ? .85 : .7); });
 // numbers the question doesn't have, and words most assignments share ("unit"), don't count against a name
-if (fit < .5 && ((/^\d+$/.test(t) && !nums) || common(t))) return;
+if (fit < .5 && ((isNum(t) && !nums) || common(t))) return;
 const idf = Math.log(1 + n / df.get(t));
 all += idf;
-if (fit >= .5) { got += idf * fit; if (fit >= .7 && rare(t)) strong = true; }
+if (fit >= .5) { got += idf * fit; if (fit >= .7 && rare(t)) strong = true; if (!AI_KIND_WORDS.has(t) && !clsWords.has(t)) real = true; else if (AI_KIND_WORDS.has(t)) { kind = true; if (fit >= .7 && df.get(t) <= Math.max(2, n * .02)) kstrong = true; } }
 });
-if (!got) return;
+// it has to match something besides "quiz" or the class name: a topic word, the right unit number, or a kind of
+// work in the class the message names ("bio lab")
+if (!got || !(real || (kind && cls.has(x.c.id)))) return;
 const ratio = got / all, inCls = cls.has(x.c.id);
+// "bio lab": the one lab in the class the message names
+if (kstrong && inCls) strong = true;
 // a question that doesn't sound like it's about an assignment ("explain photosynthesis") has to name nearly all of one
 if (ratio >= (!cue ? .8 : inCls ? .3 : .5) || (cue && strong && ratio >= .2)) {
 const away = x.a.due_at ? Math.abs(new Date(x.a.due_at) - now) / DAY : 999;
-out.push({ key: x.key, sc: got * ratio * (strong ? 1.5 : 1) * (inCls ? 1.6 : cls.size ? .6 : 1) * (away < 10 ? 1.3 : away < 30 ? 1.1 : 1) });
+out.push({ key: x.key, c: x.c.id, sc: got * ratio * (strong ? 1.5 : 1) * (inCls ? 1.6 : cls.size ? .6 : 1) * (away < 10 ? 1.3 : away < 30 ? 1.1 : 1) });
 }
 });
 out.sort((a, b) => b.sc - a.sc);
 const keep = out.filter(x => x.sc >= out[0].sc * .4).slice(0, 3);
 return o.scored ? keep : keep.map(x => x.key);
 }
+const aiNamedClasses = text => {
+const qw = smPrep(text).w.filter(t => !SM_SKIP.has(t) && !AI_ASK_WORDS.has(t)), qn = qw.filter(t => /^\d+$/.test(t));
+return S.courses.filter(c => { const C = smPrep(c.name + ' ' + (c.course_code || '')), cn = C.w.filter(w => /^\d+$/.test(w)); if (qn.length && cn.length && !cn.some(w => qn.includes(w))) return false; return qw.some(t => t.length > 2 && C.w.some(w => w.length > 2 && (w.startsWith(t) || t.startsWith(w)))); });
+};
 const AI_DUE_RE = /\b(due|this week|tomorrow|tonight|today|upcoming|coming up|missing|late|work on|to-?do|homework|hw|assignments?|rubric)\b/i;
 // "Grade math": what each score on an assignment would make the class grade, worked out like Canvas does (only graded
 // work counts, categories weighted when the class weights them, dropped low scores), then lined up with the grade
@@ -7048,7 +7068,7 @@ return out;
 const AI_KEY_RE = /\b(answers?|answer key|key|check|checking|right|correct|wrong)\b/i;
 // what goes with a message about studying: the Study tab's list, the student's flashcard sets, the set they named,
 // and (attached to the message itself, so it shows) the study resource they named
-async function aiStudyFor(ch, um) {
+async function aiStudyFor(ch, um, noDoc) {
 const text = um.t || '', asked = AI_STUDY_RE.test(text);
 if (!asked && !ch.st) return '';
 if (!DOCS.length) await Promise.race([loadLib(), new Promise(r => setTimeout(r, 5000))]).catch(() => {});
@@ -7068,7 +7088,7 @@ if (t.length > 8000) t = t.slice(0, 8000) + '…';
 L.push('Cards in "' + set.title + '":\n' + t);
 }
 const shown = new Set(ch.msgs.flatMap(m => (m.att || []).filter(a => a.doc).map(a => a.doc)));
-if (DOCS.length && !(um.att || []).some(a => a.doc)) {
+if (DOCS.length && !noDoc && !ch.msgs.some(m => (m.att || []).some(a => a.mod)) && !(um.att || []).some(a => a.doc)) {
 let ds = aiPickAsg(text, DOCS.map(d => ({ key: d.id, a: { name: d.cls + ' ' + d.name }, c: { id: d.cls } })), Object.assign({ classes: [...new Set(DOCS.map(d => d.cls))].map(c => ({ id: c, n: c })) }, o));
 // a study guide and its worksheet tie on the topic; unless the worksheet is asked for, the guide is the one to study from
 if (ds.length > 1 && ds[1].sc >= ds[0].sc * .75 && !/\b(worksheets?|pdf|answers?|key|problems?)\b/i.test(text)) { const g = ds.filter(x => (DOCS.find(y => y.id === x.key) || {}).kind === 'html'); if (g.length) ds = g; }
@@ -7080,6 +7100,99 @@ if (got && got.length) { um.att = (um.att || []).concat(got); aiPaintList(); }
 }
 ch.st = 1;
 return L.join('\n\n');
+}
+// ---- Canvas modules for Classboard AI: when a message names a unit, module or chapter ("unit 4 in bio"), the
+// matching module in that class is read (its pages, files, assignments, quizzes and discussions) and attached to the
+// message, so the AI works from what the class actually covers. Unclear which one? The AI gets the choices and asks.
+const AI_MODS = {}, AI_UNIT_RE = /\b(unit|units|module|modules|chapter|chapters|ch|topic|week|lesson|section|notes|slides|study|studying|flash ?cards?|quiz|test|exam|final|review|vocab|vocabulary)\b/i;
+function aiMods(c) {
+const m = AI_MODS[c.id];
+if (m && Date.now() - m.at < SIDX_AGE) return m.p;
+const cb = '/api/v1/courses/' + c.id;
+const p = api(cb + '/modules?include[]=items&include[]=content_details&per_page=50', 4)
+.then(ms => Promise.all((Array.isArray(ms) ? ms : []).map(x => x.items ? x : api(cb + '/modules/' + x.id + '/items?include[]=content_details&per_page=100', 4).then(items => Object.assign(x, { items })).catch(() => Object.assign(x, { items: [] })))))
+.catch(() => { delete AI_MODS[c.id]; return []; });
+AI_MODS[c.id] = { at: Date.now(), p };
+return p;
+}
+async function aiModText(c, m) {
+const cb = '/api/v1/courses/' + c.id, en = encodeURIComponent, cap = (t, n) => (t = String(t || '').trim()).length > n ? t.slice(0, n) + '…' : t;
+const KIND = { Page: 'page', File: 'file', Assignment: 'assignment', Quiz: 'quiz', Discussion: 'discussion', ExternalUrl: 'link', ExternalTool: 'outside tool' };
+const items = (m.items || []).filter(it => it && it.title).slice(0, 40), out = new Array(items.length);
+let files = 0;
+const one = async it => {
+if (it.type === 'SubHeader') return '### ' + it.title;
+const head = '## ' + it.title + ' (' + (KIND[it.type] || it.type) + ')';
+try {
+if (it.type === 'Page' && it.page_url) { const pg = await api(cb + '/pages/' + en(it.page_url)); return head + '\n' + (cap(aiText(cleanHtml(pg.body || '')), 8000) || '(empty page)'); }
+if (it.type === 'Assignment' && it.content_id) {
+const x = AI_ASG && AI_ASG.list.find(y => y.key === c.id + ':' + it.content_id), a = x ? x.a : await api(cb + '/assignments/' + en(it.content_id));
+return head + '\n' + (cap(aiText(cleanHtml(a.description || '')), 3000) || '(no instructions written)') + (a.due_at ? '\nDue ' + fmtDue(a.due_at) : '') + (a.points_possible ? ' · ' + fmtNum(a.points_possible) + ' points' : '');
+}
+if (it.type === 'Quiz' && it.content_id) { const q = await api(cb + '/quizzes/' + en(it.content_id)); return head + '\n' + (cap(aiText(cleanHtml(q.description || '')), 2000) || '(no description)'); }
+if (it.type === 'Discussion' && it.content_id) { const d = await api(cb + '/discussion_topics/' + en(it.content_id)); return head + '\n' + cap(aiText(cleanHtml(d.message || '')), 3000); }
+if (it.type === 'File' && it.content_id && files++ < 8) {
+const f = await api(cb + '/files/' + en(it.content_id));
+if (!f.url || (f.size || 0) > 25e6) return head + '\n(too big to read here)';
+const buf = await fetch(f.url, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
+const A = aiS(), keep = A.attErr;
+const got = [].concat(await aiRead(new File([buf], f.display_name || f.filename || it.title, { type: f['content-type'] || '' })));
+A.attErr = keep;
+const d = got.find(g => g.k === 'doc');
+return head + '\n' + (d ? cap(d.text, 10000) : '(a scan or picture, so Classboard couldn’t read the words)');
+}
+if (it.type === 'ExternalUrl' || it.type === 'ExternalTool') return head + (it.external_url ? '\n' + it.external_url : '');
+} catch (e) {}
+return head + '\n(Classboard couldn’t open this one)';
+};
+const todo = items.map((it, i) => i);
+await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) { const i = todo.shift(); out[i] = await one(items[i]); } }));
+return '# ' + m.name + ' (a module in ' + c.name + ' on Canvas)\n' + (out.length ? out.join('\n\n') : '(this module is empty)');
+}
+async function aiUnitFor(ch, um, am) {
+const text = um.t || '';
+if (!AI_UNIT_RE.test(text) && !ch.md) return '';
+const named = aiNamedClasses(text), cs = named.length ? named : S.courses;
+if (!cs.length) return '';
+const all = await Promise.race([Promise.all(cs.map(c => aiMods(c).then(ms => ms.map(m => ({ c, m }))))), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
+const mods = (all || []).flat().filter(x => x.m && x.m.name && x.m.published !== false);
+if (!mods.length) return named.length && all && /\b(unit|module|chapter|ch)s?\b/i.test(text) ? named.map(c => c.name).join(', ') + ' has no modules Classboard can see, so it can’t open a unit from it. Ask the student to paste or attach the notes they mean.' : '';
+const shown = new Set(ch.msgs.flatMap(m => (m.att || []).filter(a => a.mod).map(a => a.mod)));
+const keyOf = x => x.c.id + ':' + x.m.id;
+let picks = null, opts = null;
+// "unit 4", "ch. 4", "module 4": the module with that number (the same kind of word first: Week 4 isn't Unit 4)
+const um4 = text.match(/\b(unit|module|chapter|ch|topic|week|lesson|section|part)\.?\s*#?\s*(\d+)\b/i);
+if (um4) {
+const KR = '(unit|module|chapter|ch|topic|week|lesson|section|part|u)\\.?\\s*#?\\s*0*' + Number(um4[2]) + '(?!\\d)';
+const hits = mods.filter(x => new RegExp('\\b' + KR, 'i').test(x.m.name) || new RegExp('^\\s*0*' + Number(um4[2]) + '(?![\\d.])', 'i').test(x.m.name));
+const same = hits.filter(x => { const k = (x.m.name.match(new RegExp('\\b' + KR, 'i')) || [])[1]; return k && k.toLowerCase().replace(/^ch$/, 'chapter') === um4[1].toLowerCase().replace(/^ch$/, 'chapter'); });
+const hs = same.length ? same : hits;
+if (hs.length) { if (named.length || new Set(hs.map(x => x.c.id)).size === 1) picks = hs.slice(0, 2); else opts = hs; }
+}
+if (!picks && !opts) {
+const ps = aiPickAsg(text, mods.map(x => ({ key: keyOf(x), a: { name: x.m.name }, c: { id: x.c.id } })), { cue: ch.md ? true : AI_UNIT_RE, scored: 1 });
+const clear = ps.length && (named.length ? ps.length < 2 || ps[1].sc < ps[0].sc * .75 : !ps.some(p => p.c !== ps[0].c && p.sc >= ps[0].sc * .5) && (ps.length < 2 || ps[1].sc < ps[0].sc * .75));
+if (clear) picks = [mods.find(x => keyOf(x) === ps[0].key)];
+else if (ps.length) opts = ps.map(p => mods.find(x => keyOf(x) === p.key)).filter(Boolean);
+else if (named.length && (um4 || /\b(unit|module|chapter)s?\b/i.test(text))) opts = mods;
+}
+if (!picks) {
+if (!opts || !opts.length) return '';
+return (opts === mods ? 'The Canvas modules in ' + named.map(c => c.name).join(', ') + ' (none matched the message, so none was opened): ' : 'Canvas modules that might be what the student means (none was opened because it isn’t clear which): ')
++ opts.slice(0, 40).map(x => x.c.name + ' › ' + x.m.name).join('; ') + '. Ask which one, by its name.';
+}
+ch.md = 1;
+const fresh = picks.filter(x => !shown.has(keyOf(x)));
+for (const x of fresh) {
+am.st = 'Reading ' + x.m.name + ' in ' + x.c.name + '…';
+aiPaintMsg(am);
+const t = await Promise.race([aiModText(x.c, x.m), new Promise(r => setTimeout(() => r(null), 30000))]).catch(() => null);
+am.st = '';
+if (!t) return 'Classboard couldn’t read the ' + x.m.name + ' module in ' + x.c.name + ' just now.';
+um.att = (um.att || []).concat(Object.assign(aiDocAtt(x.c.name + ' · ' + x.m.name + ' (Canvas)', t, 0, fresh.length > 1 ? 24000 : 40000), { mod: keyOf(x) }));
+aiPaintList();
+}
+return '';
 }
 // flashcard sets the AI writes: a ```flashcards block, "Title: …" then one "term :: definition" per line
 const AI_FC_RE = /```flashcards?[^\n]*\n([\s\S]*?)(?:```|$)/gi;
@@ -7203,10 +7316,12 @@ if (j.left) aiLeft(j.left);
 if (j.img) am.img = { url: j.img, prompt: j.prompt || um.t };
 else { am.e = j.e || (r.status === 413 ? 'big' : 'down'); am.why = j.why; }
 } else {
-const lib = await aiStudyFor(ch, um).catch(() => '');
+const cv = A.canvas && isCanvas && !LIB && S.loadedAt;
+const unit = cv ? await aiUnitFor(ch, um, am).catch(() => '') : '';
+const lib = await aiStudyFor(ch, um, /^Canvas modules /.test(unit)).catch(() => '');
 const body = { o: 'chat', m: aiPayload(ch), think: A.think };
 if (lib) body.lib = lib;
-if (A.canvas && isCanvas && !LIB && S.loadedAt) body.ctx = await aiCtxFor(ch, um);
+if (cv) body.ctx = (await aiCtxFor(ch, um)) + (unit ? '\n\n' + unit : '');
 const r = await aiCall(body, ctl.signal);
 if (!r.ok || !r.body || !/ndjson/.test(r.headers.get('content-type') || '')) {
 const j = await r.json().catch(() => ({}));
