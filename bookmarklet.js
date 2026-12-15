@@ -34,85 +34,108 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'You can get back to a graded discussion after you’ve posted: use Go to the discussion under Your work.';
+const WHATSNEW = 'Open way more kinds of files right in Classboard: Word, Excel, PowerPoint, Photoshop, Google Docs and LibreOffice files, ePub books, zips, code and more.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
-const RELEASE = 68;
+// RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
+const RELEASE = 69;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
-// Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
+// Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
+// Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
+// 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
-[68, '2026-12-14', 'A graded discussion’s page now has a Go to the discussion button after you’ve posted too, and shows it turned in as soon as you post from Classboard.'],
-[67, '2026-12-14', 'Discussions do what Canvas does: reply to anyone (even replies to replies), edit or delete your own, likes, New marks, search, sort, collapse threads, subscribe, attach a file, and group discussions. Search is now a glass bar in the middle of Classboard that finds anything: every assignment (even old ones), quiz, discussion, announcement, page, file, module, to-do, flashcard set and setting. Click Search or press Ctrl K (⌘K on a Mac).'],
-[66, '2026-12-13', 'When Classboard is down, status updates show under the message, so you know what’s going on and when it’ll be fixed.'],
-[65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.'],
-[64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.'],
-[63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.'],
-[62, '2026-12-12', 'A new sync window, and educationalcanvas.vercel.app is now the one Classboard link.'],
-[61, '2026-12-11', 'The Liquid Glass look. Announcements, discussions, pages, quizzes, files and modules open inside Classboard, every class gets its own tabs, and you can turn in work and reply to discussions.'],
-[60, '2026-12-10', 'Assignments open right in Classboard: the instructions, your work, your score, the rubric and teacher comments on one page.'],
-[59, '2026-12-10', 'Add your own to-dos, New dots on fresh grades, and a Weighted GPA switch (+1 for AP and Honors).'],
-[58, '2026-12-10', 'The usage counts update installed by itself, with no Update bar.'],
-[57, '2026-12-10', 'Simple anonymous usage counts, so the most-used games and study guides get more love. No names and nothing about you.'],
-[56, '2026-12-09', 'A Links tab with every Classboard link, and Classboard connects by itself the first time.'],
-[55, '2026-12-09', 'Daily streaks are gone, and the Classboard website shows on the home page.'],
-[54, '2026-12-09', 'Classboard is back! Click Connect once and your game saves, study progress and settings match the Classboard website. Search moves to the top of the sidebar.'],
-[53, '2026-12-09', 'Library: search in the sidebar, numbered about:blank tabs, and the same progress on every link.'],
-[52, '2026-12-08', 'A Notice tab, and opening Classboard again skips the loading screen.'],
-[51, '2026-12-08', 'Classboard on Canvas took a break: you could export your data, and the study and game library became the home page.'],
-[50, '2026-11-20', 'Game pages say “from --” instead of naming where a game loads from.'],
-[49, '2026-11-20', 'Geometry Dash Webport tries GitHub first, then GitHub Pages.'],
-[48, '2026-11-20', 'Geometry Dash Webport loads from GitHub Pages.'],
-[47, '2026-11-20', 'Game pages show where each game loads from again.'],
-[46, '2026-11-20', 'Games load from Classboard’s new game server.'],
-[45, '2026-11-20', 'Important news pops up in a box the next time you open Classboard, so you won’t miss it.'],
-[44, '2026-11-18', 'A calmer daily streak, and updates show a simple progress bar.'],
-[43, '2026-11-18', 'Game pages stop showing where each game loads from.'],
-[42, '2026-11-18', 'A Browser tab in the sidebar.'],
-[41, '2026-11-18', 'Move your study progress to another device with a save code.'],
-[40, '2026-11-17', 'Interstellar joins Games.'],
-[39, '2026-11-17', 'Admin stays locked until a GitHub key is entered.'],
-[38, '2026-11-17', 'The update screen says “Updating version”.'],
-[37, '2026-11-17', 'New this week moves to the top of Games.'],
-[36, '2026-11-17', 'Study classes slide together when you fold them, with no empty gaps.'],
-[35, '2026-11-17', 'Web Dashers loads more reliably.'],
-[34, '2026-11-17', 'Study classes fold up (yours stay open), plus the new study and game library website.'],
-[33, '2026-11-17', 'Web Dashers is featured in Games, with an Open in new tab button.'],
-[32, '2026-11-17', 'New game: Web Dashers.'],
-[31, '2026-11-17', 'Daily streaks, a warp-speed update screen, study requests that ask for your teacher, and more Biology and Algebra 2 study material.'],
-[30, '2026-11-16', 'A Biology Unit 3 practice test, and practice tests remember your scores and where you left off.'],
-[29, '2026-11-15', 'New study resources show up as soon as you open Classboard.'],
-[28, '2026-11-15', 'Algebra 1 Topic 4 guide, quiz and worksheet, and classes match their study folders better.'],
-[27, '2026-11-10', 'Games load much more reliably (Flash games work again), and you can rate study resources out of 5.'],
-[26, '2026-11-10', 'Worksheets can come with their answer key, one click away.'],
-[25, '2026-11-07', 'Class Dash is now Classboard: a new name, a new look and a new website.'],
-[24, '2026-11-06', 'Make your own flashcards, report broken games, see your play time, and games that won’t load try another copy.'],
-[23, '2026-11-06', 'Games start muted (with a Sound button), and the briefcase button or Alt+Q jumps to a Canvas assignment.'],
-[22, '2026-11-06', 'Game cards show a coloured tile when their picture can’t load.'],
-[21, '2026-11-06', 'Games get a loading screen and a New this week row, plus Sketchbook.'],
-[20, '2026-11-06', 'A full Admin panel for study categories, games and tabs.'],
-[19, '2026-11-06', 'A more compact Study page with class panels side by side.'],
-[18, '2026-11-06', 'A redesigned Study page: classes on the side, filters, Continue studying and one-tap requests.'],
-[17, '2026-11-06', 'A Settings page: themes, text size, 24-hour clock, start page, hide grades and more.'],
-[16, '2026-11-05', 'Study resources can be PDFs, pictures, links or any file.'],
-[15, '2026-11-05', 'A Check for updates button at the bottom of the sidebar.'],
-[14, '2026-11-06', 'The Grades page fits the window again, and announcement banners.'],
-[13, '2026-11-06', 'A test update with no changes.'],
-[12, '2026-11-05', 'A Hall Pass button, requests for games and study help, and new tabs numbered by day.'],
-[11, '2026-11-05', 'The sidebar shows when your version was installed.'],
-[10, '2026-11-05', 'A test update to check the update popup works.'],
-[9, '2026-11-05', 'Pick which class each period is on the Schedule page, and updates ask before installing.'],
-[8, '2026-11-05', 'The search bar at the top: search everything, or type an address like study.ecology-study.'],
-[7, '2026-11-05', 'Study pages load straight from GitHub, so new ones show up right away.'],
-[6, '2026-11-04', 'A Study page with study resources you can search.'],
-[5, '2026-11-04', 'Back up and running, with a Schedule page for the bell schedule.'],
-[4, '2026-10-31', 'A broken upload (the bell schedule replaced the code by mistake).'],
-[3, '2026-10-31', 'Bigger game titles and pictures, a light theme, and Open in new tab for games.'],
-[2, '2026-10-31', 'Game search, and every game gets its own tile.'],
-[1, '2026-10-30', 'Class Dash begins: Overview, To-Do, Grades with an estimated GPA, Classes, Calendar and Games, right on top of Canvas.']
+[69, '2026-12-14', 'The file viewer opens way more kinds of files right in Classboard: Word, Excel and PowerPoint, Google Docs and LibreOffice files, Photoshop (.psd), TIFF, RTF, old .doc files, ePub books, Pages, Keynote and Numbers previews, zips, fonts, CSV, Markdown and any code or text file.', 1],
+[68, '2026-12-14', 'A graded discussion’s page now has a Go to the discussion button after you’ve posted too, and shows it turned in as soon as you post from Classboard.', 3],
+[67, '2026-12-14', 'Discussions do what Canvas does: reply to anyone (even replies to replies), edit or delete your own, likes, New marks, search, sort, collapse threads, subscribe, attach a file, and group discussions. Search is now a glass bar in the middle of Classboard that finds anything: every assignment (even old ones), quiz, discussion, announcement, page, file, module, to-do, flashcard set and setting. Click Search or press Ctrl K (⌘K on a Mac).', 1],
+[66, '2026-12-13', 'When Classboard is down, status updates show under the message, so you know what’s going on and when it’ll be fixed.', 2],
+[65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.', 2],
+[64, '2026-12-13', 'Updates install by themselves: Classboard shows a quick updating screen when you open it, with no Update button to click.', 2],
+[63, '2026-12-13', 'Add to my calendar on the Calendar page puts your Canvas due dates in Google or Apple Calendar. Plus this changelog, version numbers, and updates that install by themselves when you’re 3 or more versions behind.', 1],
+[62, '2026-12-12', 'A new sync window, and educationalcanvas.vercel.app is now the one Classboard link.', 2],
+[61, '2026-12-11', 'The Liquid Glass look. Announcements, discussions, pages, quizzes, files and modules open inside Classboard, every class gets its own tabs, and you can turn in work and reply to discussions.', 0],
+[60, '2026-12-10', 'Assignments open right in Classboard: the instructions, your work, your score, the rubric and teacher comments on one page.', 1],
+[59, '2026-12-10', 'Add your own to-dos, New dots on fresh grades, and a Weighted GPA switch (+1 for AP and Honors).', 1],
+[58, '2026-12-10', 'The usage counts update installed by itself, with no Update bar.', 4],
+[57, '2026-12-10', 'Simple anonymous usage counts, so the most-used games and study guides get more love. No names and nothing about you.', 2],
+[56, '2026-12-09', 'A Links tab with every Classboard link, and Classboard connects by itself the first time.', 2],
+[55, '2026-12-09', 'Daily streaks are gone, and the Classboard website shows on the home page.', 2],
+[54, '2026-12-09', 'Classboard is back! Click Connect once and your game saves, study progress and settings match the Classboard website. Search moves to the top of the sidebar.', 1],
+[53, '2026-12-09', 'Library: search in the sidebar, numbered about:blank tabs, and the same progress on every link.', 2],
+[52, '2026-12-08', 'A Notice tab, and opening Classboard again skips the loading screen.', 2],
+[51, '2026-12-08', 'Classboard on Canvas took a break: you could export your data, and the study and game library became the home page.', 1],
+[50, '2026-11-20', 'Game pages say “from --” instead of naming where a game loads from.', 3],
+[49, '2026-11-20', 'Geometry Dash Webport tries GitHub first, then GitHub Pages.', 3],
+[48, '2026-11-20', 'Geometry Dash Webport loads from GitHub Pages.', 3],
+[47, '2026-11-20', 'Game pages show where each game loads from again.', 3],
+[46, '2026-11-20', 'Games load from Classboard’s new game server.', 2],
+[45, '2026-11-20', 'Important news pops up in a box the next time you open Classboard, so you won’t miss it.', 2],
+[44, '2026-11-18', 'A calmer daily streak, and updates show a simple progress bar.', 2],
+[43, '2026-11-18', 'Game pages stop showing where each game loads from.', 3],
+[42, '2026-11-18', 'A Browser tab in the sidebar.', 2],
+[41, '2026-11-18', 'Move your study progress to another device with a save code.', 2],
+[40, '2026-11-17', 'Interstellar joins Games.', 2],
+[39, '2026-11-17', 'Admin stays locked until a GitHub key is entered.', 3],
+[38, '2026-11-17', 'The update screen says “Updating version”.', 4],
+[37, '2026-11-17', 'New this week moves to the top of Games.', 3],
+[36, '2026-11-17', 'Study classes slide together when you fold them, with no empty gaps.', 3],
+[35, '2026-11-17', 'Web Dashers loads more reliably.', 3],
+[34, '2026-11-17', 'Study classes fold up (yours stay open), plus the new study and game library website.', 1],
+[33, '2026-11-17', 'Web Dashers is featured in Games, with an Open in new tab button.', 3],
+[32, '2026-11-17', 'New game: Web Dashers.', 2],
+[31, '2026-11-17', 'Daily streaks, a warp-speed update screen, study requests that ask for your teacher, and more Biology and Algebra 2 study material.', 1],
+[30, '2026-11-16', 'A Biology Unit 3 practice test, and practice tests remember your scores and where you left off.', 2],
+[29, '2026-11-15', 'New study resources show up as soon as you open Classboard.', 2],
+[28, '2026-11-15', 'Algebra 1 Topic 4 guide, quiz and worksheet, and classes match their study folders better.', 2],
+[27, '2026-11-10', 'Games load much more reliably (Flash games work again), and you can rate study resources out of 5.', 1],
+[26, '2026-11-10', 'Worksheets can come with their answer key, one click away.', 2],
+[25, '2026-11-07', 'Class Dash is now Classboard: a new name, a new look and a new website.', 0],
+[24, '2026-11-06', 'Make your own flashcards, report broken games, see your play time, and games that won’t load try another copy.', 1],
+[23, '2026-11-06', 'Games start muted (with a Sound button), and the briefcase button or Alt+Q jumps to a Canvas assignment.', 2],
+[22, '2026-11-06', 'Game cards show a coloured tile when their picture can’t load.', 3],
+[21, '2026-11-06', 'Games get a loading screen and a New this week row, plus Sketchbook.', 2],
+[20, '2026-11-06', 'A full Admin panel for study categories, games and tabs.', 1],
+[19, '2026-11-06', 'A more compact Study page with class panels side by side.', 2],
+[18, '2026-11-06', 'A redesigned Study page: classes on the side, filters, Continue studying and one-tap requests.', 1],
+[17, '2026-11-06', 'A Settings page: themes, text size, 24-hour clock, start page, hide grades and more.', 1],
+[16, '2026-11-05', 'Study resources can be PDFs, pictures, links or any file.', 2],
+[15, '2026-11-05', 'A Check for updates button at the bottom of the sidebar.', 3],
+[14, '2026-11-06', 'The Grades page fits the window again, and announcement banners.', 2],
+[13, '2026-11-06', 'A test update with no changes.', 4],
+[12, '2026-11-05', 'A Hall Pass button, requests for games and study help, and new tabs numbered by day.', 1],
+[11, '2026-11-05', 'The sidebar shows when your version was installed.', 3],
+[10, '2026-11-05', 'A test update to check the update popup works.', 4],
+[9, '2026-11-05', 'Pick which class each period is on the Schedule page, and updates ask before installing.', 2],
+[8, '2026-11-05', 'The search bar at the top: search everything, or type an address like study.ecology-study.', 1],
+[7, '2026-11-05', 'Study pages load straight from GitHub, so new ones show up right away.', 2],
+[6, '2026-11-04', 'A Study page with study resources you can search.', 1],
+[5, '2026-11-04', 'Back up and running, with a Schedule page for the bell schedule.', 1],
+[4, '2026-10-31', 'A broken upload (the bell schedule replaced the code by mistake).', 3],
+[3, '2026-10-31', 'Bigger game titles and pictures, a light theme, and Open in new tab for games.', 2],
+[2, '2026-10-31', 'Game search, and every game gets its own tile.', 2],
+[1, '2026-10-30', 'Class Dash begins: Overview, To-Do, Grades with an estimated GPA, Classes, Calendar and Games, right on top of Canvas.', 0]
 ];
+const VERS = (() => {
+const out = {}, rows = CHANGELOG.slice().reverse();
+if (!rows.length || rows[rows.length - 1][0] !== RELEASE) rows.push([RELEASE, '', '', 2]);
+let d = null;
+rows.forEach(([n, , , lv]) => {
+if (!d) d = [1];
+else {
+lv = Math.max(0, Math.min(5, lv == null ? 2 : lv));
+d = d.slice(0, lv + 1);
+while (d.length <= lv) d.push(0);
+d[lv]++;
+for (let i = lv; i > 0 && d[i] > 9; i--) { d[i] = 0; d[i - 1]++; }
+while (d.length > 1 && !d[d.length - 1]) d.pop();
+}
+out[n] = d[0] + '.' + (d.slice(1).join('') || '0');
+});
+return out;
+})();
+const verOf = n => VERS[n] || String(n), VERSION = verOf(RELEASE);
 // Updates: the bookmark always downloads the newest bookmarklet.js. When it differs from the installed copy, this new
 // version opens with the "Updating Classboard" screen and installs itself (no Update button to click).
 let autoUpdate = null;
@@ -575,8 +598,9 @@ a.row:hover,.row.click:hover{background:var(--p2);border-radius:10px;border-top-
 .clist{list-style:none;margin:6px 0 0;padding:0}
 .clist li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
 .clist li.clm{border:0;padding:18px 0 4px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
-.clist .cv{flex:none;min-width:38px;font-weight:750;font-size:13px;font-variant-numeric:tabular-nums;color:var(--act);line-height:1.45}
+.clist .cv{flex:none;min-width:58px;font-weight:750;font-size:13px;font-variant-numeric:tabular-nums;color:var(--act);line-height:1.45}
 .clist .clt{font-size:13px;line-height:1.45}
+.clist .cbig{display:inline-block;margin-right:7px;padding:0 7px;border-radius:99px;font-size:10.5px;font-weight:750;line-height:17px;vertical-align:1px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--act)}
 .clist .sub{margin-top:2px}
 .clist .cnow{flex:none;font-size:11px;font-weight:650;padding:2px 9px;border-radius:99px;background:var(--p2);color:var(--tx);white-space:nowrap}
 .day{background:var(--p1);border:1px solid var(--ln);border-radius:12px;min-height:128px;padding:8px;min-width:0}
@@ -1034,6 +1058,7 @@ a.ares:hover .t{color:var(--act)}
 .afiles{margin-top:10px}
 .fprev{height:min(72vh,720px);border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:#fff}
 .fprev iframe{width:100%;height:100%;border:0;display:block}
+.fprev.fview{background:#e9ebef}.fprev .fpnone{height:100%;display:grid;place-items:center;background:var(--p1)}
 .fprev.fimg{height:auto;background:var(--p1);display:grid;place-items:center;padding:12px}
 .fprev.fimg img{max-width:100%;max-height:72vh;border-radius:10px;display:block}
 .fprev.fmed{height:auto;background:#000}
@@ -2705,11 +2730,29 @@ if (f.locked_for_user) prev = `<div class="card">${empty('This file is locked ri
 else if ((/^image\//.test(ct) || mc === 'image') && src) prev = `<div class="fprev fimg"><img src="${esc(cid ? page + '/preview' : src)}" alt="${esc(name)}"></div>`;
 else if ((/^video\//.test(ct) || mc === 'video') && src) prev = `<div class="fprev fmed"><video controls preload="metadata" src="${esc(src)}"></video></div>`;
 else if ((/^audio\//.test(ct) || mc === 'audio') && src) prev = `<div class="card"><audio controls preload="metadata" src="${esc(src)}" style="width:100%"></audio></div>`;
+else if (src && !(f.size > FV_MAX)) { prev = `<div class="fprev fview" data-fv="${esc(String(S.cv || ''))}"><div class="spin"></div></div>`; setTimeout(fileWatch, 0); }
 else if (cid) prev = `<div class="fprev"><iframe src="${page}/file_preview?annotate=0" title="${esc(name)}"></iframe></div>`;
 else if (f.preview_url) prev = `<div class="fprev"><iframe src="${esc(f.preview_url)}" title="${esc(name)}"></iframe></div>`;
 else prev = `<div class="card">${empty('No preview for this kind of file. Download it to open it.')}</div>`;
 const dl = src ? `<a class="btn pri" data-ext href="${esc(src)}" rel="noopener">${I.down} Download</a>` : '';
 return cvTop(page, dl) + cvHead(c, name, 'File' + (f.size ? ' · ' + fmtSize(f.size) : '') + (f.updated_at ? ' · updated ' + rel(f.updated_at) : ''), [], '') + prev;
+}
+// reads a Canvas file and shows it with fileShow; if Canvas won't hand over the file (or it's a kind fileShow can't
+// read), Canvas's own preview takes its place, like before
+function fileWatch() {
+const box = $('.fview[data-fv]');
+if (!box || box.dataset.on) return;
+box.dataset.on = '1';
+const ck = box.dataset.fv, f = (S.cvCache[ck] || {}).f || {}, cid = cvParts(ck)[1], id = cvParts(ck)[2], name = f.display_name || f.filename || 'File';
+const page = cid ? '/courses/' + Number(cid) + '/files/' + Number(id) : '';
+fileShowMemo(ck, () => fetch(f.url, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }), name, f['content-type'] || f.content_type || '')
+.then(out => out, () => null).then(out => {
+const b = $(`.fview[data-fv="${cssq(ck)}"]`);
+if (!b) return;
+b.innerHTML = '';
+if (out) b.appendChild(fvEl(document, out, 'width:100%;height:100%;border:0;display:block'));
+else b.innerHTML = page ? `<iframe src="${page}/file_preview?annotate=0" title="${esc(name)}"></iframe>` : f.preview_url ? `<iframe src="${esc(f.preview_url)}" title="${esc(name)}"></iframe>` : `<div class="fpnone">${empty('No preview for this kind of file. Download it to open it.')}</div>`;
+});
 }
 // a class's own tabs (modules, announcements, files...), shown only when the class has them turned on for students
 function loadCtabs(cid) {
@@ -3430,6 +3473,913 @@ return /^https?:\/\//i.test(u || '') ? u : null;
 });
 }
 // Builds the viewer for a study resource inside document `d` (the dashboard, or an about:blank tab)
+// ---- File viewer: opens almost any file inside Classboard, with no outside code. Word (.docx and old .doc), Excel,
+// PowerPoint, OpenDocument, Photoshop, TIFF, RTF, ePub, Pages/Keynote/Numbers previews, zips, fonts, CSV, Markdown and
+// any text or code. fileShow() gives { html } for a sandboxed page, { url, as } for the browser's own viewer, or null.
+const FV_MAX = 300e6;
+const fvU8 = b => b instanceof Uint8Array ? b : new Uint8Array(b);
+const fvDec = (b, enc) => { try { return new TextDecoder(enc || 'utf-8').decode(b); } catch (e) { return new TextDecoder().decode(b); } };
+const fvAll = (el, n) => el ? [...el.getElementsByTagNameNS('*', n)] : [];
+const fvKid = (el, n) => el ? [...el.children].filter(c => !n || c.localName === n) : [];
+const fvOne = (el, n) => fvKid(el, n)[0] || null;
+const fvAt = (el, n) => { if (!el) return null; for (const a of el.attributes) if (a.localName === n) return a.value; return null; };
+const fvRid = (el, n) => { if (!el) return null; for (const a of el.attributes) if (a.localName === (n || 'id') && /relationships/.test(a.namespaceURI || '')) return a.value; return null; };
+const fvHex = v => v && /^[0-9a-f]{6}$/i.test(v) ? '#' + v : v && /^[0-9a-f]{8}$/i.test(v) ? '#' + v.slice(2) : '';
+async function fvInflate(u8, fmt) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt || 'deflate-raw'))).arrayBuffer()); }
+const FV_IMG = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', pjpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon', cur: 'image/x-icon', avif: 'image/avif', apng: 'image/apng' };
+const FV_VID = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', mov: 'video/quicktime' };
+const FV_AUD = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', weba: 'audio/webm' };
+const FV_TEXT = /^(txt|text|log|md|markdown|csv|tsv|json|jsonc|geojson|xml|html?|xhtml|css|scss|sass|less|js|mjs|cjs|jsx|ts|tsx|py|pyw|ipynb|java|kt|kts|c|h|cc|cpp|cxx|hpp|hh|cs|go|rs|rb|php|swift|m|mm|scala|dart|lua|r|pl|pm|sh|bash|zsh|fish|bat|cmd|ps1|psm1|sql|yml|yaml|toml|ini|cfg|conf|env|properties|gradle|tex|bib|srt|vtt|sub|ass|vue|svelte|astro|graphql|gql|proto|dockerfile|makefile|cmake|asm|s|v|sv|vhd|vhdl|f|f90|hs|elm|ex|exs|erl|clj|lisp|scm|rkt|ml|fs|vb|vbs|pas|ahk|au3|nim|zig|sol|tf|hcl|rst|adoc|org|nfo|diff|patch|gitignore|editorconfig|htaccess|lock|rtx|abc|ics|vcf|mdx|luau)$/;
+let fvUrls = null;
+const fvUrl = (data, type) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' })); if (fvUrls) fvUrls.push(u); return u; };
+const FV_CSS = `*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1b22;background:#e9ebef;-webkit-font-smoothing:antialiased}
+img{max-width:100%}a{color:#2160d8}table{border-collapse:collapse}
+.pg{background:#fff;max-width:816px;margin:22px auto;padding:64px 72px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.07);border-radius:3px;overflow-wrap:break-word}
+.note{max-width:816px;margin:14px auto -8px;padding:0 10px;color:#6c6878;font-size:12.5px}
+.note.top{margin:0 auto;padding:10px 14px;max-width:none;background:#fff7dd;color:#6b5512;border-bottom:1px solid #ecdca6}
+@media (max-width:700px){.pg{margin:0;padding:26px 20px;border-radius:0;box-shadow:none}}`;
+const fvPage = (body, css) => `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${FV_CSS}${css || ''}</style></head><body>${body}</body></html>`;
+// zip files (Office, OpenDocument, ePub, iWork and plain .zip) read with the browser's own unzipper
+function fvZip(buf) {
+const u = fvU8(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+let e = -1;
+for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+if (e < 0) return null;
+let n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true);
+if ((p === 0xffffffff || n === 0xffff) && e >= 20 && dv.getUint32(e - 20, true) === 0x07064b50) { const z = Number(dv.getBigUint64(e - 12, true)); if (dv.getUint32(z, true) === 0x06064b50) { n = Number(dv.getBigUint64(z + 32, true)); p = Number(dv.getBigUint64(z + 48, true)); } }
+const files = new Map();
+for (let k = 0; k < n && p + 46 <= u.length && dv.getUint32(p, true) === 0x02014b50; k++) {
+const method = dv.getUint16(p + 10, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+let csize = dv.getUint32(p + 20, true), size = dv.getUint32(p + 24, true), off = dv.getUint32(p + 42, true);
+const name = fvDec(u.subarray(p + 46, p + 46 + nl));
+if (csize === 0xffffffff || size === 0xffffffff || off === 0xffffffff) {
+for (let q = p + 46 + nl; q + 4 <= p + 46 + nl + xl;) { const id = dv.getUint16(q, true), len = dv.getUint16(q + 2, true); if (id === 1) { let r = q + 4; if (size === 0xffffffff) { size = Number(dv.getBigUint64(r, true)); r += 8; } if (csize === 0xffffffff) { csize = Number(dv.getBigUint64(r, true)); r += 8; } if (off === 0xffffffff) off = Number(dv.getBigUint64(r, true)); } q += 4 + len; }
+}
+p += 46 + nl + xl + cl;
+if (!name.endsWith('/')) files.set(name, { name, size, method, csize, off });
+}
+const find = name => files.get(name) || [...files.values()].find(x => x.name.toLowerCase() === String(name).toLowerCase());
+const get = async name => { const f = find(name); if (!f || f.off + 30 > u.length) return null; const s = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), raw = u.subarray(s, s + f.csize); return f.method === 0 ? raw : f.method === 8 ? fvInflate(raw) : null; };
+const text = async name => { const b = await get(name); return b ? fvDec(b) : null; };
+const xml = async name => { const t = await text(name); if (t == null) return null; const d = new DOMParser().parseFromString(t, 'application/xml'); return d.getElementsByTagName('parsererror').length ? null : d; };
+return { files, find, get, text, xml };
+}
+async function fvRels(z, path) {
+const i = path.lastIndexOf('/'), x = await z.xml(path.slice(0, i + 1) + '_rels/' + path.slice(i + 1) + '.rels'), m = {};
+fvAll(x, 'Relationship').forEach(r => { m[r.getAttribute('Id')] = { t: r.getAttribute('Target') || '', ext: r.getAttribute('TargetMode') === 'External', type: r.getAttribute('Type') || '' }; });
+return m;
+}
+const fvJoin = (base, t) => { t = decodeURIComponent(String(t || '').replace(/%(?![0-9a-f]{2})/gi, '%25')); if (t.startsWith('/')) return t.slice(1); const parts = base.split('/').slice(0, -1); t.split('/').forEach(s => { if (s === '..') parts.pop(); else if (s && s !== '.') parts.push(s); }); return parts.join('/'); };
+async function fvZimg(z, path) {
+const b = await z.get(path); if (!b) return '';
+const e = extOf(path);
+if (/^tiff?$/.test(e)) { try { const o = await fvTiff(fvU8(b)); return o ? o.url : ''; } catch (x) { return ''; } }
+return FV_IMG[e] ? fvUrl(b, FV_IMG[e]) : '';
+}
+const fvRoman = n => { let r = ''; [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].forEach(([v, s]) => { while (n >= v) { r += s; n -= v; } }); return r; };
+const fvAlpha = n => { let s = ''; while (n > 0) { n--; s = String.fromCharCode(97 + n % 26) + s; n = Math.floor(n / 26); } return s; };
+const fvNumFmt = (n, f) => f === 'lowerLetter' ? fvAlpha(n) : f === 'upperLetter' ? fvAlpha(n).toUpperCase() : f === 'lowerRoman' ? fvRoman(n) : f === 'upperRoman' ? fvRoman(n).toUpperCase() : f === 'none' ? '' : f === 'decimalZero' ? String(n).padStart(2, '0') : String(n);
+const FV_HL = { darkYellow: '#808000', darkGray: '#808080', lightGray: '#c0c0c0', darkBlue: '#000080', darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', green: '#00ff00', yellow: '#ffff00', cyan: '#00ffff', magenta: '#ff00ff', blue: '#0000ff', red: '#ff0000', black: '#000', white: '#fff' };
+// Word (.docx)
+async function fvDocx(z) {
+const doc = await z.xml('word/document.xml'), body = fvAll(doc, 'body')[0];
+if (!body) return null;
+const rels = await fvRels(z, 'word/document.xml'), sty = await z.xml('word/styles.xml'), num = await z.xml('word/numbering.xml');
+const media = {};
+await Promise.all(Object.entries(rels).filter(([, r]) => /image$/.test(r.type) && !r.ext).map(async ([id, r]) => { media[id] = await fvZimg(z, fvJoin('word/document.xml', r.t)); }));
+const sById = {};
+fvAll(sty, 'style').forEach(s => { sById[fvAt(s, 'styleId')] = { name: (fvAt(fvOne(s, 'name'), 'val') || '').toLowerCase(), based: fvAt(fvOne(s, 'basedOn'), 'val'), rpr: fvOne(s, 'rPr'), ppr: fvOne(s, 'pPr') }; });
+const abs = {}, nums = {}, cnt = {};
+fvAll(num, 'abstractNum').forEach(a => { abs[fvAt(a, 'abstractNumId')] = fvKid(a, 'lvl').map(l => ({ fmt: fvAt(fvOne(l, 'numFmt'), 'val') || 'decimal', text: fvAt(fvOne(l, 'lvlText'), 'val') || '', start: +(fvAt(fvOne(l, 'start'), 'val') || 1) })); });
+fvAll(num, 'num').forEach(n => { nums[fvAt(n, 'numId')] = abs[fvAt(fvOne(n, 'abstractNumId'), 'val')] || []; });
+const on = (pr, n) => { const e = fvOne(pr, n); return !!e && !/^(0|false|off|none)$/.test(fvAt(e, 'val') || ''); };
+const rcss = pr => {
+if (!pr) return '';
+let c = '';
+const col = fvHex(fvAt(fvOne(pr, 'color'), 'val')), sz = fvAt(fvOne(pr, 'sz'), 'val'), hl = fvAt(fvOne(pr, 'highlight'), 'val'), sh = fvHex(fvAt(fvOne(pr, 'shd'), 'fill')), font = fvAt(fvOne(pr, 'rFonts'), 'ascii');
+if (col) c += 'color:' + col + ';';
+if (sz) c += 'font-size:' + sz / 2 + 'pt;';
+if (hl && hl !== 'none') c += 'background:' + (FV_HL[hl] || hl) + ';'; else if (sh) c += 'background:' + sh + ';';
+if (font) c += `font-family:'${font.replace(/['"<>\\;{}]/g, '')}',Calibri,Carlito,Arial,sans-serif;`;
+if (on(pr, 'b')) c += 'font-weight:700;';
+if (on(pr, 'i')) c += 'font-style:italic;';
+const ul = fvOne(pr, 'u'), st = on(pr, 'strike') || on(pr, 'dstrike');
+if ((ul && fvAt(ul, 'val') !== 'none') || st) c += 'text-decoration:' + (ul && fvAt(ul, 'val') !== 'none' ? 'underline ' : '') + (st ? 'line-through' : '') + ';';
+if (on(pr, 'caps')) c += 'text-transform:uppercase;';
+if (on(pr, 'smallCaps')) c += 'font-variant:small-caps;';
+return c;
+};
+const styleCss = id => { let c = '', s = sById[id]; for (let k = 0; s && k < 6; k++, s = sById[s.based]) c = rcss(s.rpr) + c; return c; };
+const styleJc = id => { let s = sById[id]; for (let k = 0; s && k < 6; k++, s = sById[s.based]) { const j = fvAt(fvOne(s.ppr, 'jc'), 'val'); if (j) return j; } return ''; };
+const mark = (numId, lvl) => {
+const lv = nums[numId], L = lv && lv[lvl];
+if (!L) return '';
+const c = cnt[numId] = cnt[numId] || [];
+c[lvl] = (c[lvl] == null ? L.start - 1 : c[lvl]) + 1;
+for (let i = lvl + 1; i < 9; i++) c[i] = null;
+if (L.fmt === 'bullet') { const t = L.text; return !t || /[-]/.test(t) ? ['•', '◦', '▪'][lvl % 3] : t === 'o' ? '◦' : t; }
+return L.text.replace(/%(\d)/g, (_, k) => { const i = k - 1; return fvNumFmt(c[i] == null ? (lv[i] ? lv[i].start : 1) : c[i], (lv[i] || {}).fmt); });
+};
+const draw = el => {
+if (el.localName === 'AlternateContent') { const ch = fvOne(el, 'Choice') || fvOne(el, 'Fallback'); return ch ? [...ch.children].map(draw).join('') : ''; }
+const tb = fvAll(el, 'txbxContent');
+if (tb.length) return tb.map(t => `<div class="tbx">${block(t)}</div>`).join('');
+let h = '';
+fvAll(el, 'blip').concat(fvAll(el, 'imagedata')).forEach(b => { const u = media[fvRid(b, 'embed') || fvRid(b, 'id')]; if (u) { const ext = fvAll(el, 'extent')[0], w = ext ? Math.round(+fvAt(ext, 'cx') / 9525) : 0; h += `<img src="${u}" alt=""${w ? ` style="width:${w}px"` : ''}>`; } });
+return h;
+};
+const run = r => {
+const pr = fvOne(r, 'rPr');
+if (on(pr, 'vanish')) return '';
+let t = '';
+for (const c of r.children) {
+const n = c.localName;
+if (n === 't') t += esc(c.textContent);
+else if (n === 'tab' || n === 'ptab') t += '\t';
+else if (n === 'br') t += fvAt(c, 'type') === 'page' ? '<hr class="pb">' : '<br>';
+else if (n === 'cr') t += '<br>';
+else if (n === 'noBreakHyphen') t += '‑';
+else if (n === 'drawing' || n === 'pict' || n === 'object' || n === 'AlternateContent') t += draw(c);
+}
+if (!t) return '';
+const va = fvAt(fvOne(pr, 'vertAlign'), 'val'), css = rcss(pr);
+if (va === 'superscript') t = '<sup>' + t + '</sup>'; else if (va === 'subscript') t = '<sub>' + t + '</sub>';
+return css ? `<span style="${esc(css)}">${t}</span>` : t;
+};
+const runs = el => {
+let h = '';
+for (const k of el.children) {
+const n = k.localName;
+if (n === 'r') h += run(k);
+else if (n === 'hyperlink') { const t = rels[fvRid(k)], inner = runs(k); h += t && t.ext && /^(https?:|mailto:)/i.test(t.t) ? `<a href="${esc(t.t)}" target="_blank" rel="noopener">${inner}</a>` : inner; }
+else if (n === 'sdt') h += runs(fvOne(k, 'sdtContent') || k);
+else if (/^(ins|smartTag|fldSimple|customXml|sdtContent|moveTo)$/.test(n)) h += runs(k);
+else if (n === 'AlternateContent') h += draw(k);
+}
+return h;
+};
+const para = p => {
+const pr = fvOne(p, 'pPr'), sid = fvAt(fvOne(pr, 'pStyle'), 'val') || '', nm = (sById[sid] || {}).name || sid.toLowerCase();
+let inner = runs(p), pre = '', ind = 0;
+const np = fvOne(pr, 'numPr');
+if (np) { const id = fvAt(fvOne(np, 'numId'), 'val'), lv = +(fvAt(fvOne(np, 'ilvl'), 'val') || 0); if (id && id !== '0') { const m = mark(id, lv); if (m) pre = `<span class="mk">${esc(m)}</span>`; ind = lv + 1; } }
+const jc = fvAt(fvOne(pr, 'jc'), 'val') || styleJc(sid);
+let css = jc === 'center' ? 'text-align:center;' : jc === 'right' || jc === 'end' ? 'text-align:right;' : jc === 'both' || jc === 'distribute' ? 'text-align:justify;' : '';
+const ie = fvOne(pr, 'ind');
+if (ind) css += 'padding-left:' + ind * 26 + 'px;';
+else if (ie) { const l = +(fvAt(ie, 'left') || fvAt(ie, 'start') || 0), fl = +(fvAt(ie, 'firstLine') || 0), hg = +(fvAt(ie, 'hanging') || 0); if (l > 0) css += 'margin-left:' + Math.min(l, 4320) / 20 + 'pt;'; if (hg > 0) css += 'text-indent:-' + Math.min(hg, l || hg) / 20 + 'pt;'; else if (fl > 0) css += 'text-indent:' + fl / 20 + 'pt;'; }
+const sh = fvHex(fvAt(fvOne(pr, 'shd'), 'fill')); if (sh) css += 'background:' + sh + ';';
+const scss = styleCss(sid) + rcss(fvOne(pr, 'rPr')).replace(/(background|text-decoration)[^;]*;/g, '');
+const h = /^heading (\d)$/.exec(nm), tag = nm === 'title' ? 'h1' : h ? 'h' + Math.min(6, +h[1] + 1) : 'p';
+const cls = nm === 'title' ? 'ti' : nm === 'subtitle' ? 'st' : ind ? 'li' : '';
+return `<${tag}${cls ? ` class="${cls}"` : ''}${css || scss ? ` style="${esc(scss + css)}"` : ''}>${pre}${inner || '<br>'}</${tag}>`;
+};
+const table = t => '<table class="tbl">' + fvKid(t, 'tr').map(tr => '<tr>' + fvKid(tr, 'tc').map(tc => {
+const pr = fvOne(tc, 'tcPr'), span = +(fvAt(fvOne(pr, 'gridSpan'), 'val') || 1), vm = fvOne(pr, 'vMerge'), fill = fvHex(fvAt(fvOne(pr, 'shd'), 'fill')), w = fvOne(pr, 'tcW');
+const wpx = w && fvAt(w, 'type') === 'dxa' ? Math.round(+fvAt(w, 'w') / 15) : 0;
+const st = (fill ? 'background:' + fill + ';' : '') + (wpx ? 'width:' + wpx + 'px;' : '');
+return `<td${span > 1 ? ` colspan="${span}"` : ''}${vm && fvAt(vm, 'val') !== 'restart' ? ' class="vm"' : ''}${st ? ` style="${st}"` : ''}>${vm && fvAt(vm, 'val') !== 'restart' ? '' : block(tc)}</td>`;
+}).join('') + '</tr>').join('') + '</table>';
+const block = el => {
+let h = '';
+for (const k of el.children) { const n = k.localName; if (n === 'p') h += para(k); else if (n === 'tbl') h += table(k); else if (n === 'sdt') h += block(fvOne(k, 'sdtContent') || k); else if (n === 'customXml' || n === 'sdtContent') h += block(k); }
+return h;
+};
+const sect = fvAll(body, 'sectPr').pop(), pgw = +(fvAt(fvOne(sect, 'pgSz'), 'w') || 12240), mar = fvOne(sect, 'pgMar');
+const ml = Math.min(110, Math.round(+(fvAt(mar, 'left') || 1440) / 15)), mr = Math.min(110, Math.round(+(fvAt(mar, 'right') || 1440) / 15));
+const dr = fvOne(fvAll(sty, 'rPrDefault')[0], 'rPr'), dsz = fvAt(fvOne(dr, 'sz'), 'val'), dfont = fvAt(fvOne(dr, 'rFonts'), 'ascii');
+const base = (dsz ? 'font-size:' + dsz / 2 + 'pt;' : '') + (dfont ? `font-family:'${dfont.replace(/['"<>\\;{}]/g, '')}',Calibri,Carlito,Arial,sans-serif;` : '') + styleCss('Normal');
+return { html: fvPage(`<div class="pg dx" style="max-width:${Math.round(pgw / 15)}px;--pl:${ml}px;--pr:${mr}px;${esc(base)}">${block(body)}</div>`, `
+.dx{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:11pt;line-height:1.38;padding-left:var(--pl);padding-right:var(--pr)}
+.dx p,.dx h1,.dx h2,.dx h3,.dx h4,.dx h5,.dx h6{white-space:pre-wrap;tab-size:36pt}
+@media (max-width:700px){.dx{padding-left:20px;padding-right:20px}}
+.dx p,.dx h1,.dx h2,.dx h3,.dx h4,.dx h5,.dx h6{margin:0 0 8pt}.dx h1,.dx h2,.dx h3,.dx h4,.dx h5,.dx h6{line-height:1.2;margin-top:12pt}
+.dx h2{font-size:16pt}.dx h3{font-size:13pt}.dx h4,.dx h5,.dx h6{font-size:12pt}.dx .ti{font-size:26pt;margin-top:0}.dx .st{font-size:14pt;color:#5a5a64}
+.dx .tb{display:inline-block;width:36pt}.dx .li .mk{display:inline-block;min-width:26px;margin-left:-26px}
+.dx .tbl{margin:6pt 0;max-width:100%}.dx .tbl td{border:1px solid #bfc3cb;padding:3pt 6pt;vertical-align:top}.dx .tbl td p{margin:0}.dx .tbl td.vm{border-top-color:transparent}
+.dx .tbx{border:1px solid #d6d8de;padding:6pt 9pt;margin:6pt 0;border-radius:2px}.dx hr.pb{border:0;border-top:1px dashed #d0d2d8;margin:20pt 0}.dx img{vertical-align:middle}`) };
+}
+// a grid of cells (Excel, OpenDocument sheets, CSV)
+function fvGrid(sheets) {
+const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const one = (s, k) => {
+const rows = s.rows, nc = Math.max(1, ...rows.map(r => r ? r.length : 0));
+const head = '<tr><th class="cn"></th>' + Array.from({ length: nc }, (_, i) => `<th${s.w && s.w[i] ? ` style="min-width:${s.w[i]}px"` : ''}>${colName(i)}</th>`).join('') + '</tr>';
+const body = rows.map((r, y) => r === null ? '' : `<tr><th class="rn">${y + 1}</th>` + Array.from({ length: nc }, (_, x) => { const c = r[x]; if (c && c.skip) return ''; if (!c) return '<td></td>'; return `<td${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}${c.css ? ` style="${esc(c.css)}"` : ''}${c.n ? ' class="n"' : ''}>${c.h}</td>`; }).join('') + '</tr>').join('');
+return `<div class="sh sh${k}">${s.more ? `<div class="note top">${esc(s.more)}</div>` : ''}<table class="gr"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+};
+const many = sheets.length > 1;
+const css = sheets.map((_, k) => `#s${k}:checked~.sh${k}{display:block}#s${k}:checked~.tabs label[for=s${k}]{background:#fff;color:#1a7f37;box-shadow:inset 0 2px 0 #1a7f37}`).join('');
+return fvPage(`<div class="xl">${many ? sheets.map((_, k) => `<input type="radio" name="s" id="s${k}"${k ? '' : ' checked'}>`).join('') : ''}${sheets.map(one).join('')}${many ? `<div class="tabs">${sheets.map((s, k) => `<label for="s${k}">${esc(s.name)}</label>`).join('')}</div>` : ''}</div>`, `
+body{background:#fff}.xl>input{position:absolute;opacity:0;pointer-events:none}.sh{display:${many ? 'none' : 'block'};padding-bottom:${many ? 44 : 0}px}${css}
+.gr{font:13px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}.gr td,.gr th{border:1px solid #e1e3e8;padding:3px 7px;white-space:pre-wrap;vertical-align:bottom;min-width:64px;max-width:420px}
+.gr td.n{text-align:right;white-space:nowrap}.gr thead th{position:sticky;top:0;background:#f3f4f6;color:#5f6370;font-weight:600;z-index:2;text-align:center}
+.gr th.rn,.gr th.cn{position:sticky;left:0;background:#f3f4f6;color:#5f6370;font-weight:500;min-width:42px;text-align:center;z-index:1}.gr thead th.cn{z-index:3}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;padding:0 8px;background:#e9ebef;border-top:1px solid #d5d8de;overflow-x:auto;z-index:5}
+.tabs label{padding:9px 16px;font-size:13px;color:#454a55;cursor:pointer;white-space:nowrap;user-select:none}.tabs label:hover{background:#f6f7f9}`);
+}
+// Excel (.xlsx, .xlsm)
+async function fvXlsx(z) {
+const wb = await z.xml('xl/workbook.xml');
+if (!wb) return null;
+const rels = await fvRels(z, 'xl/workbook.xml'), ss = await z.xml('xl/sharedStrings.xml'), st = await z.xml('xl/styles.xml');
+const strs = fvAll(ss, 'si').map(si => fvAll(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
+const d1904 = /^(1|true)$/.test(fvAt(fvAll(wb, 'workbookPr')[0], 'date1904') || '');
+const codes = {}; fvAll(st, 'numFmt').forEach(f => { codes[fvAt(f, 'numFmtId')] = fvAt(f, 'formatCode') || ''; });
+const fonts = fvKid(fvAll(st, 'fonts')[0], 'font').map(f => (fvOne(f, 'b') && fvAt(fvOne(f, 'b'), 'val') !== '0' ? 'font-weight:700;' : '') + (fvOne(f, 'i') && fvAt(fvOne(f, 'i'), 'val') !== '0' ? 'font-style:italic;' : '') + (fvHex(fvAt(fvOne(f, 'color'), 'rgb')) && fvAt(fvOne(f, 'color'), 'rgb').toUpperCase() !== 'FF000000' ? 'color:' + fvHex(fvAt(fvOne(f, 'color'), 'rgb')) + ';' : ''));
+const fills = fvKid(fvAll(st, 'fills')[0], 'fill').map(f => { const p = fvOne(f, 'patternFill'), c = fvHex(fvAt(fvOne(p, 'fgColor'), 'rgb')); return p && fvAt(p, 'patternType') === 'solid' && c ? 'background:' + c + ';' : ''; });
+const xfs = fvKid(fvAll(st, 'cellXfs')[0], 'xf').map(x => {
+const id = +(fvAt(x, 'numFmtId') || 0), code = codes[id] || '', bare = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+const dec = (/\.(0+)/.exec(bare) || [, ''])[1].length, al = fvAt(fvOne(x, 'alignment'), 'horizontal');
+return { date: (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || (!!code && /[dmyhs]/i.test(bare) && !/^general$/i.test(code)), time: (id >= 18 && id <= 21) || (id >= 45 && id <= 47) || (/[hs]/i.test(bare) && !/[dy]/i.test(bare)),
+pct: id === 9 || id === 10 || /%/.test(bare), dec: id === 2 || id === 4 || id === 10 || id === 11 ? 2 : id === 1 || id === 3 || id === 9 ? 0 : code ? dec : null, grp: id === 3 || id === 4 || /#,#/.test(bare), cur: (/[$€£¥]/.exec(code) || [''])[0],
+css: (fonts[+(fvAt(x, 'fontId') || 0)] || '') + (fills[+(fvAt(x, 'fillId') || 0)] || '') + (al === 'center' ? 'text-align:center;' : al === 'right' ? 'text-align:right;' : al === 'left' ? 'text-align:left;' : '') };
+});
+const fmt = (v, x) => {
+if (!isFinite(v)) return String(v);
+if (x && x.date) { const d = new Date(Math.round((v - 25569 + (d1904 ? 1462 : 0)) * 864e5)), o = { timeZone: 'UTC' }; return x.time && v < 1 ? d.toLocaleTimeString([], Object.assign({ hour: 'numeric', minute: '2-digit' }, o)) : d.toLocaleDateString([], o) + (v % 1 && x.time ? ' ' + d.toLocaleTimeString([], Object.assign({ hour: 'numeric', minute: '2-digit' }, o)) : ''); }
+if (x && x.pct) return (v * 100).toFixed(x.dec || 0) + '%';
+if (x && x.dec != null) return (v < 0 ? '-' : '') + x.cur + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec, useGrouping: x.grp });
+return Math.abs(v) >= 1e11 || (v && Math.abs(v) < 1e-9) ? v.toExponential(5).replace(/\.?0+e/, 'E') : String(+v.toPrecision(11));
+};
+const cIdx = ref => { let n = 0; for (const ch of ref.replace(/\d+$/, '').replace(/\$/g, '').toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+const sheets = [];
+for (const s of fvAll(wb, 'sheet')) {
+if (/hidden/i.test(fvAt(s, 'state') || '')) continue;
+const r = rels[fvRid(s)], x = r && await z.xml(fvJoin('xl/workbook.xml', r.t)), sd = fvAll(x, 'sheetData')[0];
+if (!sd) continue;
+const rows = [];
+let more = '', yy = -1;
+for (const row of fvKid(sd, 'row')) {
+const y = fvAt(row, 'r') ? +fvAt(row, 'r') - 1 : yy + 1; yy = y;
+if (y >= 3000) { more = 'Showing the first 3,000 rows. Download the file to see the rest.'; break; }
+let xx = -1;
+for (const c of fvKid(row, 'c')) {
+const x0 = fvAt(c, 'r') ? cIdx(fvAt(c, 'r')) : xx + 1; xx = x0;
+if (x0 >= 200) continue;
+const t = fvAt(c, 't'), v = fvOne(c, 'v'), xf = xfs[+(fvAt(c, 's') || 0)];
+let val = '', n = false;
+if (t === 's') val = v ? strs[+v.textContent] || '' : '';
+else if (t === 'inlineStr') val = fvAll(c, 't').map(e => e.textContent).join('');
+else if (t === 'b') val = v && v.textContent === '1' ? 'TRUE' : 'FALSE';
+else if (t === 'e' || t === 'str') val = v ? v.textContent : '';
+else if (t === 'd') val = v ? new Date(v.textContent).toLocaleDateString() : '';
+else if (v && v.textContent !== '') { val = fmt(+v.textContent, xf); n = !(xf && xf.date); }
+if (val === '' && !(xf && xf.css)) continue;
+(rows[y] = rows[y] || [])[x0] = { h: esc(val), n, css: xf ? xf.css : '' };
+}
+}
+fvAll(x, 'mergeCell').forEach(m => {
+const [a, b] = (fvAt(m, 'ref') || '').split(':'); if (!a || !b) return;
+const y0 = +a.replace(/^\D+/, '') - 1, y1 = +b.replace(/^\D+/, '') - 1, x0 = cIdx(a), x1 = cIdx(b);
+if (y0 < 0 || y1 >= 3000 || x1 >= 200 || (y1 - y0 + 1) * (x1 - x0 + 1) > 20000) return;
+for (let y = y0; y <= y1; y++) for (let k = x0; k <= x1; k++) { const row = rows[y] = rows[y] || []; if (y === y0 && k === x0) { row[k] = Object.assign(row[k] || { h: '' }, { cs: x1 - x0 + 1, rs: y1 - y0 + 1 }); } else row[k] = { skip: true }; }
+});
+const w = [];
+fvAll(x, 'col').forEach(c => { if (fvAt(c, 'hidden') === '1') return; const wd = +(fvAt(c, 'width') || 0); for (let i = +fvAt(c, 'min') - 1; i < Math.min(200, +fvAt(c, 'max')); i++) w[i] = Math.min(420, Math.round(wd * 7 + 5)); });
+let last = rows.length; while (last > 0 && !rows[last - 1]) last--;
+const out = []; for (let y = 0; y < Math.max(last, 1); y++) out.push(rows[y] || []);
+sheets.push({ name: fvAt(s, 'name') || 'Sheet', rows: out, w, more });
+}
+return sheets.length ? { html: fvGrid(sheets) } : null;
+}
+function fvCsv(t, sep) {
+const rows = [];
+let row = [], f = '', q = false;
+for (let i = 0; i < t.length && rows.length < 3000; i++) {
+const ch = t[i];
+if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+else if (ch === '"' && !f) q = true;
+else if (ch === sep) { row.push(f); f = ''; }
+else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+else f += ch;
+}
+if (f || row.length) { row.push(f); rows.push(row); }
+return { html: fvGrid([{ name: 'Sheet', rows: rows.map(r => r.slice(0, 200).map(v => v === '' ? null : { h: esc(v), n: /^-?[$€£]?[\d,]*\.?\d+%?$/.test(v.trim()) })), more: rows.length >= 3000 ? 'Showing the first 3,000 rows. Download the file to see the rest.' : '' }]) };
+}
+// PowerPoint (.pptx)
+async function fvPptx(z) {
+const pres = await z.xml('ppt/presentation.xml');
+if (!pres) return null;
+const prels = await fvRels(z, 'ppt/presentation.xml'), sz = fvAll(pres, 'sldSz')[0], CX = +(fvAt(sz, 'cx') || 12192000), CY = +(fvAt(sz, 'cy') || 6858000);
+const theme = {}, tr = Object.values(prels).find(r => /theme$/.test(r.type)), th = tr && await z.xml(fvJoin('ppt/presentation.xml', tr.t));
+fvKid(fvAll(th, 'clrScheme')[0]).forEach(c => { theme[c.localName] = fvAt(fvOne(c, 'srgbClr'), 'val') || fvAt(fvOne(c, 'sysClr'), 'lastClr'); });
+const fonts = { maj: fvAt(fvOne(fvAll(th, 'majorFont')[0], 'latin'), 'typeface'), min: fvAt(fvOne(fvAll(th, 'minorFont')[0], 'latin'), 'typeface') };
+let cmap = {};
+const clr = el => {
+if (!el) return '';
+const c = fvOne(el, 'srgbClr') || fvOne(el, 'schemeClr') || fvOne(el, 'sysClr') || fvOne(el, 'prstClr');
+if (!c) return '';
+let v = c.localName === 'srgbClr' ? fvAt(c, 'val') : c.localName === 'sysClr' ? fvAt(c, 'lastClr') : c.localName === 'prstClr' ? null : theme[cmap[fvAt(c, 'val')] || { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2' }[fvAt(c, 'val')] || fvAt(c, 'val')];
+if (c.localName === 'prstClr') return fvAt(c, 'val') || '';
+if (!v || !/^[0-9a-f]{6}$/i.test(v)) return '';
+let [r, g, b] = [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
+const mod = +(fvAt(fvOne(c, 'lumMod'), 'val') || 100000) / 1e5, off = +(fvAt(fvOne(c, 'lumOff'), 'val') || 0) / 1e5, a = fvOne(c, 'alpha') ? +fvAt(fvOne(c, 'alpha'), 'val') / 1e5 : 1;
+if (mod !== 1 || off) {
+const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+l = Math.min(1, Math.max(0, l * mod + off));
+const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+[r, g, b] = s ? [f(h + 1 / 3), f(h), f(h - 1 / 3)] : [l, l, l];
+}
+return `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
+};
+const SW = CX / 12700, pc = (v, of) => (+v / of * 100).toFixed(3) + '%', fs = pt => (pt / SW * 100).toFixed(3) + 'cqw';
+const out = [];
+const ids = fvKid(fvAll(pres, 'sldIdLst')[0], 'sldId');
+for (let si = 0; si < ids.length && si < 300; si++) {
+const r = prels[fvRid(ids[si])];
+if (!r) continue;
+const path = fvJoin('ppt/presentation.xml', r.t), sx = await z.xml(path);
+if (!sx || fvAt(fvAll(sx, 'sld')[0], 'show') === '0') continue;
+const srels = await fvRels(z, path), lr = Object.values(srels).find(x => /slideLayout$/.test(x.type)), lpath = lr && fvJoin(path, lr.t), lx = lpath && await z.xml(lpath);
+const lrels = lpath ? await fvRels(z, lpath) : {}, mr = Object.values(lrels).find(x => /slideMaster$/.test(x.type)), mpath = mr && fvJoin(lpath, mr.t), mx = mpath && await z.xml(mpath);
+const mrels = mpath ? await fvRels(z, mpath) : {};
+cmap = {}; const cm = fvAll(mx, 'clrMap')[0]; if (cm) for (const a of cm.attributes) cmap[a.localName] = a.value;
+const ov = fvOne(fvAll(sx, 'clrMapOvr')[0], 'overrideClrMapping'); if (ov) for (const a of ov.attributes) cmap[a.localName] = a.value;
+const phs = x => fvAll(x, 'sp').map(sp => ({ ph: fvAll(sp, 'ph')[0], sp })).filter(o => o.ph);
+const lph = phs(lx), mph = phs(mx);
+const ptype = ph => fvAt(ph, 'type') || 'obj';
+const findPh = (list, ph) => { const idx = fvAt(ph, 'idx'), t = ptype(ph); return (idx != null && list.find(o => fvAt(o.ph, 'idx') === idx)) || list.find(o => ptype(o.ph) === t) || (/^(ctrTitle|title)$/.test(t) && list.find(o => /^(ctrTitle|title)$/.test(ptype(o.ph)))) || (/^(body|obj|subTitle)$/.test(t) && list.find(o => /^(body|obj)$/.test(ptype(o.ph)))); };
+const txs = fvAll(mx, 'txStyles')[0], tstyle = t => fvOne(txs, /title/i.test(t) ? 'titleStyle' : /^(body|obj|subTitle)$/.test(t) ? 'bodyStyle' : 'otherStyle');
+const lvlPr = (st, lvl) => fvOne(st, 'lvl' + (lvl + 1) + 'pPr');
+const imgs = {};
+const loadImg = async (rels, base, id) => { const k = base + '|' + id; if (imgs[k] === undefined) { const t = rels[id]; imgs[k] = t && !t.ext ? await fvZimg(z, fvJoin(base, t.t)) : ''; } return imgs[k]; };
+const fillCss = async (pr, rels, base) => {
+if (!pr) return '';
+const sf = fvOne(pr, 'solidFill'), gf = fvOne(pr, 'gradFill'), bf = fvOne(pr, 'blipFill');
+if (fvOne(pr, 'noFill')) return 'background:transparent;';
+if (sf) { const c = clr(sf); return c ? 'background:' + c + ';' : ''; }
+if (gf) { const st = fvAll(gf, 'gs').map(g => clr(g)).filter(Boolean); return st.length > 1 ? `background:linear-gradient(${st.join(',')});` : st.length ? 'background:' + st[0] + ';' : ''; }
+if (bf) { const u = await loadImg(rels, base, fvRid(fvAll(bf, 'blip')[0], 'embed')); return u ? `background:url("${u}") center/cover;` : ''; }
+return '';
+};
+let bg = '';
+for (const [x, rels, base] of [[sx, srels, path], [lx, lrels, lpath], [mx, mrels, mpath]]) { const b = fvOne(fvAll(x, 'bg')[0], 'bgPr'); if (b) { bg = await fillCss(b, rels, base); if (bg) break; } }
+const xf = (el) => { const x = fvOne(el, 'xfrm') || fvAll(el, 'xfrm')[0], o = fvOne(x, 'off'), e = fvOne(x, 'ext'); return o && e ? { x: +fvAt(o, 'x'), y: +fvAt(o, 'y'), w: +fvAt(e, 'cx'), h: +fvAt(e, 'cy'), rot: +(fvAt(x, 'rot') || 0) / 6e4, fh: fvAt(x, 'flipH') === '1' } : null; };
+const textHtml = (tx, t, inh) => {
+if (!tx) return '';
+const bp = fvOne(tx, 'bodyPr'), fsc = +(fvAt(fvOne(bp, 'normAutofit'), 'fontScale') || 100000) / 1e5, st = tstyle(t), body = /^(body|obj)$/.test(t);
+let num = 0;
+return fvKid(tx, 'p').map(p => {
+const pp = fvOne(p, 'pPr'), lvl = +(fvAt(pp, 'lvl') || 0), sp = lvlPr(st, lvl), lst = inh && lvlPr(fvOne(inh, 'lstStyle'), lvl), own = lvlPr(fvOne(tx, 'lstStyle'), lvl);
+const drs = [fvOne(pp, 'defRPr'), fvOne(own, 'defRPr'), fvOne(lst, 'defRPr'), fvOne(sp, 'defRPr')].filter(Boolean), dr = drs[0] || null, dv = k => { for (const x of drs) { const v = fvAt(x, k); if (v != null) return v; } return null; }, dfill = () => { for (const x of drs) { const c = clr(fvOne(x, 'solidFill')); if (c) return c; } return ''; };
+const algn = fvAt(pp, 'algn') || fvAt(own, 'algn') || fvAt(lst, 'algn') || fvAt(sp, 'algn');
+const rs = [...p.children].filter(c => /^(r|br|fld)$/.test(c.localName));
+const end = fvOne(p, 'endParaRPr');
+const dsz = +(fvAt(fvOne(p, 'r') && fvOne(fvOne(p, 'r'), 'rPr'), 'sz') || fvAt(end, 'sz') || dv('sz') || (/title/i.test(t) ? 4400 : body ? [2800, 2400, 2000, 2000, 2000][lvl] || 2000 : 1800)) / 100;
+let inner = rs.map(rn => {
+if (rn.localName === 'br') return '<br>';
+const pr = fvOne(rn, 'rPr'), size = +(fvAt(pr, 'sz') || dv('sz') || dsz * 100) / 100 * fsc;
+const c = clr(fvOne(pr, 'solidFill')) || dfill(), b = fvAt(pr, 'b') || dv('b'), i = fvAt(pr, 'i') || dv('i'), u = fvAt(pr, 'u'), lat = fvAt(fvOne(pr, 'latin'), 'typeface');
+const face = lat && !/^\+/.test(lat) ? lat : /title/i.test(t) ? fonts.maj : fonts.min;
+const link = fvOne(pr, 'hlinkClick'), href = link && srels[fvRid(link)];
+let s = `font-size:${fs(size)};` + (c ? 'color:' + c + ';' : '') + (b === '1' ? 'font-weight:700;' : '') + (i === '1' ? 'font-style:italic;' : '') + (u && u !== 'none' ? 'text-decoration:underline;' : '') + (face ? `font-family:'${face.replace(/['"<>\\;{}]/g, '')}',Calibri,Arial,sans-serif;` : '');
+const txt = esc((fvOne(rn, 't') || {}).textContent || '');
+return href && href.ext && /^https?:/i.test(href.t) ? `<a href="${esc(href.t)}" target="_blank" rel="noopener" style="${esc(s)}">${txt}</a>` : `<span style="${esc(s)}">${txt}</span>`;
+}).join('');
+const none = fvOne(pp, 'buNone') || (!fvOne(pp, 'buChar') && !fvOne(pp, 'buAutoNum') && (fvOne(own, 'buNone') || fvOne(lst, 'buNone')));
+const bch = fvOne(pp, 'buChar') || fvOne(lst, 'buChar') || fvOne(sp, 'buChar'), an = fvOne(pp, 'buAutoNum') || fvOne(lst, 'buAutoNum');
+let bul = '';
+if (rs.some(x => x.localName !== 'br') && !none && (an || (bch && (body || fvOne(pp, 'buChar'))))) { num++; const ch = an ? (/alpha/i.test(fvAt(an, 'type') || '') ? fvAlpha(num) : num) + (/ParenR/.test(fvAt(an, 'type') || '') ? ')' : '.') : fvAt(bch, 'char') || '•'; bul = `<span class="bu" style="font-size:${fs(dsz * fsc)}">${esc(/[-]/.test(ch) ? '•' : ch)}</span>`; }
+else num = 0;
+const m = (+(fvAt(pp, 'marL') || fvAt(own, 'marL') || fvAt(lst, 'marL') || fvAt(sp, 'marL') || (bul ? 342900 * (lvl + 1) : 0)) / CX * 100).toFixed(3);
+return `<p style="${algn === 'ctr' ? 'text-align:center;' : algn === 'r' ? 'text-align:right;' : algn === 'just' ? 'text-align:justify;' : ''}padding-left:${m}cqw;min-height:${fs(dsz * fsc * 1.2)}">${bul}${inner || '<br>'}</p>`;
+}).join('');
+};
+const shapes = async (tree, map, cx0) => {
+const ctx = cx0 || { rels: srels, base: path };
+let h = '';
+for (const el of fvKid(tree)) {
+const n = el.localName;
+if (n === 'AlternateContent') { const ch = fvOne(el, 'Choice') || fvOne(el, 'Fallback'); if (ch) h += await shapes(ch, map, ctx); continue; }
+if (n === 'grpSp') {
+const g = fvOne(fvOne(el, 'grpSpPr'), 'xfrm'), o = fvOne(g, 'off'), e = fvOne(g, 'ext'), co = fvOne(g, 'chOff'), ce = fvOne(g, 'chExt');
+if (o && e && co && ce) { const sxx = +fvAt(e, 'cx') / (+fvAt(ce, 'cx') || 1), syy = +fvAt(e, 'cy') / (+fvAt(ce, 'cy') || 1), ox = +fvAt(o, 'x'), oy = +fvAt(o, 'y'), gx0 = +fvAt(co, 'x'), gy0 = +fvAt(co, 'y'); h += await shapes(el, b => map({ x: ox + (b.x - gx0) * sxx, y: oy + (b.y - gy0) * syy, w: b.w * sxx, h: b.h * syy, rot: b.rot, fh: b.fh }), ctx); }
+else h += await shapes(el, map, ctx);
+continue;
+}
+if (!/^(sp|pic|graphicFrame|cxnSp)$/.test(n)) continue;
+const ph = fvAll(fvKid(el)[0], 'ph')[0], t = ph ? ptype(ph) : 'other';
+if (ph && (ctx.art || /^(dt|ftr|sldNum|hdr)$/.test(t))) continue;
+const lay = ph && findPh(lph, ph), mas = ph && (findPh(mph, ph) || (lay && findPh(mph, lay.ph)));
+let box = xf(fvOne(el, 'spPr')) || (n === 'graphicFrame' ? xf(el) : null) || (lay && xf(fvOne(lay.sp, 'spPr'))) || (mas && xf(fvOne(mas.sp, 'spPr')));
+if (!box) continue;
+box = map(box);
+let css = `left:${pc(box.x, CX)};top:${pc(box.y, CY)};width:${pc(box.w, CX)};height:${pc(box.h, CY)};` + (box.rot ? `transform:rotate(${box.rot}deg);` : '');
+const spPr = fvOne(el, 'spPr'), geom = fvAt(fvOne(spPr, 'prstGeom'), 'prst');
+if (n === 'pic') { const u = await loadImg(ctx.rels, ctx.base, fvRid(fvAll(fvOne(el, 'blipFill'), 'blip')[0], 'embed')); if (u) h += `<img class="sp" style="${css}object-fit:fill" src="${u}" alt="">`; continue; }
+if (n === 'graphicFrame') {
+const tb = fvAll(el, 'tbl')[0];
+if (tb) h += `<div class="sp" style="${css}height:auto"><table class="tb">${fvKid(tb, 'tr').map(tr => '<tr>' + fvKid(tr, 'tc').map(tc => fvAt(tc, 'hMerge') === '1' || fvAt(tc, 'vMerge') === '1' ? '' : `<td${+fvAt(tc, 'gridSpan') > 1 ? ` colspan="${fvAt(tc, 'gridSpan')}"` : ''}${+fvAt(tc, 'rowSpan') > 1 ? ` rowspan="${fvAt(tc, 'rowSpan')}"` : ''} style="${esc(clr(fvOne(fvOne(tc, 'tcPr'), 'solidFill')) ? 'background:' + clr(fvOne(fvOne(tc, 'tcPr'), 'solidFill')) : '')}">${textHtml(fvOne(tc, 'txBody'), 'other')}</td>`).join('') + '</tr>').join('')}</table></div>`;
+else if (fvAll(el, 'chart').length || fvAll(el, 'relIds').length) h += `<div class="sp ph" style="${css}">${fvAll(el, 'chart').length ? 'Chart' : 'Diagram'}</div>`;
+continue;
+}
+css += await fillCss(spPr, ctx.rels, ctx.base);
+const ln = fvOne(spPr, 'ln');
+if (ln && !fvOne(ln, 'noFill')) { const c = clr(fvOne(ln, 'solidFill')); if (c) css += `border:${Math.max(1, Math.round(+(fvAt(ln, 'w') || 12700) / 12700))}px solid ${c};`; }
+if (geom === 'ellipse') css += 'border-radius:50%;'; else if (/^(roundRect|flowChartAlternateProcess)$/.test(geom || '')) css += 'border-radius:10%;';
+if (n === 'cxnSp' || geom === 'line') { css += 'border:0;'; const c = clr(fvOne(ln, 'solidFill')) || '#888'; h += `<div class="sp" style="${css}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><line x1="0" y1="0" x2="100" y2="100" stroke="${esc(c)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`; continue; }
+const tx = fvOne(el, 'txBody'), bp = fvOne(tx, 'bodyPr'), anchor = fvAt(bp, 'anchor') || fvAt(fvOne(fvOne(lay && lay.sp, 'txBody'), 'bodyPr'), 'anchor') || fvAt(fvOne(fvOne(mas && mas.sp, 'txBody'), 'bodyPr'), 'anchor') || (/title/i.test(t) ? 'ctr' : 't');
+const ins = k => ((+(fvAt(bp, k) || (k === 'lIns' || k === 'rIns' ? 91440 : 45720))) / CX * 100).toFixed(3) + 'cqw';
+const txt = textHtml(tx, t, fvOne(lay && lay.sp, 'txBody'));
+h += `<div class="sp" style="${esc(css)}justify-content:${anchor === 'ctr' ? 'center' : anchor === 'b' ? 'flex-end' : 'flex-start'};padding:${ins('tIns')} ${ins('rIns')} ${ins('bIns')} ${ins('lIns')}">${txt}</div>`;
+}
+return h;
+};
+const tree = fvAll(fvAll(sx, 'cSld')[0], 'spTree')[0];
+let art = '';
+if (fvAt(fvAll(sx, 'sld')[0], 'showMasterSp') !== '0') {
+if (fvAt(fvAll(lx, 'sldLayout')[0], 'showMasterSp') !== '0') { const mt = fvAll(fvAll(mx, 'cSld')[0], 'spTree')[0]; if (mt) art += await shapes(mt, b => b, { rels: mrels, base: mpath, art: 1 }); }
+const lt = fvAll(fvAll(lx, 'cSld')[0], 'spTree')[0]; if (lt) art += await shapes(lt, b => b, { rels: lrels, base: lpath, art: 1 });
+}
+out.push(`<section class="sl" style="aspect-ratio:${CX}/${CY};${esc(bg) || 'background:#fff;'}">${art}${tree ? await shapes(tree, b => b) : ''}</section><div class="sn">${out.length + 1}</div>`);
+}
+return out.length ? { html: fvPage(`<div class="deck">${out.join('')}</div>`, `
+body{background:#2a2832}.deck{max-width:1100px;margin:0 auto;padding:20px 18px 30px}
+.sl{position:relative;container-type:inline-size;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);color:#000;line-height:1.12}
+.sl .sp{position:absolute;display:flex;flex-direction:column;overflow:visible;margin:0}.sl img.sp{display:block}.sl p{margin:0}.sl .bu{display:inline-block;width:1.1em;margin-left:-1.1em}
+.sl .ph{align-items:center;justify-content:center;border:1px dashed rgba(0,0,0,.25);color:rgba(0,0,0,.45);font-size:2cqw}
+.sl .tb{width:100%;border-collapse:collapse}.sl .tb td{border:1px solid rgba(0,0,0,.25);padding:.5cqw .8cqw;vertical-align:top}
+.sn{color:#9e99ab;font-size:12px;text-align:center;margin:8px 0 22px}`) } : null;
+}
+// OpenDocument (.odt, .ods, .odp) from LibreOffice, Google Docs exports and others
+async function fvOdf(z, mt) {
+const cx = await z.xml('content.xml');
+if (!cx) return null;
+const media = {}, img = async h => { if (!h || /^https?:/i.test(h)) return ''; if (media[h] === undefined) media[h] = await fvZimg(z, h.replace(/^\.\//, '')); return media[h]; };
+const sty = {};
+const readStyles = d => fvAll(d, 'style').forEach(s => {
+const tp = fvOne(s, 'text-properties'), pp = fvOne(s, 'paragraph-properties'), cp = fvOne(s, 'table-cell-properties');
+let c = '';
+if (tp) { const a = k => fvAt(tp, k); if (a('font-weight') === 'bold') c += 'font-weight:700;'; if (a('font-style') === 'italic') c += 'font-style:italic;'; if (a('text-underline-style') && a('text-underline-style') !== 'none') c += 'text-decoration:underline;'; if (a('text-line-through-style') && a('text-line-through-style') !== 'none') c += 'text-decoration:line-through;'; if (/^#[0-9a-f]{6}$/i.test(a('color') || '')) c += 'color:' + a('color') + ';'; if (/^[\d.]+pt$/.test(a('font-size') || '')) c += 'font-size:' + a('font-size') + ';'; if (/^#[0-9a-f]{6}$/i.test(a('background-color') || '')) c += 'background:' + a('background-color') + ';'; }
+if (pp) { const al = fvAt(pp, 'text-align'); if (/^(center|right|end|justify)$/.test(al || '')) c += 'text-align:' + (al === 'end' ? 'right' : al) + ';'; }
+if (cp && /^#[0-9a-f]{6}$/i.test(fvAt(cp, 'background-color') || '')) c += 'background:' + fvAt(cp, 'background-color') + ';';
+sty[fvAt(s, 'name')] = { css: c, parent: fvAt(s, 'parent-style-name'), dname: (fvAt(s, 'display-name') || fvAt(s, 'name') || '').toLowerCase() };
+});
+readStyles(await z.xml('styles.xml'));
+readStyles(cx);
+const scss = n => { let c = '', s = sty[n]; for (let k = 0; s && k < 6; k++, s = sty[s.parent]) c = s.css + c; return c; };
+const inline = async el => {
+let h = '';
+for (const n of el.childNodes) {
+if (n.nodeType === 3) { h += esc(n.nodeValue); continue; }
+if (n.nodeType !== 1) continue;
+const ln = n.localName;
+if (ln === 's') h += '&nbsp;'.repeat(+(fvAt(n, 'c') || 1));
+else if (ln === 'tab') h += '<span class="tb"></span>';
+else if (ln === 'line-break') h += '<br>';
+else if (ln === 'span') { const c = scss(fvAt(n, 'style-name')); h += c ? `<span style="${esc(c)}">${await inline(n)}</span>` : await inline(n); }
+else if (ln === 'a') { const u = fvAt(n, 'href') || ''; h += /^(https?:|mailto:)/i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${await inline(n)}</a>` : await inline(n); }
+else if (ln === 'frame') h += await frame(n);
+else if (!/^(note|annotation|bookmark|bookmark-start|bookmark-end|soft-page-break|sequence-decls|tracked-changes)$/.test(ln)) h += await inline(n);
+}
+return h;
+};
+const frame = async f => {
+const im = fvAll(f, 'image')[0], tb = fvOne(f, 'text-box'), w = fvAt(f, 'width');
+if (tb) return `<div class="tbx">${await blocks(tb)}</div>`;
+const u = im && await img(fvAt(im, 'href'));
+return u ? `<img src="${u}" alt=""${w ? ` style="width:${esc(w)}"` : ''}>` : '';
+};
+let listDepth = 0;
+const blocks = async el => {
+let h = '';
+for (const n of fvKid(el)) {
+const ln = n.localName;
+if (ln === 'p') h += `<p${scss(fvAt(n, 'style-name')) ? ` style="${esc(scss(fvAt(n, 'style-name')))}"` : ''}>${(await inline(n)) || '<br>'}</p>`;
+else if (ln === 'h') { const lv = Math.min(6, +(fvAt(n, 'outline-level') || 1) + 1); h += `<h${lv}${scss(fvAt(n, 'style-name')) ? ` style="${esc(scss(fvAt(n, 'style-name')))}"` : ''}>${await inline(n)}</h${lv}>`; }
+else if (ln === 'list') { listDepth++; const num = /num/i.test((sty[fvAt(n, 'style-name')] || {}).dname || '') || fvAll(n, 'list-level-style-number').length; const items = []; for (const it of fvKid(n, 'list-item')) items.push(`<li>${await blocks(it)}</li>`); h += num ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`; listDepth--; }
+else if (ln === 'table') {
+let rows = '';
+for (const tr of fvAll(n, 'table-row').slice(0, 2000)) { let tds = ''; for (const td of fvKid(tr).filter(c => /^(table-cell|covered-table-cell)$/.test(c.localName))) { if (td.localName === 'covered-table-cell') continue; const cs = +(fvAt(td, 'number-columns-spanned') || 1), rs = +(fvAt(td, 'number-rows-spanned') || 1), rep = Math.min(+(fvAt(td, 'number-columns-repeated') || 1), 50), inner = await blocks(td); for (let k = 0; k < rep; k++) tds += `<td${cs > 1 ? ` colspan="${cs}"` : ''}${rs > 1 ? ` rowspan="${rs}"` : ''}${scss(fvAt(td, 'style-name')) ? ` style="${esc(scss(fvAt(td, 'style-name')))}"` : ''}>${inner}</td>`; } rows += `<tr>${tds}</tr>`; }
+h += `<table class="tbl">${rows}</table>`;
+}
+else if (/^(section|text|index-body|table-of-content|alphabetical-index|illustration-index)$/.test(ln)) h += await blocks(n);
+else if (ln === 'frame') h += await frame(n);
+}
+return h;
+};
+const body = fvAll(cx, 'body')[0];
+if (/spreadsheet/.test(mt)) {
+const sheets = [];
+for (const tb of fvAll(body, 'table')) {
+if (tb.parentNode && tb.parentNode.localName !== 'spreadsheet') continue;
+const rows = [];
+let y = 0;
+for (const tr of fvAll(tb, 'table-row')) {
+const rr = +(fvAt(tr, 'number-rows-repeated') || 1), cells = [];
+let x = 0;
+for (const td of fvKid(tr).filter(c => /^(table-cell|covered-table-cell)$/.test(c.localName))) {
+const rep = +(fvAt(td, 'number-columns-repeated') || 1), txt = fvAll(td, 'p').map(p => p.textContent).join('\n'), num = /^(float|percentage|currency)$/.test(fvAt(td, 'value-type') || '');
+if (txt !== '') for (let k = 0; k < Math.min(rep, 200 - x); k++) cells[x + k] = td.localName === 'covered-table-cell' ? { skip: true } : { h: esc(txt), n: num, cs: +(fvAt(td, 'number-columns-spanned') || 1), rs: +(fvAt(td, 'number-rows-spanned') || 1), css: scss(fvAt(td, 'style-name')) };
+else if (td.localName === 'covered-table-cell') for (let k = 0; k < Math.min(rep, 200 - x); k++) cells[x + k] = { skip: true };
+x += rep; if (x >= 200) break;
+}
+if (cells.length) for (let k = 0; k < Math.min(rr, 3000 - y); k++) rows[y + k] = cells;
+y += rr; if (y >= 3000) break;
+}
+let last = rows.length; while (last > 0 && !rows[last - 1]) last--;
+const out = []; for (let k = 0; k < Math.max(1, last); k++) out.push(rows[k] || []);
+sheets.push({ name: fvAt(tb, 'name') || 'Sheet', rows: out });
+}
+return sheets.length ? { html: fvGrid(sheets) } : null;
+}
+if (/presentation/.test(mt)) {
+const st = await z.xml('styles.xml'), pl = fvAll(st, 'page-layout-properties')[0], len = v => { const m = /^(-?[\d.]+)(cm|mm|in|pt|pc|px)?$/.exec(v || ''); return m ? +m[1] * ({ cm: 1, mm: .1, in: 2.54, pt: 2.54 / 72, pc: 2.54 / 6, px: 2.54 / 96 }[m[2] || 'cm']) : 0; };
+const PW = len(fvAt(pl, 'page-width')) || 28, PH = len(fvAt(pl, 'page-height')) || 15.75, pt = PW / 2.54 * 72;
+const slides = [];
+for (const pg of fvAll(body, 'page')) {
+let h = '';
+for (const f of fvKid(pg).filter(c => /^(frame|custom-shape|rect|ellipse)$/.test(c.localName))) {
+const x = len(fvAt(f, 'x')), y = len(fvAt(f, 'y')), w = len(fvAt(f, 'width')), hh = len(fvAt(f, 'height'));
+const inner = (await blocks(fvOne(f, 'text-box') || f)).replace(/font-size:([\d.]+)pt/g, (_, s) => 'font-size:' + (s / pt * 100).toFixed(3) + 'cqw');
+const im = fvOne(f, 'image'), u = im && await img(fvAt(im, 'href'));
+h += `<div class="sp" style="left:${(x / PW * 100).toFixed(3)}%;top:${(y / PH * 100).toFixed(3)}%;width:${(w / PW * 100).toFixed(3)}%;height:${(hh / PH * 100).toFixed(3)}%">${u ? `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:fill">` : inner}</div>`;
+}
+slides.push(`<section class="sl" style="aspect-ratio:${PW}/${PH}">${h}</section><div class="sn">${slides.length + 1}</div>`);
+}
+return slides.length ? { html: fvPage(`<div class="deck">${slides.join('')}</div>`, `body{background:#2a2832}.deck{max-width:1100px;margin:0 auto;padding:20px 18px 30px}.sl{position:relative;container-type:inline-size;overflow:hidden;background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:${(18 / pt * 100).toFixed(3)}cqw;line-height:1.15}.sl .sp{position:absolute;overflow:visible}.sl p{margin:0}.sl ul,.sl ol{margin:0;padding-left:1.2em}.sn{color:#9e99ab;font-size:12px;text-align:center;margin:8px 0 22px}`) } : null;
+}
+const text = fvAll(body, 'text')[0];
+return text ? { html: fvPage(`<div class="pg od">${await blocks(text)}</div>`, `.od{font:11pt/1.4 "Liberation Serif","Times New Roman",Georgia,serif}.od p{margin:0 0 6pt}.od h2,.od h3,.od h4{font-family:"Liberation Sans",Arial,sans-serif;margin:14pt 0 6pt}.od .tb{display:inline-block;width:36pt}.od .tbl{margin:6pt 0}.od .tbl td{border:1px solid #bfc3cb;padding:3pt 6pt;vertical-align:top}.od .tbl td p{margin:0}.od .tbx{border:1px solid #d6d8de;padding:6pt 9pt;margin:6pt 0}`) } : null;
+}
+// ePub books
+async function fvEpub(z) {
+const ct = await z.xml('META-INF/container.xml'), opfPath = fvAt(fvAll(ct, 'rootfile')[0], 'full-path'), opf = opfPath && await z.xml(opfPath);
+if (!opf) return null;
+const man = {}; fvAll(opf, 'item').forEach(i => { man[fvAt(i, 'id')] = { href: fvAt(i, 'href'), type: fvAt(i, 'media-type') || '' }; });
+const title = (fvAll(opf, 'title')[0] || {}).textContent || '';
+const ok = /^(p|div|section|article|span|h[1-6]|em|strong|i|b|u|s|sub|sup|br|hr|ul|ol|li|blockquote|pre|code|table|thead|tbody|tr|td|th|figure|figcaption|img|a|small|cite|q|dl|dt|dd|aside|header|footer|nav|abbr)$/;
+let h = '', n = 0;
+for (const ir of fvAll(opf, 'itemref')) {
+const it = man[fvAt(ir, 'idref')];
+if (!it || !/html/.test(it.type) || n++ > 400) continue;
+const path = fvJoin(opfPath, it.href), t = await z.text(path);
+if (!t) continue;
+let d = new DOMParser().parseFromString(t, 'application/xhtml+xml');
+if (d.getElementsByTagName('parsererror').length) d = new DOMParser().parseFromString(t, 'text/html');
+const walk = async el => {
+let s = '';
+for (const c of el.childNodes) {
+if (c.nodeType === 3) { s += esc(c.nodeValue); continue; }
+if (c.nodeType !== 1) continue;
+const tag = c.localName.toLowerCase();
+if (tag === 'image' || tag === 'img') { const src = c.getAttribute('src') || fvAt(c, 'href'); const u = src && !/^(https?:|data:)/i.test(src) ? await fvZimg(z, fvJoin(path, src.split('#')[0])) : ''; if (u) s += `<img src="${u}" alt="">`; continue; }
+if (/^(script|style|head|title|link|meta)$/.test(tag)) continue;
+const inner = await walk(c);
+if (!ok.test(tag)) { s += inner; continue; }
+if (tag === 'a') { const href = c.getAttribute('href') || ''; s += /^https?:/i.test(href) ? `<a href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : inner; continue; }
+s += tag === 'br' || tag === 'hr' ? `<${tag}>` : `<${tag}>${inner}</${tag}>`;
+}
+return s;
+};
+const b = d.body || d.getElementsByTagName('body')[0];
+if (b) h += `<div class="ch">${await walk(b)}</div>`;
+}
+return { html: fvPage(`<div class="pg ep">${title ? `<div class="bt">${esc(title)}</div>` : ''}${h}</div>`, `.ep{font:17px/1.6 Georgia,"Iowan Old Style","Times New Roman",serif;max-width:720px}.ep .bt{font:600 13px system-ui,sans-serif;color:#8a8696;text-transform:uppercase;letter-spacing:.08em;margin-bottom:18px}.ep .ch+.ch{border-top:1px solid #eee;margin-top:28px;padding-top:12px}.ep img{display:block;margin:12px auto}`) };
+}
+// RTF (WordPad, TextEdit and many school tools)
+function fvRtf(t) {
+const skipD = /^(fonttbl|colortbl|stylesheet|info|pict|object|header[lrf]?|footer[lrf]?|footnote|fldinst|themedata|colorschememapping|datastore|xmlnstbl|listtable|listoverridetable|rsidtbl|generator|latentstyles|pgdsctbl|mmathPr|filetbl|revtbl|listtext|pntext|bkmkstart|bkmkend|wgrffmtfilter|xmlopen|operator|author|title|company|nonshppict|shppict|shpinst|sp)$/;
+const colors = [''];
+const cm = /\{\\colortbl\s*;?([^}]*)\}/.exec(t);
+if (cm) cm[1].split(';').forEach(c => { const r = /\\red(\d+)/.exec(c), g = /\\green(\d+)/.exec(c), b = /\\blue(\d+)/.exec(c); if (r || g || b) colors.push(`rgb(${r ? r[1] : 0},${g ? g[1] : 0},${b ? b[1] : 0})`); });
+let st = { b: 0, i: 0, u: 0, s: 0, cf: 0, fs: 0, skip: 0, uc: 1, al: '' }, stack = [], paras = [], cur = '', run = '', runKey = '', pendSkip = 0, i = 0, star = false;
+const key = () => [st.b, st.i, st.u, st.s, st.cf, st.fs].join();
+const flush = () => { if (!run) return; let c = (st.b ? 'font-weight:700;' : '') + (st.i ? 'font-style:italic;' : '') + (st.u || st.s ? 'text-decoration:' + (st.u ? 'underline ' : '') + (st.s ? 'line-through' : '') + ';' : '') + (colors[st.cf] ? 'color:' + colors[st.cf] + ';' : '') + (st.fs ? 'font-size:' + st.fs / 2 + 'pt;' : ''); cur += c ? `<span style="${c}">${run}</span>` : run; run = ''; };
+const add = s => { if (st.skip) return; if (pendSkip > 0) { pendSkip--; return; } if (key() !== runKey) { flush(); runKey = key(); } run += s; };
+const para = () => { flush(); paras.push(`<p${st.al ? ` style="text-align:${st.al}"` : ''}>${cur || '<br>'}</p>`); cur = ''; };
+while (i < t.length) {
+const ch = t[i];
+if (ch === '{') { flush(); stack.push(Object.assign({}, st)); star = false; i++; continue; }
+if (ch === '}') { flush(); st = stack.pop() || st; runKey = ''; i++; continue; }
+if (ch === '\\') {
+const m = /^\\([a-z]{1,32})(-?\d{1,10})? ?/.exec(t.slice(i, i + 48));
+if (m) {
+i += m[0].length;
+const w = m[1], p = m[2] == null ? null : +m[2];
+if (star || skipD.test(w)) { if (!st.skip) flush(); st.skip = 1; star = false; continue; }
+if (st.skip) continue;
+pendSkip = 0;
+if (w === 'par' || w === 'sect') para();
+else if (w === 'line') add('<br>');
+else if (w === 'tab') add('<span class="tb"></span>');
+else if (w === 'cell') add(' &nbsp; ');
+else if (w === 'row') para();
+else if (w === 'b') st.b = p !== 0; else if (w === 'i') st.i = p !== 0; else if (w === 'ul') st.u = p !== 0; else if (w === 'ulnone') st.u = 0; else if (w === 'strike') st.s = p !== 0;
+else if (w === 'plain') Object.assign(st, { b: 0, i: 0, u: 0, s: 0, cf: 0, fs: 0 });
+else if (w === 'cf') st.cf = p || 0; else if (w === 'fs') st.fs = p || 0;
+else if (w === 'pard') st.al = ''; else if (w === 'qc') st.al = 'center'; else if (w === 'qr') st.al = 'right'; else if (w === 'qj') st.al = 'justify';
+else if (w === 'uc') st.uc = p || 0;
+else if (w === 'u') { add(esc(String.fromCharCode(p < 0 ? p + 65536 : p))); pendSkip = st.uc; }
+else if (w === 'emdash') add('—'); else if (w === 'endash') add('–'); else if (w === 'bullet') add('•'); else if (w === 'lquote') add('‘'); else if (w === 'rquote') add('’'); else if (w === 'ldblquote') add('“'); else if (w === 'rdblquote') add('”'); else if (w === 'emspace' || w === 'enspace') add(' ');
+continue;
+}
+const c2 = t[i + 1];
+if (c2 === '*') { star = true; i += 2; continue; }
+if (c2 === "'") { const hx = parseInt(t.substr(i + 2, 2), 16); if (pendSkip > 0) pendSkip--; else add(esc(fvDec(new Uint8Array([hx]), 'windows-1252'))); i += 4; continue; }
+if (c2 === '\n' || c2 === '\r') { if (!st.skip) para(); i += 2; continue; }
+if (c2 === '~') add('&nbsp;'); else if (c2 === '_') add('‑'); else if (c2 === '\\' || c2 === '{' || c2 === '}') add(esc(c2));
+i += 2; continue;
+}
+if (ch === '\r' || ch === '\n') { i++; continue; }
+add(esc(ch)); i++;
+}
+para();
+while (paras.length > 1 && paras[paras.length - 1] === '<p><br></p>') paras.pop();
+return { html: fvPage(`<div class="pg rt">${paras.join('')}</div>`, `.rt{font:12pt/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}.rt p{margin:0;min-height:1.2em}.rt .tb{display:inline-block;width:36pt}`) };
+}
+// old Office files (.doc, .xls, .ppt) are a "compound file": a small file system inside the file
+function fvCfb(u) {
+const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+if (u.length < 512 || dv.getUint32(0, true) !== 0xe011cfd0) return null;
+const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true), nFat = dv.getUint32(44, true), dir0 = dv.getUint32(48, true), cut = dv.getUint32(56, true) || 4096, mf0 = dv.getUint32(60, true), nDif = dv.getUint32(72, true);
+const at = n => (n + 1) * ss, difat = [];
+for (let i = 0; i < 109; i++) difat.push(dv.getUint32(76 + i * 4, true));
+for (let d = dv.getUint32(68, true), k = 0; k < nDif && d < 0xfffffffa && at(d) + ss <= u.length; k++) { for (let i = 0; i < ss / 4 - 1; i++) difat.push(dv.getUint32(at(d) + i * 4, true)); d = dv.getUint32(at(d) + ss - 4, true); }
+const fat = [];
+for (let k = 0; k < nFat && difat[k] < 0xfffffffa; k++) { const o = at(difat[k]); if (o + ss > u.length) break; for (let i = 0; i < ss / 4; i++) fat.push(dv.getUint32(o + i * 4, true)); }
+const chain = (s, tbl) => { const c = [], seen = new Set(); while (s < 0xfffffffa && !seen.has(s) && c.length < 4e5) { seen.add(s); c.push(s); s = tbl[s]; } return c; };
+const read = (s, size) => { const c = chain(s, fat), b = new Uint8Array(c.length * ss); c.forEach((n, i) => { if (at(n) + ss <= u.length) b.set(u.subarray(at(n), at(n) + ss), i * ss); }); return size == null ? b : b.subarray(0, size); };
+const db = read(dir0), ents = [];
+for (let o = 0; o + 128 <= db.length; o += 128) { const nl = db[o + 64] | db[o + 65] << 8, dd = new DataView(db.buffer, db.byteOffset + o, 128); ents.push({ name: fvDec(db.subarray(o, o + Math.max(0, Math.min(64, nl) - 2)), 'utf-16le'), type: db[o + 66], start: dd.getUint32(116, true), size: dd.getUint32(120, true) }); }
+const mf = [], mb = mf0 < 0xfffffffa ? read(mf0) : new Uint8Array(0), mdv = new DataView(mb.buffer, mb.byteOffset, mb.byteLength);
+for (let i = 0; i + 4 <= mb.length; i += 4) mf.push(mdv.getUint32(i, true));
+const root = ents[0], mini = root && root.start < 0xfffffffa ? read(root.start, root.size) : new Uint8Array(0);
+const get = name => { const e = ents.find(x => x.type === 2 && x.name.toLowerCase() === name.toLowerCase()); if (!e) return null; if (e.size < cut) { const c = chain(e.start, mf), b = new Uint8Array(c.length * mss); c.forEach((n, i) => b.set(mini.subarray(n * mss, (n + 1) * mss), i * mss)); return b.subarray(0, e.size); } return read(e.start, e.size); };
+return { get, names: ents.map(e => e.name) };
+}
+function fvDoc(u) {
+const c = fvCfb(u), wd = c && c.get('WordDocument');
+if (!wd || wd.length < 0x1aa) return null;
+const dv = new DataView(wd.buffer, wd.byteOffset, wd.byteLength), tb = c.get(dv.getUint16(10, true) & 0x200 ? '1Table' : '0Table');
+if (!tb) return null;
+const td = new DataView(tb.buffer, tb.byteOffset, tb.byteLength), fc = dv.getUint32(0x1a2, true), lcb = dv.getUint32(0x1a6, true), ccp = dv.getInt32(0x4c, true);
+let p = fc, text = '';
+while (p < fc + lcb && p < tb.length) {
+if (tb[p] === 1) { p += 3 + td.getInt16(p + 1, true); continue; }
+if (tb[p] !== 2) break;
+const len = td.getUint32(p + 1, true), n = (len - 4) / 12, b = p + 5;
+for (let i = 0; i < n; i++) {
+const cp0 = td.getUint32(b + i * 4, true), cp1 = td.getUint32(b + (i + 1) * 4, true);
+let f = td.getUint32(b + (n + 1) * 4 + i * 8 + 2, true);
+if (f & 0x40000000) { f = (f & 0x3fffffff) >>> 1; text += fvDec(wd.subarray(f, f + cp1 - cp0), 'windows-1252'); }
+else text += fvDec(wd.subarray(f, f + 2 * (cp1 - cp0)), 'utf-16le');
+}
+break;
+}
+if (!text) return null;
+if (ccp > 0) text = text.slice(0, ccp);
+let out = '';
+const hide = [];
+for (const ch of text) { if (ch === '\x13') { hide.push(true); continue; } if (ch === '\x14') { if (hide.length) hide[hide.length - 1] = false; continue; } if (ch === '\x15') { hide.pop(); continue; } if (!hide.some(Boolean)) out += ch; }
+const paras = out.replace(/[\x01\x08]/g, '').replace(/\x1e/g, '-').replace(/\x1f/g, '').split(/\r|\x0c/).map(s => `<p>${s.split('\x07').map(x => esc(x).replace(/\x0b/g, '<br>').replace(/\t/g, '<span class="tb"></span>')).join(' &nbsp; ') || '<br>'}</p>`);
+return { html: fvPage(`<div class="note">An older Word file: the words are all here, but bold, pictures and layout aren’t. Download it to see it exactly.</div><div class="pg rt">${paras.join('')}</div>`, `.rt{font:12pt/1.45 Calibri,Carlito,"Times New Roman",serif}.rt p{margin:0 0 6pt;min-height:1.2em}.rt .tb{display:inline-block;width:36pt}`) };
+}
+// PackBits run-length decoding (PSD and TIFF)
+function fvPack(src, s, e, out, o, max) {
+while (s < e && o < max) { const n = src[s++]; if (n < 128) { const c = Math.min(n + 1, max - o, e - s); out.set(src.subarray(s, s + c), o); o += c; s += n + 1; } else if (n > 128) { const c = Math.min(257 - n, max - o); out.fill(src[s++], o, o + c); o += c; } }
+return o;
+}
+const fvCanvasUrl = (cv, alpha) => new Promise(res => cv.toBlob(b => res(b ? fvUrl(b) : ''), alpha ? 'image/png' : 'image/jpeg', .92));
+const fvCanvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+// Photoshop (.psd, .psb): the flattened picture Photoshop saves with every file
+async function fvPsd(u) {
+const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+if (u.length < 30 || dv.getUint32(0) !== 0x38425053) return null;
+const ver = dv.getUint16(4), nch = dv.getUint16(12), H = dv.getUint32(14), W = dv.getUint32(18), depth = dv.getUint16(22), mode = dv.getUint16(24);
+let p = 26;
+const cmLen = dv.getUint32(p), pal = u.subarray(p + 4, p + 4 + cmLen); p += 4 + cmLen;
+const irLen = dv.getUint32(p), ir0 = p + 4; p += 4 + irLen;
+let thumb = null;
+for (let q = ir0; q + 12 <= ir0 + irLen;) {
+if (dv.getUint32(q) !== 0x3842494d) break;
+const id = dv.getUint16(q + 4), nl = u[q + 6], q2 = q + 6 + ((nl + 2) & ~1), sz = dv.getUint32(q2);
+if ((id === 1036 || id === 1033) && sz > 28) thumb = { data: u.subarray(q2 + 4 + 28, q2 + 4 + sz), bgr: id === 1033 };
+q = q2 + 4 + ((sz + 1) & ~1);
+}
+const big = ver === 2, lmLen = big ? Number(dv.getBigUint64(p)) : dv.getUint32(p), lm0 = p + (big ? 8 : 4);
+let mergedAlpha = false;
+if (lmLen > 6) { const li = big ? Number(dv.getBigUint64(lm0)) : dv.getUint32(lm0); if (li > 0) mergedAlpha = dv.getInt16(lm0 + (big ? 8 : 4)) < 0; }
+p = lm0 + lmLen;
+const comp = p + 2 <= u.length ? dv.getUint16(p) : -1;
+p += 2;
+const thumbOut = async () => thumb ? { url: fvUrl(thumb.data, 'image/jpeg'), as: 'image', note: 'A small preview Photoshop saved with the file.' } : null;
+if ((comp !== 0 && comp !== 1) || ![1, 8, 16, 32].includes(depth) || W * H === 0) return thumbOut();
+const step = Math.max(1, Math.ceil(Math.sqrt(W * H / 16e6))), ow = Math.ceil(W / step), oh = Math.ceil(H / step);
+const want = mode === 3 ? [0, 1, 2] : mode === 4 ? [0, 1, 2, 3] : mode === 9 ? [0] : [0];
+const alphaCh = (mode === 3 && nch > 3 && mergedAlpha) ? 3 : (mode === 1 && nch > 1 && mergedAlpha) ? 1 : -1;
+if (alphaCh >= 0) want.push(alphaCh);
+const rb = depth === 1 ? Math.ceil(W / 8) : W * depth / 8, row = new Uint8Array(rb), planes = {};
+let starts = null;
+if (comp === 1) {
+const cs = big ? 4 : 2, n = nch * H; starts = new Float64Array(n + 1); let o = p + n * cs;
+for (let k = 0; k < n; k++) { starts[k] = o; o += big ? dv.getUint32(p + k * 4) : dv.getUint16(p + k * 2); }
+starts[n] = o;
+}
+for (const c of want) {
+if (c >= nch) return thumbOut();
+const pl = planes[c] = new Uint8Array(ow * oh);
+for (let oy = 0; oy < oh; oy++) {
+const y = oy * step, k = c * H + y;
+if (comp === 1) { if (starts[k + 1] > u.length) return thumbOut(); fvPack(u, starts[k], starts[k + 1], row, 0, rb); }
+else { const o = p + k * rb; if (o + rb > u.length) return thumbOut(); row.set(u.subarray(o, o + rb)); }
+const base = oy * ow;
+if (depth === 8) for (let ox = 0, x = 0; ox < ow; ox++, x += step) pl[base + ox] = row[x];
+else if (depth === 16) for (let ox = 0, x = 0; ox < ow; ox++, x += step) pl[base + ox] = row[x * 2];
+else if (depth === 32) { const rv = new DataView(row.buffer); for (let ox = 0, x = 0; ox < ow; ox++, x += step) pl[base + ox] = Math.round(Math.pow(Math.min(1, Math.max(0, rv.getFloat32(x * 4))), 1 / 2.2) * 255); }
+else for (let ox = 0, x = 0; ox < ow; ox++, x += step) pl[base + ox] = (row[x >> 3] >> (7 - (x & 7))) & 1 ? 0 : 255;
+}
+await new Promise(r => setTimeout(r, 0));
+}
+const cv = fvCanvas(ow, oh), cx = cv.getContext('2d'), im = cx.createImageData(ow, oh), d = im.data, N = ow * oh;
+const P0 = planes[0], P1 = planes[1], P2 = planes[2], P3 = planes[3], A = alphaCh >= 0 ? planes[alphaCh] : null;
+for (let i = 0, j = 0; i < N; i++, j += 4) {
+if (mode === 3) { d[j] = P0[i]; d[j + 1] = P1[i]; d[j + 2] = P2[i]; }
+else if (mode === 4) { const k = P3[i]; d[j] = P0[i] * k / 255; d[j + 1] = P1[i] * k / 255; d[j + 2] = P2[i] * k / 255; }
+else if (mode === 2 && pal.length >= 768) { const v = P0[i]; d[j] = pal[v]; d[j + 1] = pal[256 + v]; d[j + 2] = pal[512 + v]; }
+else { d[j] = d[j + 1] = d[j + 2] = P0[i]; }
+d[j + 3] = A ? A[i] : 255;
+}
+cx.putImageData(im, 0, 0);
+return { url: await fvCanvasUrl(cv, !!A), as: 'image', note: step > 1 ? `Shown at ${ow} × ${oh} (the full picture is ${W} × ${H}).` : '' };
+}
+// TIFF (scans and photos): uncompressed, LZW, PackBits and Deflate, first page
+function fvLzw(src, outLen) {
+const out = new Uint8Array(outLen), pre = new Int32Array(4096), suf = new Uint8Array(4096), len = new Int32Array(4096);
+for (let i = 0; i < 256; i++) { pre[i] = -1; suf[i] = i; len[i] = 1; }
+let bit = 0, w = 9, next = 258, old = -1, op = 0;
+const total = src.length * 8;
+const emit = c => { const L = len[c], s = op; let q = op + L - 1; while (c >= 0) { if (q < outLen) out[q] = suf[c]; q--; c = pre[c]; } op += L; return s < outLen ? out[s] : 0; };
+while (bit + w <= total && op < outLen) {
+const by = bit >> 3, code = (((src[by] << 16) | ((src[by + 1] || 0) << 8) | (src[by + 2] || 0)) >> (24 - (bit & 7) - w)) & ((1 << w) - 1);
+bit += w;
+if (code === 257) break;
+if (code === 256) { next = 258; w = 9; old = -1; continue; }
+if (old < 0) { emit(code); old = code; continue; }
+let first;
+if (code < next) first = emit(code); else { first = emit(old); if (op < outLen) out[op] = first; op++; }
+if (next < 4096) { pre[next] = old; suf[next] = code < next ? first : first; len[next] = len[old] + 1; next++; }
+if (next + 1 >= (1 << w) && w < 12) w++;
+old = code;
+}
+return out;
+}
+async function fvTiff(u) {
+const le = u[0] === 0x49, dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+if (dv.getUint16(2, le) !== 42) return null;
+const off = dv.getUint32(4, le), n = dv.getUint16(off, le), tags = {}, SZ = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+for (let k = 0; k < n; k++) {
+const e = off + 2 + k * 12, tag = dv.getUint16(e, le), type = dv.getUint16(e + 2, le), cnt = dv.getUint32(e + 4, le), bytes = (SZ[type] || 1) * cnt, at = bytes <= 4 ? e + 8 : dv.getUint32(e + 8, le), vals = [];
+for (let i = 0; i < Math.min(cnt, 1e6); i++) vals.push(type === 3 ? dv.getUint16(at + i * 2, le) : type === 4 ? dv.getUint32(at + i * 4, le) : u[at + i]);
+tags[tag] = vals;
+}
+const g = (t, d) => tags[t] ? tags[t][0] : d;
+const W = g(256), H = g(257), bps = g(258, 1), spp = g(277, 1), comp = g(259, 1), ph = g(262, 1), pred = g(317, 1), planar = g(284, 1);
+if (!W || !H || planar !== 1 || ![1, 5, 8, 32773, 32946].includes(comp) || ![1, 8, 16].includes(bps) || ![0, 1, 2, 3, 5].includes(ph)) return null;
+const tiled = !!tags[322], tw = tiled ? g(322) : W, th = tiled ? g(323) : g(278, H), offs = tags[tiled ? 324 : 273] || [], cnts = tags[tiled ? 325 : 279] || [];
+const bpp = spp * bps / 8, rowB = bps === 1 ? Math.ceil(tw * spp / 8) : tw * bpp, step = Math.max(1, Math.ceil(Math.sqrt(W * H / 16e6))), ow = Math.ceil(W / step), oh = Math.ceil(H / step);
+const cv = fvCanvas(ow, oh), cx = cv.getContext('2d'), im = cx.createImageData(ow, oh), d = im.data, cmap = tags[320], alpha = spp > (ph === 2 ? 3 : ph === 5 ? 4 : 1);
+const across = tiled ? Math.ceil(W / tw) : 1;
+for (let k = 0; k < offs.length; k++) {
+const raw = u.subarray(offs[k], offs[k] + (cnts[k] || 0)), need = rowB * th;
+let px;
+if (comp === 1) px = raw;
+else if (comp === 32773) { px = new Uint8Array(need); fvPack(raw, 0, raw.length, px, 0, need); }
+else if (comp === 5) px = fvLzw(raw, need);
+else px = await fvInflate(raw, 'deflate');
+if (pred === 2 && bps === 8) for (let y = 0; y < th; y++) for (let x = spp; x < tw * spp; x++) px[y * rowB + x] = (px[y * rowB + x] + px[y * rowB + x - spp]) & 255;
+const x0 = tiled ? (k % across) * tw : 0, y0 = tiled ? Math.floor(k / across) * th : k * th;
+for (let ty = 0; ty < th; ty++) {
+const y = y0 + ty; if (y >= H || y % step) continue;
+for (let tx = 0; tx < tw; tx++) {
+const x = x0 + tx; if (x >= W || x % step) continue;
+const j = ((y / step) * ow + x / step) * 4, s = ty * rowB + tx * bpp;
+const v = i => bps === 16 ? px[s + i * 2 + (le ? 1 : 0)] : px[s + i];
+if (bps === 1) { const bitv = (px[ty * rowB + (tx >> 3)] >> (7 - (tx & 7))) & 1, c = (ph === 0 ? !bitv : bitv) ? 255 : 0; d[j] = d[j + 1] = d[j + 2] = c; d[j + 3] = 255; continue; }
+if (ph === 2) { d[j] = v(0); d[j + 1] = v(1); d[j + 2] = v(2); d[j + 3] = alpha ? v(3) : 255; }
+else if (ph === 5) { const kk = 255 - v(3); d[j] = (255 - v(0)) * kk / 255; d[j + 1] = (255 - v(1)) * kk / 255; d[j + 2] = (255 - v(2)) * kk / 255; d[j + 3] = 255; }
+else if (ph === 3 && cmap) { const c = v(0), M = cmap.length / 3; d[j] = cmap[c] >> 8; d[j + 1] = cmap[M + c] >> 8; d[j + 2] = cmap[2 * M + c] >> 8; d[j + 3] = 255; }
+else { const c = ph === 0 ? 255 - v(0) : v(0); d[j] = d[j + 1] = d[j + 2] = c; d[j + 3] = alpha ? v(1) : 255; }
+}
+}
+}
+cx.putImageData(im, 0, 0);
+return { url: await fvCanvasUrl(cv, alpha), as: 'image', note: step > 1 ? `Shown at ${ow} × ${oh} (the full picture is ${W} × ${H}).` : '' };
+}
+// Markdown, code and plain text
+function fvMd(t) {
+const inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/!\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)/g, '<img src="$2" alt="$1">').replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => '<strong>' + (a || b) + '</strong>').replace(/(^|[^*\w])\*([^*\n]+)\*|(^|[^_\w])_([^_\n]+)_/g, (m, a, b, c, d) => (a != null ? a : c) + '<em>' + (b || d) + '</em>').replace(/~~([^~]+)~~/g, '<del>$1</del>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+const L = t.replace(/\r\n?/g, '\n').split('\n'), out = [];
+for (let i = 0; i < L.length;) {
+const l = L[i];
+if (/^\s*```/.test(l)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue; }
+let m;
+if ((m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(l))) { out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); i++; continue; }
+if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+if (/^\s*>/.test(l)) { const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, '')); out.push(`<blockquote>${fvMd(buf.join('\n')).inner}</blockquote>`); continue; }
+if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?\s*:?-+/.test(L[i + 1] || '')) { const row = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()); const hd = row(l); i += 2; const rs = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rs.push(row(L[i++])); out.push(`<table><thead><tr>${hd.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue; }
+if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) { const ol = /^\s*\d/.test(l), items = []; while (i < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i])) { const ind = L[i].match(/^\s*/)[0].length; items.push(`<li${ind >= 2 ? ` style="margin-left:${Math.floor(ind / 2) * 18}px"` : ''}>${inl(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, '').replace(/^\[( |x)\]\s*/i, (_, x) => x.trim() ? '☑ ' : '☐ '))}</li>`); i++; } out.push(ol ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`); continue; }
+if (!l.trim()) { i++; continue; }
+const buf = []; while (i < L.length && L[i].trim() && !/^(#{1,6}\s|\s*```|\s*>|\s*([-*+]|\d+[.)])\s+)/.test(L[i])) buf.push(L[i++]);
+out.push(`<p>${buf.map(inl).join('<br>')}</p>`);
+}
+const inner = out.join('\n');
+return { inner, html: fvPage(`<div class="pg md">${inner}</div>`, `.md{font-size:15.5px;line-height:1.6}.md h1,.md h2{border-bottom:1px solid #eceef2;padding-bottom:.25em}.md code{background:#f1f2f5;border-radius:5px;padding:.1em .35em;font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.md pre{background:#f6f7f9;border:1px solid #e6e8ec;border-radius:8px;padding:12px 14px;overflow:auto}.md pre code{background:none;padding:0}.md blockquote{margin:0 0 1em;padding:0 1em;color:#5d5a6a;border-left:4px solid #dcdfe5}.md table{margin:0 0 1em}.md th,.md td{border:1px solid #dfe2e7;padding:5px 10px}.md th{background:#f6f7f9}.md hr{border:0;border-top:1px solid #e3e5ea;margin:1.5em 0}`) };
+}
+function fvCode(t, name, note) {
+const L = t.replace(/\r\n?/g, '\n').split('\n'), more = L.length > 20000;
+const rows = L.slice(0, 20000).map((l, i) => `<tr><td class="ln">${i + 1}</td><td class="lc">${esc(l) || ' '}</td></tr>`).join('');
+return { html: fvPage(`${note || more ? `<div class="note top">${esc(note || '')}${more ? (note ? ' ' : '') + 'Showing the first 20,000 lines.' : ''}</div>` : ''}<table class="cd">${rows}</table>`, `body{background:#fff}.cd{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;border-collapse:collapse;min-width:100%}.cd td{padding:0 14px 0 0;vertical-align:top}.cd .ln{position:sticky;left:0;background:#f6f7f9;color:#9a98a6;text-align:right;padding:0 10px 0 14px;user-select:none;border-right:1px solid #eceef2;min-width:48px}.cd .lc{white-space:pre-wrap;word-break:break-word;padding-left:14px;tab-size:4}.cd tr:first-child td{padding-top:10px}.cd tr:last-child td{padding-bottom:14px}`) };
+}
+const fvTextOf = u => { if (u[0] === 0xff && u[1] === 0xfe) return fvDec(u.subarray(2), 'utf-16le'); if (u[0] === 0xfe && u[1] === 0xff) return fvDec(u.subarray(2), 'utf-16be'); return fvDec(u[0] === 0xef && u[1] === 0xbb && u[2] === 0xbf ? u.subarray(3) : u); };
+const fvLooksText = u => { const n = Math.min(u.length, 8192); if (!n) return true; let bad = 0; for (let i = 0; i < n; i++) { const c = u[i]; if (c === 0) return u[0] === 0xff || u[0] === 0xfe; if (c < 9 || (c > 13 && c < 32 && c !== 27)) bad++; } return bad / n < .02; };
+// fonts: a type sample in the font itself
+function fvFont(u, name, e) {
+const url = fvUrl(u, { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' }[e] || 'font/ttf');
+const s = 'The quick brown fox jumps over the lazy dog.';
+return { html: fvPage(`<div class="pg ft"><div class="fn">${esc(name)}</div><div class="ab">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 !?&amp;@#$%()*+-=/</div>${[12, 16, 24, 36, 48, 72].map(z => `<div class="sz"><span>${z}</span><div style="font-size:${z}px">${s}</div></div>`).join('')}</div>`, `@font-face{font-family:FVF;src:url("${url}")}.ft .fn{font:600 13px system-ui,sans-serif;color:#8a8696;margin-bottom:14px}.ft .ab,.ft .sz div{font-family:FVF,serif}.ft .ab{font-size:30px;line-height:1.35;margin-bottom:22px;word-break:break-all}.ft .sz{display:flex;gap:14px;align-items:baseline;border-top:1px solid #eef0f3;padding:10px 0}.ft .sz span{font:12px system-ui,sans-serif;color:#9a98a6;min-width:22px}.ft .sz div{line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}`) };
+}
+// a zip of files: what's inside
+function fvZipList(z, name) {
+const list = [...z.files.values()].filter(f => !/(^|\/)(__MACOSX|\.DS_Store)(\/|$)/.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+const total = list.reduce((t, f) => t + f.size, 0);
+let last = [];
+const rows = list.slice(0, 3000).map(f => {
+const parts = f.name.split('/'), dirs = parts.slice(0, -1);
+let h = '';
+dirs.forEach((d, i) => { if (last[i] !== d) { h += `<div class="zr zd" style="padding-left:${14 + i * 18}px">📁 ${esc(d)}</div>`; last = last.slice(0, i).concat(d); } });
+last = last.slice(0, dirs.length);
+return h + `<div class="zr" style="padding-left:${14 + dirs.length * 18}px"><span class="zn">${esc(parts[parts.length - 1])}</span><span class="zs">${esc(fmtSize(f.size) || '0 KB')}</span></div>`;
+}).join('');
+return { html: fvPage(`<div class="pg zl"><div class="zt">${esc(name)}</div><div class="zsum">${list.length} file${list.length === 1 ? '' : 's'} · ${esc(fmtSize(total) || '0 KB')} unzipped. Download it to open them.</div>${rows}</div>`, `.zl{padding:28px 0 18px}.zl .zt{font-weight:700;font-size:18px;padding:0 22px}.zl .zsum{color:#77737f;font-size:13px;padding:2px 22px 14px;border-bottom:1px solid #eef0f3}.zr{display:flex;gap:12px;align-items:center;padding:6px 22px;border-bottom:1px solid #f3f4f6;font-size:13.5px}.zr.zd{font-weight:600;color:#4b4857;background:#fafafb}.zn{flex:1;min-width:0;overflow-wrap:anywhere}.zs{color:#9a98a6;font-size:12px;white-space:nowrap}`) };
+}
+// Everything starts here: the file's bytes and its name in, a way to show it out (or null if it can't be shown)
+async function fileShow(buf, name, mime) {
+const u = fvU8(buf), e = extOf(String(name || '').toLowerCase()), sig = (o, ...b) => b.every((x, i) => u[o + i] === x);
+mime = String(mime || '').toLowerCase();
+if (sig(0, 0x25, 0x50, 0x44, 0x46)) return { url: fvUrl(u, 'application/pdf'), as: 'pdf' };
+if (sig(0, 0x38, 0x42, 0x50, 0x53)) return fvPsd(u);
+if (sig(0, 0x49, 0x49, 0x2a, 0) || sig(0, 0x4d, 0x4d, 0, 0x2a)) return fvTiff(u);
+if (sig(0, 0x7b, 0x5c, 0x72, 0x74, 0x66)) return fvRtf(fvDec(u, 'windows-1252'));
+if (sig(0, 0xd0, 0xcf, 0x11, 0xe0)) return fvDoc(u);
+if (sig(0, 0x50, 0x4b, 3, 4) || sig(0, 0x50, 0x4b, 5, 6)) {
+const z = fvZip(u);
+if (!z) return null;
+if (z.find('word/document.xml')) return fvDocx(z);
+if (z.find('xl/workbook.xml')) return fvXlsx(z);
+if (z.find('ppt/presentation.xml')) return fvPptx(z);
+const mt = ((await z.text('mimetype')) || '').trim();
+if (/opendocument/.test(mt) || z.find('content.xml') && /^od[tspg]$|^ot[tsp]$/.test(e)) return fvOdf(z, mt || { ods: 'spreadsheet', odp: 'presentation' }[e] || 'text');
+if (mt === 'application/epub+zip' || e === 'epub') return fvEpub(z);
+const pv = ['preview.jpg', 'QuickLook/Preview.pdf', 'QuickLook/Thumbnail.jpg', 'Thumbnails/thumbnail.png'].find(p => z.find(p));
+if (pv && (/^(pages|key|numbers)$/.test(e) || z.find('Index/Document.iwa') || z.find('index.xml') || z.find('Index.zip'))) {
+const b = await z.get(pv), pdf = /\.pdf$/.test(pv);
+return b && { url: fvUrl(b, pdf ? 'application/pdf' : FV_IMG[extOf(pv)]), as: pdf ? 'pdf' : 'image', note: 'This is the preview ' + ({ key: 'Keynote', numbers: 'Numbers' }[e] || 'Pages') + ' saved of the first page. Download it to see all of it.' };
+}
+return fvZipList(z, name);
+}
+if (/^(ttf|otf|woff2?)$/.test(e) || sig(0, 0x77, 0x4f, 0x46, 0x46) || sig(0, 0x77, 0x4f, 0x46, 0x32)) return fvFont(u, name, e);
+if (FV_IMG[e] || /^image\/(png|jpe?g|gif|webp|svg|bmp|x-icon|avif)/.test(mime)) return { url: fvUrl(u, FV_IMG[e] || mime), as: 'image' };
+if (FV_VID[e] || /^video\//.test(mime)) return { url: fvUrl(u, FV_VID[e] || mime), as: 'video' };
+if (FV_AUD[e] || /^audio\//.test(mime)) return { url: fvUrl(u, FV_AUD[e] || mime), as: 'audio' };
+if (/^(heic|heif|raw|cr2|cr3|nef|arw|dng|xcf|kra|sketch|fig|indd|xd|blend|fbx|max|exe|dmg|iso|msi|bin)$/.test(e)) return null;
+if (!(FV_TEXT.test(e) || /^text\/|json|xml|javascript/.test(mime) || fvLooksText(u))) return null;
+const t = fvTextOf(u.length > 20e6 ? u.subarray(0, 20e6) : u);
+if (e === 'csv' || e === 'tsv' || /csv/.test(mime)) { const first = t.slice(0, t.indexOf('\n') + 1 || 2000); return fvCsv(t, e === 'tsv' || first.split('\t').length > first.split(',').length ? '\t' : first.split(';').length > first.split(',').length ? ';' : ','); }
+if (/^(md|markdown|mdx)$/.test(e)) return fvMd(t);
+if (/^(html?|xhtml)$/.test(e)) return { html: t, page: true };
+if (/^(json|geojson|ipynb)$/.test(e) && t.length < 5e6) { try { return fvCode(JSON.stringify(JSON.parse(t), null, 2), name); } catch (x) {} }
+return fvCode(t, name);
+}
+// makes the element that shows fileShow's result in a page (Classboard's own window, or a game tab)
+function fvEl(d, out, css) {
+const mk = tag => { const e = d.createElement(tag); if (css) e.style.cssText = css; return e; };
+if (out.html) { const f = mk('iframe'); f.setAttribute('sandbox', out.page ? 'allow-popups allow-popups-to-escape-sandbox' : 'allow-same-origin allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('title', 'File'); f.style.background = out.page ? '#fff' : '#e9ebef'; f.srcdoc = out.html; return f; }
+if (out.as === 'pdf') { const f = mk('iframe'); f.style.background = '#fff'; f.src = out.url; return f; }
+const box = mk('div');
+box.style.cssText += ';overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:' + (out.as === 'video' ? '#000' : '#0b0a10') + ';padding:' + (out.as === 'video' ? 0 : 12) + 'px;box-sizing:border-box';
+const m = d.createElement(out.as === 'image' ? 'img' : out.as);
+if (out.as === 'image') { m.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;min-height:0'; m.alt = ''; }
+else { m.controls = true; m.preload = 'metadata'; m.style.cssText = out.as === 'video' ? 'width:100%;max-height:100%' : 'width:min(560px,100%)'; }
+m.src = out.url;
+box.appendChild(m);
+if (out.note) { const n = d.createElement('div'); n.textContent = out.note; n.style.cssText = 'color:#a7a2b4;font:12.5px system-ui,sans-serif;text-align:center;flex:none'; box.appendChild(n); }
+return box;
+}
+// remembers the last few files shown so going back and forth doesn't read them again
+const FV_MEMO = [];
+function fileShowMemo(key, getBuf, name, mime) {
+const hit = FV_MEMO.find(x => x.key === key);
+if (hit) return hit.p;
+const m = { key, urls: [] };
+m.p = Promise.resolve().then(getBuf).then(async buf => { fvUrls = m.urls; try { return await fileShow(buf, name, mime); } finally { fvUrls = null; } });
+FV_MEMO.unshift(m);
+while (FV_MEMO.length > 4) FV_MEMO.pop().urls.forEach(x => URL.revokeObjectURL(x));
+return m.p;
+}
 function docView(d, p) {
 const FILL = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
 const mk = (tag, css) => { const e = d.createElement(tag); e.className = 'gframe'; e.style.cssText = FILL + (css || ''); return e; };
@@ -3450,7 +4400,9 @@ if (p.kind === 'link') return docLinkUrl(p.id).then(u => u ? panel(p.name, 'This
 return docBlob(p.id).then(url => {
 if (p.kind === 'pdf') { const f = mk('iframe', 'background:#fff'); f.src = url; return f; }
 if (p.kind === 'image') { const box = mk('div', 'overflow:auto;display:grid;place-items:center;background:#0b0a10'); const img = d.createElement('img'); img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain'; img.src = url; box.appendChild(img); return box; }
-return panel(p.name, (p.ext ? p.ext.toUpperCase() + ' files' : 'These files') + " can't be shown here, but you can download it.", url, 'Download', p.id.split('/').pop());
+const none = () => panel(p.name, (p.ext ? p.ext.toUpperCase() + ' files' : 'These files') + " can't be shown here, but you can download it.", url, 'Download', p.id.split('/').pop());
+return fileShowMemo('doc:' + p.id, () => fetch(url).then(r => r.arrayBuffer()), p.id.split('/').pop())
+.then(out => { if (!out) return none(); const el = fvEl(d, out, FILL); el.classList.add('gframe'); return el; }, none);
 });
 }
 function startDoc(ct, path) {
@@ -5169,13 +6121,13 @@ setTimeout(() => { lbl.textContent = 'Check for updates'; delete btn.dataset.bus
 }
 function paintVer() {
 const inst = store.get('installed', null);
-$('.ver').textContent = 'v' + RELEASE + ' · ' + (inst && inst.at ? 'Version installed ' + new Date(inst.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : "Can't check for updates on this page");
+$('.ver').textContent = 'v' + VERSION + ' · ' + (inst && inst.at ? 'Version installed ' + new Date(inst.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : "Can't check for updates on this page");
 }
 paintVer();
 const still = () => !P.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function upToDate(note) {
 const t = document.createElement('div'); t.className = 'cd-toast'; t.setAttribute('role', 'status');
-t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date: v${RELEASE}</b>${esc(note || '')}</span>`;
+t.innerHTML = `<span>${I.refresh}</span><span><b>Classboard is up to date: v${VERSION}</b>${esc(note || '')}</span>`;
 $('.win').appendChild(t); setTimeout(() => t.remove(), 5800);
 }
 // ---- Update screen: shown in the main pane like a game's loading screen, with a progress bar ----
@@ -5298,14 +6250,14 @@ renderMain(true);
 function vChangelog() {
 const list = CHANGELOG.length && CHANGELOG[0][0] === RELEASE ? CHANGELOG : [[RELEASE, '', WHATSNEW]].concat(CHANGELOG);
 let month = '';
-const rows = list.map(([n, d, t]) => {
+const rows = list.map(([n, d, t, lv]) => {
 const at = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : null;
 const m = at ? at.toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
 const head = m && m !== month ? `<li class="clm">${esc(m)}</li>` : '';
 if (m) month = m;
-return head + `<li${n === RELEASE ? ' class="cur"' : ''}><span class="cv">v${n}</span><div class="grow"><div class="clt">${esc(t)}</div>${at ? `<div class="sub">${at.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''}</div>${n === RELEASE ? '<span class="cnow">You’re on this one</span>' : ''}</li>`;
+return head + `<li${n === RELEASE ? ' class="cur"' : ''}><span class="cv">v${verOf(n)}</span><div class="grow"><div class="clt">${lv === 0 ? `<span class="cbig">${n === 1 ? 'First version' : 'Big update'}</span>` : ''}${esc(t)}</div>${at ? `<div class="sub">${at.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : ''}</div>${n === RELEASE ? '<span class="cnow">You’re on this one</span>' : ''}</li>`;
 }).join('');
-return `<div class="card clog"><div class="clhd"><span class="logo">${I.hist}</span><div class="grow"><div class="t">Classboard v${RELEASE}</div><div class="sub wrap">Every update so far, newest first. Each update adds 1 to the version number.</div></div></div><ol class="clist">${rows}</ol></div>`;
+return `<div class="card clog"><div class="clhd"><span class="logo">${I.hist}</span><div class="grow"><div class="t">Classboard v${VERSION}</div><div class="sub wrap">Every update so far, newest first. The whole number only goes up for big updates, the first decimal for medium ones, and the later decimals for smaller ones and fixes.</div></div></div><ol class="clist">${rows}</ol></div>`;
 }
 function vSettings() {
 const seg = (k, opts) => `<div class="seg mini">${opts.map(([v, l]) => `<button type="button" data-pref="${k}" data-val="${esc(v)}" class="${P[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
