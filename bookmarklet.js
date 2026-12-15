@@ -34,16 +34,17 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'A new search bar that finds anything: every assignment, quiz, discussion, page, file and setting. Click Search or press Ctrl K (⌘K on a Mac). Plus discussions work like Canvas now: reply to anyone, edit or delete your own replies, like, search and sort.';
+const WHATSNEW = 'You can get back to a graded discussion after you’ve posted: use Go to the discussion under Your work.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
-const RELEASE = 67;
+const RELEASE = 68;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [version, date, what changed]. Add a line at the top when you publish (same number as RELEASE).
 const CHANGELOG = [
+[68, '2026-12-14', 'A graded discussion’s page now has a Go to the discussion button after you’ve posted too, and shows it turned in as soon as you post from Classboard.'],
 [67, '2026-12-14', 'Discussions do what Canvas does: reply to anyone (even replies to replies), edit or delete your own, likes, New marks, search, sort, collapse threads, subscribe, attach a file, and group discussions. Search is now a glass bar in the middle of Classboard that finds anything: every assignment (even old ones), quiz, discussion, announcement, page, file, module, to-do, flashcard set and setting. Click Search or press Ctrl K (⌘K on a Mac).'],
 [66, '2026-12-13', 'When Classboard is down, status updates show under the message, so you know what’s going on and when it’ll be fixed.'],
 [65, '2026-12-13', 'If Classboard ever has to go down for a bit, every page says so, with a Try again button that lets you back in as soon as it’s fixed.'],
@@ -2250,6 +2251,7 @@ const desc = cleanHtml(a.description);
 const url = a.html_url || fallback;
 // your submission
 const tt = tinTypes(a, s), tn = tt.length ? tinOf(key) : S.tin[key];
+const dgo = disc && a.discussion_topic.id && isCanvas && !LIB ? (pri, label) => `<button class="btn${pri ? ' pri' : ''} asgcta tagain" data-cv="disc:${Number(cid)}:${Number(a.discussion_topic.id)}">${I.talk} ${label || 'Go to the discussion'}</button>` : null;
 let mine = '';
 if (s.submitted_at) {
 const head = `<div class="asub">Turned in ${fmtDue(s.submitted_at)}${s.attempt > 1 ? ' · attempt ' + s.attempt : ''}</div>`;
@@ -2259,14 +2261,14 @@ if (files) body = files;
 else if (s.submission_type === 'online_text_entry' && s.body) body = `<div class="adesc abox">${cleanHtml(s.body)}</div>`;
 else if (s.submission_type === 'online_url' && s.url) body = `<a class="afile" href="${esc(s.url)}" target="_blank" rel="noopener">${I.link}<div class="grow"><div class="t">${esc(s.url)}</div></div>${I.ext}</a>`;
 else if (s.submission_type === 'online_quiz') body = `<div class="sub wrap">Quiz submitted.</div>`;
-else if (s.submission_type === 'discussion_topic') body = `<div class="sub wrap">Posted in the discussion.</div>`;
+else if (s.submission_type === 'discussion_topic' || disc) body = `<div class="sub wrap">Posted in the discussion.</div>` + (dgo ? dgo(false) : '');
 else if (s.submission_type === 'media_recording') body = `<div class="sub wrap">Media recording. Open it in Canvas to watch.</div>`;
 else if (s.submission_type) body = `<div class="sub wrap">${esc(SUBT[s.submission_type] || 'Submitted')}.</div>`;
 mine = head + body + (tt.length ? (tn.open ? tinBox(key, a, s, tt) : `<button class="btn asgcta tagain" data-act="tinopen">${I.up} Turn in again</button>`) : '');
 } else if (!online) mine = `<div class="sub wrap">Nothing to turn in online. This one is done in class or on paper.</div>`;
-else if (a.locked_for_user) mine = `<div class="sub wrap">This is locked right now, so it can’t be turned in.</div>`;
+else if (a.locked_for_user) mine = `<div class="sub wrap">This is locked right now, so it can’t be turned in.</div>` + (dgo ? dgo(false, 'Read the discussion') : '');
 else if (tt.length) mine = `<div class="sub wrap">You haven’t turned this in yet.</div>` + tinBox(key, a, s, tt) + tinOther(types, url);
-else if (disc && a.discussion_topic && a.discussion_topic.id && isCanvas && !LIB) mine = `<div class="sub wrap">You haven’t posted yet.</div><button class="btn pri asgcta tagain" data-cv="disc:${Number(cid)}:${Number(a.discussion_topic.id)}">${I.talk} Go to the discussion</button>`;
+else if (dgo) mine = `<div class="sub wrap">You haven’t posted yet.</div>` + dgo(true);
 else mine = `<div class="sub wrap">You haven’t turned this in yet.</div><a class="btn pri asgcta" data-ext href="${esc(url)}" target="_blank" rel="noopener">${quiz ? 'Take the quiz' : disc ? 'Reply' : 'Submit'} in Canvas ${I.ext}</a>`;
 if (tn && tn.done && !tn.open && Date.now() - tn.done < 6e5) mine = `<div class="tok">${I.tick} Canvas has it. Your teacher can see it now.</div>` + mine;
 // rubric
@@ -2615,6 +2617,8 @@ tp.discussion_subentry_count = (tp.discussion_subentry_count || 0) + 1;
 if (tp.subscribed === false && !ann) tp.subscribed = true;
 st.q = '';
 } else delete S.cvCache[ck];
+const aid = !ann && (cache.t || {}).assignment_id, ak = aid && cvParts(ck)[1] + ':' + aid, ac = ak && S.asgCache[ak];
+if (ac && ac.a) { ac.s = Object.assign({}, ac.s, ac.s && ac.s.submitted_at ? {} : { submitted_at: new Date().toISOString(), submission_type: 'discussion_topic', workflow_state: 'submitted', missing: false }); setTimeout(() => loadAsg(ak, true), 1500); }
 sayToast(ann ? 'Comment posted' : 'Reply posted', 'Your class can see it now.');
 }
 paint();
