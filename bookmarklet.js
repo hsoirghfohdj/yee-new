@@ -34,13 +34,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI knows your schedule now: ask what class is next, when lunch starts or how long is left. With Use my Canvas on it also sees your teachers, GPA, announcements and calendar.';
+const WHATSNEW = 'Tap the ring next to the send button in Classboard AI to see how many messages and pictures you have left today, and when they reset.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 75;
+const RELEASE = 76;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[76, '2026-12-15', 'Classboard AI has usage limits like a meter now: the ring next to the send button fills up as you use today’s messages. Tap it to see how many messages and pictures you have left today, what percent you’ve used and when they reset (every day).', 1],
 [75, '2026-12-15', 'Classboard AI knows your Classboard now: your bell schedule, which class is which period (from My periods), what time it is, what you’ve been studying and how every part of Classboard works, so you can ask what class is next, when lunch starts or how to change a setting. With Use my Canvas on it also sees your teachers, GPA, announcements and the next six weeks of your calendar. Also fixed Canvas quizzes opened inside Classboard showing the wrong page.', 1],
 [74, '2026-12-15', 'Classboard AI makes practice quizzes you can take right in the chat (ask for a practice quiz on any unit). Press Share + add to Study and it goes into the new Community part of Study, where everyone can take the quizzes and flashcards other students made. Quizzes show your best score, and you can report anything that’s wrong.', 1],
 [73, '2026-12-14', 'Classboard AI can open a unit from your Canvas class: ask about unit 4 in bio (with Use my Canvas on) and it reads that module’s pages, files and assignments, so its flashcards and quizzes match your class. Asking for unit 4 no longer pulls in unit 3 or another class’s topic 4, and if two classes both have a unit 4 it asks which one.', 1],
@@ -1442,6 +1443,17 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.th-light .aisend.stop{color:#fff}
 .ainote{max-width:780px;margin:7px auto 0;text-align:center;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aihbg{position:absolute;inset:0;z-index:4}
+.aibox{position:relative}.aibox.useon{z-index:6}
+.aiuse{all:unset;box-sizing:border-box;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;flex:none;transition:background .15s}
+.aiuse:hover,.aiuse.on{background:var(--p2)}.aiuse:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.aiusep{position:absolute;right:0;bottom:calc(100% + 10px);width:min(320px,100%);background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:14px 16px 2px;box-shadow:0 22px 50px -14px rgba(0,0,0,.6);animation:pop .2s ease;cursor:default}
+.aiuh{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--mu);margin-bottom:14px;white-space:nowrap}
+.aiur{margin-bottom:14px}
+.aiul{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;color:var(--tx)}
+.aiul .sub{font-size:13px;white-space:nowrap}
+.aiul b{font-weight:500;color:var(--tx);margin-left:12px;display:inline-block;min-width:36px;text-align:right}
+.aiub{height:7px;border-radius:99px;background:var(--p3);margin-top:8px;overflow:hidden}
+.aiub i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
 .aihist{position:absolute;top:50px;left:16px;z-index:5;width:min(340px,calc(100% - 32px));max-height:min(460px,72%);overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:6px;box-shadow:0 22px 50px -14px rgba(0,0,0,.6);animation:pop .2s ease}
 .aihr{display:flex;align-items:center;gap:2px;border-radius:11px}
 .aihr:hover,.aihr.on{background:var(--p2)}
@@ -1460,7 +1472,7 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.glass .aibox,.bd.glass .aisug button{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:transparent;box-shadow:inset 0 0 0 1px var(--gb),inset 0 1px 0 var(--hi),var(--sh)}
 .bd.glass .aibox:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 1px 0 var(--hi),0 0 0 3px color-mix(in srgb,var(--ac) 13%,transparent),var(--sh)}
 .bd.glass .aisug button:hover{background:var(--p3)}
-.bd.glass .aihist{background:var(--pop);border-color:var(--gb);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}
+.bd.glass .aihist,.bd.glass .aiusep{background:var(--pop);border-color:var(--gb);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}
 .bd.glass .aidoc,.bd.glass .aiac.doc{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:var(--gb)}
 @media (max-width:640px){.aitg span{display:none}.aitg{width:32px;padding:0}.aisug{grid-template-columns:minmax(0,1fr)}.aimsgs{padding:8px 12px 14px}.aicomp{padding:4px 10px 10px}.aitop{padding:10px 12px 6px}.aim.u{max-width:92%}.aiuatt img{width:92px;height:92px}.ainote{white-space:normal}}
 .aihero{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin:0 0 16px;padding:20px 22px;border-radius:18px;background:var(--p1);border:1px solid var(--ln)}
@@ -6933,8 +6945,7 @@ const aiCall = (body, signal) => fetch(AI_API, { method: 'POST', headers: { 'Con
 function aiLeft(l) {
 const A = aiS();
 A.left = Object.assign({}, A.left || {}, ...Object.keys(l).filter(k => l[k] != null).map(k => ({ [k]: l[k] })));
-const n = S.view === 'ai' && $('.ainote');
-if (n) n.innerHTML = aiNote();
+aiPaintUse();
 }
 // when Cloudflare's free allowance comes back (midnight UTC), in the student's own time
 function aiBack() {
@@ -6957,11 +6968,41 @@ stopped: 'Stopped.',
 cut: 'The answer got cut off. Try again.'
 })[m.e] || 'Something went wrong. Try again.';
 }
-const aiNote = () => {
-const l = aiS().left;
-const n = l && l.c != null ? `${l.c} message${l.c === 1 ? '' : 's'} · ${l.p != null ? l.p : AI_LIMIT.p} picture${l.p === 1 ? '' : 's'} left today · ` : '';
-return n + 'Classboard AI can make mistakes, so check important answers.';
-};
+const aiNote = () => 'Classboard AI can make mistakes, so check important answers.';
+// Usage limits, like Claude's: a ring by the send button fills up as today's messages get used, and opens a panel
+// with how many messages and pictures are left out of the day's amount. They reset every day at 00:00 UTC.
+function aiUse() {
+const l = aiS().left || {};
+const used = k => l[k] == null ? 0 : Math.max(0, Math.min(100, Math.round((AI_LIMIT[k] - l[k]) / AI_LIMIT[k] * 100)));
+return { c: used('c'), p: used('p') };
+}
+function aiResetAt() {
+const d = new Date(); d.setUTCHours(24, 0, 0, 0);
+const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+return d.toDateString() === new Date().toDateString() ? 'Resets at ' + t : 'Resets ' + d.toLocaleDateString([], { weekday: 'short' }) + ' ' + t;
+}
+const aiUseCol = v => v >= 100 ? 'var(--bad)' : v >= 80 ? 'var(--wn)' : 'var(--ac)';
+const aiLeftOf = k => { const l = aiS().left || {}; return l[k] == null ? null : l[k]; };
+function aiRing() {
+const A = aiS(), v = aiUse().c, n = aiLeftOf('c'), C = 2 * Math.PI * 7;
+return `<button class="aiuse${A.use ? ' on' : ''}" data-act="aiuse" data-tip="Usage limits" aria-label="Usage limits${n == null ? '' : `, ${n} of ${AI_LIMIT.c} messages left today`}" aria-expanded="${!!A.use}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--p3)" stroke-width="2.6"/>${v ? `<circle cx="10" cy="10" r="7" fill="none" stroke="${aiUseCol(v)}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${(C * v / 100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 10 10)"/>` : ''}</svg></button>`;
+}
+function aiUsePanel() {
+const u = aiUse();
+const row = (name, k) => { const n = aiLeftOf(k); return `<div class="aiur"><div class="aiul"><span>${name}</span><span class="sub">${n == null ? `${AI_LIMIT[k]} a day` : `${n} of ${AI_LIMIT[k]} left`}<b>${n == null ? '—' : u[k] + '%'}</b></span></div><div class="aiub"><i style="width:${u[k]}%;background:${aiUseCol(u[k])}"></i></div></div>`; };
+return `<div class="aiusep" role="dialog" aria-label="Usage limits"><div class="aiuh"><span>Usage limits</span><span>${aiResetAt()}</span></div>${row('Messages', 'c')}${row('Pictures', 'p')}</div>`;
+}
+function aiPaintUse() {
+const r = aiEl('.aiuse'), p = aiEl('.aiusep');
+if (r) r.outerHTML = aiRing();
+if (p) p.outerHTML = aiUsePanel();
+}
+function aiUseOpen(on) {
+const A = aiS();
+A.use = on;
+if (on && Date.now() - (A.useAt || 0) > 1e4) { A.useAt = Date.now(); aiCall({ o: 'left' }).then(r => r.json()).then(j => { if (j && j.left) aiLeft(j.left); }).catch(() => {}); }
+renderMain(true);
+}
 // LaTeX the model slips in anyway, turned into plain text math (never inside code)
 const AI_SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
 const AI_SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
@@ -7017,18 +7058,18 @@ return `<button class="aiic" data-act="aiattach" data-tip="Attach photos or file
 tg('aipic', A.pic, I.pic, 'Picture', 'Make a picture instead of a reply') +
 (A.pic ? '' : tg('aithink', A.think, I.bulb, 'Think harder', 'Slower, but better at hard problems')) +
 (canvas && !A.pic ? tg('aicanvas', A.canvas, I.book, 'Use my Canvas', 'Lets the AI see your to-dos, grades, calendar, announcements and assignments') : '') +
-`<span class="grow"></span>` + (A.run ? `<button class="aisend stop" data-act="aistop" aria-label="Stop">${I.stop}</button>` : `<button class="aisend" data-act="aisend" aria-label="Send">${I.up}</button>`);
+`<span class="grow"></span>` + aiRing() + (A.run ? `<button class="aisend stop" data-act="aistop" aria-label="Stop">${I.stop}</button>` : `<button class="aisend" data-act="aisend" aria-label="Send">${I.up}</button>`);
 }
 function aiComposer() {
 const A = aiS();
-return `<div class="aicomp"><div class="aibox${A.pic ? ' pic' : ''}"><div class="aiatts">${aiCompAtts()}</div>${A.attErr ? `<div class="aiaerr">${esc(A.attErr)}</div>` : ''}<textarea class="aiin" data-aiin data-keep="aiin" rows="1" placeholder="${A.pic ? 'Describe the picture you want…' : 'Ask anything, or attach a photo or file…'}">${esc(A.draft)}</textarea><div class="aibar">${aiCompBar()}</div></div><div class="ainote">${aiNote()}</div><input type="file" data-aifile multiple hidden accept="image/*,.pdf,.doc,.docx,.rtf,.odt,.pptx,.odp,.xlsx,.xls,.ods,.csv,.tsv,.txt,.md,.html,.htm,.json,.xml,.epub,.js,.py,.java,.c,.cpp,.cs,.ts,.css,.sql"></div>`;
+return `<div class="aicomp"><div class="aibox${A.pic ? ' pic' : ''}${A.use ? ' useon' : ''}">${A.use ? aiUsePanel() : ''}<div class="aiatts">${aiCompAtts()}</div>${A.attErr ? `<div class="aiaerr">${esc(A.attErr)}</div>` : ''}<textarea class="aiin" data-aiin data-keep="aiin" rows="1" placeholder="${A.pic ? 'Describe the picture you want…' : 'Ask anything, or attach a photo or file…'}">${esc(A.draft)}</textarea><div class="aibar">${aiCompBar()}</div></div><div class="ainote">${aiNote()}</div><input type="file" data-aifile multiple hidden accept="image/*,.pdf,.doc,.docx,.rtf,.odt,.pptx,.odp,.xlsx,.xls,.ods,.csv,.tsv,.txt,.md,.html,.htm,.json,.xml,.epub,.js,.py,.java,.c,.cpp,.cs,.ts,.css,.sql"></div>`;
 }
 function vAi() {
 const A = aiS();
 if (!A.loaded) aiInit();
 const ch = aiCur(), msgs = ch ? ch.msgs : [];
 const hist = A.hist ? `<div class="aihbg" data-act="aihist"></div><div class="aihist">${A.chats.length ? A.chats.map(c => `<div class="aihr${c.id === A.cur ? ' on' : ''}"><button class="go" data-act="aichat" data-id="${c.id}"><b>${esc(c.title || 'New chat')}</b><span class="sub">${esc(fmtDue(new Date(c.at).toISOString()))}</span></button><button class="del${A.delArm === c.id ? ' arm' : ''}" data-act="aidel" data-id="${c.id}">${A.delArm === c.id ? 'Delete?' : I.x}</button></div>`).join('') : empty('No chats yet.')}</div>` : '';
-return `<div class="aiw"><div class="aitop"><button class="btn sm" data-act="aihist">${I.hist} Chats</button><div class="aitt">${esc(ch ? ch.title || 'New chat' : '')}</div><button class="btn sm" data-act="ainew">${I.plus} New chat</button></div>${hist}
+return `<div class="aiw"><div class="aitop"><button class="btn sm" data-act="aihist">${I.hist} Chats</button><div class="aitt">${esc(ch ? ch.title || 'New chat' : '')}</div><button class="btn sm" data-act="ainew">${I.plus} New chat</button></div>${hist}${A.use ? '<div class="aihbg" data-act="aiuse"></div>' : ''}
 <div class="aimsgs"><div class="aicol">${!A.loaded && !msgs.length ? '<div class="spin"></div>' : msgs.length ? msgs.map((m, i) => aiMsg(m, i === msgs.length - 1)).join('') : aiEmpty()}</div></div>${aiComposer()}</div>`;
 }
 const aiEl = sel => S.view === 'ai' && !S.downShown ? root.querySelector(sel) : null;
@@ -7072,6 +7113,7 @@ const box = aiEl('.aibox');
 if (!box) return;
 const A = aiS();
 box.classList.toggle('pic', A.pic);
+box.classList.toggle('useon', !!A.use);
 box.querySelector('.aiatts').innerHTML = aiCompAtts();
 let er = box.querySelector('.aiaerr');
 if (A.attErr && !er) { er = document.createElement('div'); er.className = 'aiaerr'; box.querySelector('.aiatts').after(er); }
@@ -8022,7 +8064,8 @@ else { A.canvas = !A.canvas; store.set('aiCanvas', A.canvas); if (A.canvas) aiAs
 aiPaintComp(); return aiFocus();
 }
 if (act === 'ainew') { A.cur = null; A.hist = false; A.att = []; A.attErr = ''; A.draft = ''; renderMain(); return aiFocus(); }
-if (act === 'aihist') { A.hist = !A.hist; A.delArm = null; return renderMain(true); }
+if (act === 'aihist') { A.hist = !A.hist; A.delArm = null; A.use = false; return renderMain(true); }
+if (act === 'aiuse') return aiUseOpen(!A.use);
 if (act === 'aichat') { A.cur = d.id; A.hist = false; A.delArm = null; return renderMain(); }
 if (act === 'aidel') {
 if (A.delArm !== d.id) { A.delArm = d.id; return renderMain(true); }
@@ -8626,7 +8669,7 @@ if (down && e.key === 'Enter' && root.activeElement && (root.activeElement.match
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-tdin],[data-tddate]')) { e.preventDefault(); e.stopPropagation(); addMine(); return; }
 if (down && e.key === 'Enter' && !e.shiftKey && !e.isComposing && root.activeElement && root.activeElement.matches('[data-aiin]')) { e.preventDefault(); e.stopPropagation(); aiSend(); return; }
 if (down && e.key === 'Enter' && !e.isComposing && root.activeElement && root.activeElement.matches('[data-aihome]')) { e.preventDefault(); e.stopPropagation(); aiHome(); return; }
-if (down && e.key === 'Escape' && S.view === 'ai' && ($('.ailb') || aiS().hist)) { e.preventDefault(); e.stopPropagation(); const lb = $('.ailb'); if (lb) lb.remove(); else { aiS().hist = false; renderMain(true); } return; }
+if (down && e.key === 'Escape' && S.view === 'ai' && ($('.ailb') || aiS().hist || aiS().use)) { e.preventDefault(); e.stopPropagation(); const lb = $('.ailb'); if (lb) lb.remove(); else { aiS().hist = false; aiS().use = false; renderMain(true); } return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-unlock] [data-tok]')) { e.preventDefault(); e.stopPropagation(); unlockAdmin(); return; }
 if (down && (e.key === 'Enter' || e.key === ' ') && root.activeElement && root.activeElement.matches('.rr,.ccard,.cph[data-sfold]')) { e.preventDefault(); e.stopPropagation(); root.activeElement.click(); return; }
 const box = usesLib(S.view) && $('[data-search]'), typing = box && root.activeElement === box;
