@@ -34,19 +34,22 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI makes practice quizzes you can take right in the chat. Press Share + add to Study and other students can take them too, in the new Community part of Study.';
+const WHATSNEW = 'Classboard AI knows your schedule now: ask what class is next, when lunch starts or how long is left. With Use my Canvas on it also sees your teachers, GPA, announcements and calendar.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 74;
+const RELEASE = 75;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
-// Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
-// 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
+// Size sets the version people see. Since v75 (v4.41) versions go up slowly: 0 = big update (tenths, v4.4 → v4.5), 1 = medium (hundredths,
+// v4.41 → v4.42), 2 = small (thousandths), 3 = fix (ten-thousandths), 4 = tiny (hundred-thousandths). Before v75 every size was one place
+// bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
+const SLOW_FROM = 75;
 const CHANGELOG = [
+[75, '2026-12-15', 'Classboard AI knows your Classboard now: your bell schedule, which class is which period (from My periods), what time it is, what you’ve been studying and how every part of Classboard works, so you can ask what class is next, when lunch starts or how to change a setting. With Use my Canvas on it also sees your teachers, GPA, announcements and the next six weeks of your calendar. Also fixed Canvas quizzes opened inside Classboard showing the wrong page.', 1],
 [74, '2026-12-15', 'Classboard AI makes practice quizzes you can take right in the chat (ask for a practice quiz on any unit). Press Share + add to Study and it goes into the new Community part of Study, where everyone can take the quizzes and flashcards other students made. Quizzes show your best score, and you can report anything that’s wrong.', 1],
 [73, '2026-12-14', 'Classboard AI can open a unit from your Canvas class: ask about unit 4 in bio (with Use my Canvas on) and it reads that module’s pages, files and assignments, so its flashcards and quizzes match your class. Asking for unit 4 no longer pulls in unit 3 or another class’s topic 4, and if two classes both have a unit 4 it asks which one.', 1],
 [72, '2026-12-14', 'Classboard AI grades your work: press Grade my work on an assignment (or ask what your work would get) for a rubric-by-rubric estimate, and with Use my Canvas on it shows what each score would make your class grade. It also makes flashcards you save to My flashcards in one tap, reads the study guides in Study when you name one, and quizzes you on your own sets.', 1],
@@ -129,7 +132,7 @@ let d = null;
 rows.forEach(([n, , , lv]) => {
 if (!d) d = [1];
 else {
-lv = Math.max(0, Math.min(5, lv == null ? 2 : lv));
+lv = Math.max(0, Math.min(4, lv == null ? 2 : lv)) + (n >= SLOW_FROM ? 1 : 0);
 d = d.slice(0, lv + 1);
 while (d.length <= lv) d.push(0);
 d[lv]++;
@@ -2140,7 +2143,7 @@ else if (v === 'admin') ct.innerHTML = S.draft ? vAdmin() : empty('Nothing here.
 else if (v === 'settings') ct.innerHTML = vSettings();
 else if (v === 'changelog') ct.innerHTML = vChangelog();
 else if (v === 'cards') ct.innerHTML = vCards();
-else if (v === 'quiz') ct.innerHTML = vQuiz();
+else if (v === 'quiz') ct.innerHTML = vPracQuiz();
 else if (v === 'play') { ct.innerHTML = vPlay(); startPack(ct); }
 else if (v === 'read') { ct.innerHTML = vRead(); startDoc(ct, S.doc); }
 else if (v === 'schedule') ct.innerHTML = vSchedule();
@@ -4994,7 +4997,7 @@ Z.perm = Z.run.map(i => { const p = [...Z.src.items[i].c.keys()]; for (let j = p
 Z.i = 0; Z.pick = []; Z.done = false; Z.full = !only; Z.rep = null; Z.arm = false;
 }
 const qzText = s => esc(s).replace(/\n/g, '<br>');
-function vQuiz() {
+function vPracQuiz() {
 const Z = S.qz;
 const backTo = !Z ? 'Study' : Z.back === 'ai' ? 'Chat' : Z.back === 'admin' ? 'Admin' : 'Study';
 const backBtn = `<button class="btn" data-act="qzback">← ${backTo}</button>`;
@@ -7013,7 +7016,7 @@ const tg = (act, on, icon, label, tip) => `<button class="aitg${on ? ' on' : ''}
 return `<button class="aiic" data-act="aiattach" data-tip="Attach photos or files">${I.clip}</button>` +
 tg('aipic', A.pic, I.pic, 'Picture', 'Make a picture instead of a reply') +
 (A.pic ? '' : tg('aithink', A.think, I.bulb, 'Think harder', 'Slower, but better at hard problems')) +
-(canvas && !A.pic ? tg('aicanvas', A.canvas, I.book, 'Use my Canvas', 'Lets the AI see your to-do list and grades') : '') +
+(canvas && !A.pic ? tg('aicanvas', A.canvas, I.book, 'Use my Canvas', 'Lets the AI see your to-dos, grades, calendar, announcements and assignments') : '') +
 `<span class="grow"></span>` + (A.run ? `<button class="aisend stop" data-act="aistop" aria-label="Stop">${I.stop}</button>` : `<button class="aisend" data-act="aisend" aria-label="Send">${I.up}</button>`);
 }
 function aiComposer() {
@@ -7180,17 +7183,123 @@ aiPaintComp();
 }
 stat('ai.file', files.length);
 }
+// ---- Everything else Classboard knows, for Classboard AI: the time, the bell schedule and which class is which
+// period, study progress, and how Classboard itself works. It's all on this computer and short, so a summary goes
+// with every message; the longer parts (the whole week's schedules, the guide to Classboard, game time) only go when
+// a message is about them, to save the day's free AI allowance. Canvas things stay behind Use my Canvas (aiCtx).
+const AI_WEEK_RE = /\b(schedules?|bell|block|late start|tomorrow|week|weekly|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|every day|each day|other lunch|(?:1st|2nd|first|second) lunch|homeroom|flex|ivision)\b/i;
+const AI_HOW_RE = /\b(classboard|dashboard|sidebar|pages?|tabs?|buttons?|settings?|features?|versions?|updates?|updated|changelog|what'?s new|hall ?pass|links?|calendar app|google calendar|apple calendar|outlook|gpa|weighted|save code|sync|theme|dark mode|light mode|accent|text size|community|game library|my periods|bookmark|to-?do list|overview|hide grades)\b/i;
+const AI_GAME_RE = /\b(games?|play|played|playing|gaming)\b/i;
+const AI_NEWS_RE = /\b(versions?|updates?|updated|changelog|what'?s new|new in classboard|new features?)\b/i;
+const AI_GUIDE = {
+home: 'Overview: a hello with today’s date, average grade, estimated GPA (its Weighted switch adds +1 for AP and Honors classes), what’s due this week, how many are overdue, Up next, announcements from the last 3 weeks, classes and recent grades. The Classboard AI box is here too.',
+todo: 'To-Do: Canvas to-dos grouped Overdue, Today, Next 7 days, Later and Done & submitted. They can type their own to-dos into the box at the top. Checking something off only hides it in Classboard; it doesn’t turn anything in on Canvas.',
+grades: 'Grades: every class’s grade and teacher, average, GPA, highest and lowest class, and recently graded work. Clicking a class opens it.',
+classes: 'Classes: a card per class with its grade and what’s late or due soon. Opening one shows its Overview, Modules, Announcements, Discussions, Pages, Quizzes, Files, Syllabus and People inside Classboard; assignments can be turned in and discussions replied to from there.',
+calendar: 'Calendar: three weeks of due dates (done ones are faded). “Add to my calendar” puts every Canvas due date into Google, Apple or Outlook Calendar.',
+schedule: 'Schedule: today’s bell schedule with a live countdown, the Mon · Thu · Fri, Tuesday and Wednesday schedules, a 1st lunch / 2nd lunch switch, and My periods, where they type which class is which period.',
+hallpass: 'Hall Pass: opens the school’s hall pass site in its own window.',
+study: 'Study: study guides, worksheets (some with answer keys) and practice tests for their classes, Continue studying, My flashcards, Community (practice quizzes and flashcards other students shared from Classboard AI), a way to request material for a class that has nothing yet, and a save code to move study progress to another computer.',
+ai: 'AI (this chat): Use my Canvas, Think harder, pictures (the picture button or start with “Draw”), photos and files, flashcards, practice quizzes, Share + add to Study; assignment pages have Ask AI and Grade my work, study guides have Make a quiz.',
+games: 'Games: the game library (search, Random, New this week, Jump back in). Games open inside Classboard or in a new tab.',
+links: 'Links: other web addresses for the same Classboard website, to use if one gets blocked. Progress comes along.'
+};
+function aiSchedText(full) {
+const now = new Date(), m = nowMin(now), dow = now.getDay(), L = [], lunch = S.lunch === 2 ? '2nd' : '1st';
+const named = n => { const c = classFor(n); return c ? n + ' (' + c + ')' : n; };
+const row = (p, live) => '- ' + named(p.name) + ': ' + hm(p.a) + '–' + ampm(p.b) + (!live ? '' : m >= p.b ? ', over' : m >= p.a ? ', NOW (' + span(p.b - m) + ' left)' : '');
+const key = DAY_SCHED[dow], list = key ? periodsFor(key) : [];
+const nextDay = () => { let d = 1; while (!DAY_SCHED[(dow + d) % 7]) d++; const k = DAY_SCHED[(dow + d) % 7]; return { k, day: d === 1 ? 'tomorrow (' + new Date(now.getTime() + DAY).toLocaleDateString('en-US', { weekday: 'long' }) + ')' : new Date(now.getTime() + d * DAY).toLocaleDateString('en-US', { weekday: 'long' }) }; };
+if (key) {
+L.push('Today’s bell schedule (' + SCHEDULES[key].name + ', ' + lunch + ' lunch):');
+list.forEach(p => L.push(row(p, true)));
+const st = dayStatus(now);
+L.push('Right now: ' + st.label + ' (' + st.sub + ').');
+}
+if (!key || m >= list[list.length - 1].b) {
+const n = nextDay();
+L.push((key ? 'School is over for today. ' : 'No school today (' + now.toLocaleDateString('en-US', { weekday: 'long' }) + '). ') + 'Next school day is ' + n.day + ', ' + SCHEDULES[n.k].name + ' (' + lunch + ' lunch):');
+periodsFor(n.k).forEach(p => L.push(row(p, false)));
+}
+if (full) {
+const one = list => list.map(([n, a, b]) => named(n) + ' ' + hm(toMin(a)) + '–' + ampm(toMin(b))).join(', ');
+L.push('Every bell schedule (the same each week):');
+Object.keys(SCHEDULES).forEach(k => { const s = SCHEDULES[k]; L.push('- ' + s.name + ', ' + s.days + ': ' + one(s.first) + '; then with 1st lunch: ' + one(s.l1) + ', or with 2nd lunch: ' + one(s.l2) + '; then ' + one(s.last)); });
+L.push('The student has ' + lunch + ' lunch (the switch on the Schedule page).');
+}
+const set = PERIOD_KEYS.filter(k => String(S.periods[k] || '').trim());
+L.push(set.length ? 'Which class is which period (they set this in Schedule → My periods): ' + set.map(k => k + ' = ' + String(S.periods[k]).trim()).join(', ') + '.'
+: 'They haven’t filled in My periods on the Schedule page' + (LIB ? ' (in Classboard on Canvas)' : '') + ', so Classboard doesn’t know which class is which period. If they ask, tell them to set it there.');
+L.push('The bell schedule doesn’t know about holidays, breaks, assemblies or other special days.');
+return L.join('\n');
+}
+function aiBoardStudy() {
+const L = [], rd = recentDocs().slice(0, 4);
+if (rd.length) L.push('Continue studying (study resources they opened last): ' + rd.map(x => x.p.name + ' (' + x.p.cls + ')').join('; ') + '.');
+const qd = Object.entries(qzDone()).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id, r]) => [cmMeta(id), r]).filter(([x]) => x && x.k !== 'f').slice(0, 5);
+if (qd.length) L.push('Community practice quizzes they took (best score, last score): ' + qd.map(([x, r]) => '"' + x.t + '" (' + x.c + '): best ' + r.b + '%, last ' + r.l + '%').join('; ') + '.');
+const sets = fcSets();
+L.push(sets.length ? 'They have ' + sets.length + ' flashcard set' + (sets.length === 1 ? '' : 's') + ' in My flashcards.' : 'They have no flashcard sets yet.');
+return L.join('\n');
+}
+function aiGamesText() {
+const name = id => { const p = PACK.find(x => x.id === id); return p ? p.name : String(id).split('/').pop().replace(/\.html?$/i, ''); };
+const mins = ms => Math.round(ms / 6e4) + ' min';
+const t = playStats(), all = Object.entries(store.get('playAll', {}) || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+const td = Object.entries(t.games || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+return 'Games: ' + (t.ms ? mins(t.ms) + ' played today (' + td.map(([id, ms]) => name(id) + ' ' + mins(ms)).join(', ') + ')' : 'none played today')
++ (all.length ? '; most played overall: ' + all.map(([id, ms]) => name(id) + ' ' + mins(ms)).join(', ') : '') + '. Classboard keeps this only on this computer.';
+}
+function aiBoard(ch, um, cv) {
+const text = um.t || '', now = new Date(), L = [];
+L.push('It is ' + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + ampm(Math.floor(nowMin(now))) + ' on the student’s computer.');
+L.push(aiSchedText(AI_WEEK_RE.test(text)));
+const st = aiBoardStudy();
+if (st) L.push(st);
+if (AI_GAME_RE.test(text)) L.push(aiGamesText());
+L.push(cv ? 'Use my Canvas is on, so their Canvas info is below too.'
+: LIB || !isCanvas ? 'Classboard is open on its own website (not on Canvas), so it can’t see their to-dos, grades, calendar or announcements. If they ask about those, tell them to open Classboard from Canvas and turn on Use my Canvas.'
+: 'Use my Canvas is off, so you can’t see their to-dos, grades, calendar or announcements. If they ask about those, tell them to turn on “Use my Canvas” (the button under the message box) and ask again.');
+if (AI_HOW_RE.test(text)) {
+const pages = shownNav().map(n => AI_GUIDE[n[0]]).filter(Boolean);
+L.push('How Classboard works. The sidebar pages:\n' + pages.map(p => '- ' + p).join('\n') + '\n- At the bottom of the sidebar: Settings (theme: Light, Midnight or Liquid Glass; accent colour; text size; fill the whole screen; animations; start page; 12- or 24-hour clock; hide grades; game options; reset), the Changelog and Check for updates. Classboard updates itself when a new version comes out.\nOnly describe what is listed here; if they ask about something Classboard doesn’t have, say so; they can ask for study material with the request box at the bottom of Study, or for a game at the bottom of Games.');
+}
+L.push('Classboard version: v' + VERSION + '.' + (AI_NEWS_RE.test(text) ? ' Latest updates, newest first:\n' + CHANGELOG.slice(0, 4).map(([n, d, t]) => '- v' + verOf(n) + ' (' + d + '): ' + t).join('\n') : ''));
+return L.join('\n\n');
+}
 // ---- sending
-function aiCtx() {
-const now = Date.now(), soon = now + 14 * DAY, lines = [];
-const work = S.work.filter(x => x.due && status(x)[1] !== 'Done' && !x.submitted && new Date(x.due) < soon && (x.missing || new Date(x.due) > now - 2 * DAY)).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 30);
+const AI_ANN_RE = /\b(announcements?|announced|posted|news|teacher (?:said|says|posted|wrote|sent)|message from)\b/i;
+const AI_CAL_RE = /\b(calendar|next week|this week|month|weeks|weekend|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|tomorrow|upcoming|coming up|later|plan|planner|due dates?|break)\b/i;
+function aiCtx(text) {
+text = text || '';
+const now = Date.now(), soon = now + 14 * DAY, lines = [], s = stats(), byDue = (a, b) => new Date(a.due) - new Date(b.due);
+const work = S.work.filter(x => x.due && status(x)[1] !== 'Done' && !x.submitted && new Date(x.due) < soon && (x.missing || new Date(x.due) > now - 2 * DAY)).sort(byDue).slice(0, 30);
 lines.push('Due soon (next 2 weeks, not turned in yet):');
 work.forEach(x => lines.push(`- ${x.title} (${x.courseName}): due ${fmtDue(x.due)}${x.missing ? ', MISSING' : ''}${x.points ? ', ' + x.points + ' points' : ''}`));
 if (!work.length) lines.push('- nothing');
-const cs = S.courses.filter(c => c.score != null && !c.hidden);
-if (cs.length) { lines.push('Current class grades:'); cs.forEach(c => lines.push(`- ${c.name}: ${c.score}%${c.grade ? ' (' + c.grade + ')' : ''}`)); }
+lines.push(`To-Do page counts: ${s.overdue.length} overdue, ${s.today.length} due today, ${s.week.length} due in the next 7 days.`);
+const undated = S.work.filter(x => x.mine && x.open && !x.due);
+if (undated.length) lines.push('Their own to-dos with no date: ' + undated.slice(0, 12).map(x => x.title).join('; ') + '.');
+if (AI_CAL_RE.test(text)) {
+const later = S.work.filter(x => x.due && x.open && new Date(x.due) >= soon).sort(byDue).slice(0, 25);
+lines.push('Later (2 to 6 weeks out, from the Calendar):');
+later.forEach(x => lines.push(`- ${x.title} (${x.courseName}): due ${new Date(x.due).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${x.points ? ', ' + x.points + ' points' : ''}`));
+if (!later.length) lines.push('- nothing on Canvas yet');
+const fin = S.work.filter(x => x.due && !x.open && new Date(x.due) > now - DAY && new Date(x.due) < soon).sort(byDue).slice(0, 15);
+if (fin.length) lines.push('Already turned in or checked off, due in the next 2 weeks: ' + fin.map(x => x.title + ' (' + x.courseName + ')').join('; ') + '.');
+}
+if (S.courses.length) {
+lines.push('Their classes (teacher, current grade):');
+S.courses.forEach(c => lines.push(`- ${c.name}${c.teachers && c.teachers.length ? ' (' + c.teachers.join(', ') + ')' : ''}: ${c.score == null ? (c.hidden ? 'grade hidden by the teacher' : 'no grade yet') : c.score + '%' + (c.grade ? ' (' + c.grade + ')' : '')}`));
+}
+if (s.avg != null) lines.push(`Average across graded classes: ${s.avg.toFixed(1)}%. Classboard’s estimated GPA: ${s.gpa.toFixed(2)} unweighted, ${s.gpaW.toFixed(2)} weighted (+1 for AP and Honors${s.boosted.length ? ': ' + s.boosted.map(c => c.name).join(', ') : '; none found'}). It’s an estimate from the class percentages, not the school’s official GPA.`);
 const gs = S.grades.slice(0, 8);
 if (gs.length) { lines.push('Recently graded:'); gs.forEach(g => lines.push(`- ${g.title} (${g.course ? g.course.name : ''}): ${fmtNum(g.score)}${g.points ? '/' + fmtNum(g.points) : ''}`)); }
+if (S.ann.length) {
+const full = AI_ANN_RE.test(text), as = S.ann.slice(0, full ? 10 : 4);
+lines.push(full ? 'Announcements from the last 3 weeks, newest first:' : 'Latest announcements (titles only; ask about announcements for the text):');
+as.forEach(a => lines.push(`- ${a.title} (${a.course ? a.course.name : ''}${a.author ? ', ' + a.author : ''}, ${new Date(a.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})${full && a.text ? ': ' + a.text : ''}`));
+}
 return lines.join('\n');
 }
 // Every assignment in every class, with its instructions and rubric, so Classboard AI can help with any of them.
@@ -7381,7 +7490,7 @@ return out.join('\n\n');
 }
 // what goes with a message when "Use my Canvas" is on: the short summary, then the assignments it's about in full
 async function aiCtxFor(ch, um) {
-const base = aiCtx(), text = um.t || '';
+const text = um.t || '', base = aiCtx(text);
 const st = await Promise.race([aiAsgLoad(), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
 const list = st && st.list || [];
 if (!list.length) return base;
@@ -7836,6 +7945,7 @@ const cv = A.canvas && isCanvas && !LIB && S.loadedAt;
 const unit = cv ? await aiUnitFor(ch, um, am).catch(() => '') : '';
 const lib = await aiStudyFor(ch, um, /^Canvas modules /.test(unit)).catch(() => '');
 const body = { o: 'chat', m: aiPayload(ch), think: A.think };
+body.cb = aiBoard(ch, um, cv);
 if (lib) body.lib = lib;
 if (cv) body.ctx = (await aiCtxFor(ch, um)) + (unit ? '\n\n' + unit : '');
 const r = await aiCall(body, ctl.signal);
