@@ -34,13 +34,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'When you share a practice quiz or flashcards to Study, you can add your first name or nickname so it shows in Community.';
+const WHATSNEW = 'When you share a practice quiz or flashcards to Study, pick Yes to show your first name from Canvas with it, or No to share it without a name.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 77;
+const RELEASE = 78;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[78, '2026-12-15', 'Sharing to Study: instead of typing a name, pick Yes or No to show your first name from Canvas with it.', 3],
 [77, '2026-12-15', 'Sharing a practice quiz or flashcards to Study now has an optional Your name box, so your first name or nickname can show with it in Community. Classboard AI checks the name too, so nothing inappropriate goes up.', 3],
 [76, '2026-12-15', 'Classboard AI has usage limits like a meter now: the ring next to the send button fills up as you use today’s messages. Tap it to see how many messages and pictures you have left today, what percent you’ve used and when they reset (every day).', 1],
 [75, '2026-12-15', 'Classboard AI knows your Classboard now: your bell schedule, which class is which period (from My periods), what time it is, what you’ve been studying and how every part of Classboard works, so you can ask what class is next, when lunch starts or how to change a setting. With Use my Canvas on it also sees your teachers, GPA, announcements and the next six weeks of your calendar. Also fixed Canvas quizzes opened inside Classboard showing the wrong page.', 1],
@@ -1583,7 +1584,9 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .aishare{margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
 .aishare>.t{font-size:13.5px}
 .aishare>.sub{margin:2px 0 10px;white-space:normal;line-height:1.45}
-.aishf{display:grid;grid-template-columns:1fr minmax(130px,.55fr) minmax(130px,.5fr);gap:8px}
+.aishf{display:grid;grid-template-columns:1fr minmax(140px,.6fr);gap:8px}
+.aishy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:var(--mu);font-weight:600}
+.aishy .aishs{margin:0}
 .aishf label{display:grid;gap:4px;font-size:11.5px;color:var(--mu);font-weight:600}
 .aishf input{all:unset;box-sizing:border-box;height:34px;padding:0 10px;border-radius:9px;background:var(--p1);border:1px solid var(--ln);color:var(--tx);font-size:13px;font-weight:400}
 .aishf input:focus{border-color:var(--ac)}
@@ -7844,11 +7847,19 @@ add(s && s.fCls); add(aiChatCls(aiCur()));
 (S.courses.length ? S.courses.map(c => c.name) : store.get('myCourses', [])).forEach(n => add(niceCourse(n)));
 return out.slice(0, 8);
 }
+// the first name on the student's Canvas account (from Canvas's "Last, First" name), the only name Community shows
+function cmFirst() {
+const me = S.me || {}, sn = String(me.sortable_name || '');
+const raw = sn.includes(',') ? sn.split(',').slice(1).join(',') : String(me.name || me.short_name || '');
+const n = (raw.trim().split(/\s+/)[0] || '').replace(/[^\p{L}\p{M}.'’-]/gu, '').slice(0, 24);
+return /\p{L}/u.test(n) ? n : '';
+}
 function aiShareBox() {
-const s = aiS().share, sugs = aiClsSugs();
-return `<div class="aishare"><div class="t">Share to Study</div><div class="sub wrap">Everyone who uses Classboard will find this in Study under Community. Your name is optional: add a first name or nickname if you want it to show. Leave out anyone else’s personal info. Classboard AI checks all of it, your name too, before it goes up.</div>
-<div class="aishf"><label><span>Title</span><input data-aishn value="${esc(s.t)}" maxlength="90" placeholder="e.g. Unit 4 Genetics Practice Quiz" autocomplete="off"></label><label><span>Class</span><input data-aishc value="${esc(s.c)}" maxlength="60" placeholder="e.g. Biology" autocomplete="off"></label><label><span>Your name (optional)</span><input data-aisha value="${esc(s.a || '')}" maxlength="24" placeholder="First name or nickname" autocomplete="off"></label></div>
+const s = aiS().share, sugs = aiClsSugs(), first = cmFirst();
+return `<div class="aishare"><div class="t">Share to Study</div><div class="sub wrap">Everyone who uses Classboard will find this in Study under Community. ${first ? 'You choose whether your first name from Canvas shows with it.' : 'It’s shared without your name.'} Leave out anyone else’s personal info. Classboard AI checks it before it goes up.</div>
+<div class="aishf"><label><span>Title</span><input data-aishn value="${esc(s.t)}" maxlength="90" placeholder="e.g. Unit 4 Genetics Practice Quiz" autocomplete="off"></label><label><span>Class</span><input data-aishc value="${esc(s.c)}" maxlength="60" placeholder="e.g. Biology" autocomplete="off"></label></div>
 ${sugs.length ? `<div class="aishs">${sugs.map(c => `<button data-act="aishcls" data-v="${esc(c)}" class="${c === s.c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` : ''}
+${first ? `<div class="aishy"><span>Show my name</span><div class="aishs" role="radiogroup" aria-label="Show my name"><button data-act="aishname" data-v="0" role="radio" aria-checked="${!s.show}" class="${s.show ? '' : 'on'}">No</button><button data-act="aishname" data-v="1" role="radio" aria-checked="${!!s.show}" class="${s.show ? 'on' : ''}">Yes, as ${esc(first)}</button></div></div>` : ''}
 <div class="sacts"><button class="btn sm pri" data-act="aishgo"${s.busy ? ' disabled' : ''}>${s.busy ? '<span class="aispin"></span>Checking it…' : I.users + 'Share to Study'}</button><button class="btn sm" data-act="aishx"${s.busy ? ' disabled' : ''}>Cancel</button><span class="amsg ${s.msg ? s.msg.cls : ''}">${esc(s.msg ? s.msg.text : '')}</span></div></div>`;
 }
 function aiShareStart(ch, m, k, i) {
@@ -7856,7 +7867,7 @@ const A = aiS(), b = [...(m.t || '').matchAll(k === 'q' ? AI_QZ_RE : AI_FC_RE)][
 if (!b) return;
 const f = k === 'q' ? aiQzParse(b[1]) : aiFcParse(b[1]);
 const prev = A.share && ch.msgs.find(x => x.id === A.share.id);
-A.share = { id: m.id, k, i, t: f.title, c: (k === 'q' && f.cls) || aiChatCls(ch) || '', a: store.get('cmName', ''), fCls: k === 'q' ? f.cls : '', busy: false, msg: null };
+A.share = { id: m.id, k, i, t: f.title, c: (k === 'q' && f.cls) || aiChatCls(ch) || '', show: !!store.get('cmShowName', false), fCls: k === 'q' ? f.cls : '', busy: false, msg: null };
 if (prev && prev !== m) aiPaintMsg(prev);
 aiPaintMsg(m);
 stat('cm.shareopen');
@@ -7871,11 +7882,10 @@ if (!b) return;
 const f = s.k === 'q' ? aiQzParse(b[1]) : aiFcParse(b[1]);
 const items = s.k === 'q' ? f.qs : f.cards.filter(c => c.t && c.d);
 const say = (text, cls) => { s.msg = { text, cls: cls || 'err' }; aiPaintMsg(m); };
-const t = s.t.replace(/\s+/g, ' ').trim(), c = s.c.replace(/\s+/g, ' ').trim(), a = (s.a || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+const t = s.t.replace(/\s+/g, ' ').trim(), c = s.c.replace(/\s+/g, ' ').trim(), a = s.show ? cmFirst() : '';
 if (t.length < 3) return say('Give it a title first.');
 if (!c) return say('Say which class it’s for.');
 if (items.length < 3) return say(s.k === 'q' ? 'It needs at least 3 finished questions to share.' : 'It needs at least 3 cards to share.');
-if (a && (!/^[\p{L}\p{M}\p{N} .'’-]+$/u.test(a) || !/\p{L}/u.test(a) || (a.match(/\p{N}/gu) || []).length > 4)) return say('Your name can only have letters, spaces, periods, apostrophes, dashes and a few numbers.');
 const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', tok = [...crypto.getRandomValues(new Uint8Array(32))].map(x => abc[x % 62]).join('');
 s.busy = true; s.msg = null; aiPaintMsg(m);
 const r = await cmPost({ o: 'share', v: aiId(), k: s.k, t, c, a: a || undefined, tok, items: s.k === 'q' ? items.map(x => ({ q: x.q, c: x.c, a: x.a, w: x.w })) : items.slice(0, 200).map(x => ({ t: x.t, d: x.d })) }).catch(() => null);
@@ -7883,9 +7893,9 @@ s.busy = false;
 if (A.share !== s) return;
 if (!r) return say('You’re offline. Check your internet and try again.');
 const j = r.j;
-if (!j.id) return say(({ blocked: j.why || 'That can’t be shared to Study.', you: 'You’ve shared as many as you can today. Try again tomorrow.', net: 'Your network has shared as many as it can today. Try again tomorrow.', off: 'Sharing to Study is turned off right now.', out: 'Classboard AI can’t check it right now because today’s free AI is used up. Try again ' + aiBack() + '.', few: 'It needs at least 3 finished questions to share.', setup: 'Sharing isn’t set up yet.' })[j.e] || 'Couldn’t share it just now. Try again in a bit.');
+if (!j.id) return say(({ name: 'Classboard can’t show your name with this one. Pick No to share it without your name.', blocked: j.why || 'That can’t be shared to Study.', you: 'You’ve shared as many as you can today. Try again tomorrow.', net: 'Your network has shared as many as it can today. Try again tomorrow.', off: 'Sharing to Study is turned off right now.', out: 'Classboard AI can’t check it right now because today’s free AI is used up. Try again ' + aiBack() + '.', few: 'It needs at least 3 finished questions to share.', setup: 'Sharing isn’t set up yet.' })[j.e] || 'Couldn’t share it just now. Try again in a bit.');
 const mine = cmMine(); mine[j.id] = { tok, at: Date.now() }; store.set('cmMine', mine);
-store.set('cmName', a);
+store.set('cmShowName', !!s.show);
 CM.fresh[j.id] = Object.assign({ p: 0 }, j.meta);
 const key = s.k === 'q' ? 'qz' : 'fs';
 m[key] = Object.assign({}, m[key], { [s.i]: { cm: j.id } });
@@ -8130,9 +8140,9 @@ stat('ai.qzgo');
 return qzFromChat({ k: 'q', t: f.title, c: f.cls, items: f.qs }, { ch: ch.id, m: msg.id, i: Number(d.i), cm: aiShared(msg, 'qz', d.i) });
 }
 if (act === 'aishare' && msg) return aiShareStart(ch, msg, d.k === 'f' ? 'f' : 'q', Number(d.i));
-if (act === 'aishx' || act === 'aishcls') {
+if (act === 'aishx' || act === 'aishcls' || act === 'aishname') {
 const m2 = A.share && ch && ch.msgs.find(x => x.id === A.share.id);
-if (act === 'aishx') A.share = null; else if (A.share && !A.share.busy) A.share.c = d.v;
+if (act === 'aishx') A.share = null; else if (A.share && !A.share.busy) { if (act === 'aishname') { A.share.show = d.v === '1'; A.share.msg = null; } else A.share.c = d.v; }
 if (m2) aiPaintMsg(m2);
 return;
 }
@@ -8570,7 +8580,6 @@ else if (t.matches('[data-aiin]')) { aiS().draft = t.value; aiGrow(); }
 else if (t.matches('[data-aihome]')) S.aiHome = t.value;
 else if (t.matches('[data-aishn]')) { if (aiS().share) aiS().share.t = t.value; }
 else if (t.matches('[data-aishc]')) { if (aiS().share) aiS().share.c = t.value; }
-else if (t.matches('[data-aisha]')) { if (aiS().share) aiS().share.a = t.value; }
 });
 root.addEventListener('change', e => {
 const t = e.target;
@@ -8665,7 +8674,7 @@ const Z = S.qz, i = Math.min(Z.i, Z.run.length - 1), perm = Z.perm[i], n = /^[1-
 if (n >= 0 && n < perm.length && Z.pick[i] == null) { e.preventDefault(); e.stopPropagation(); qzAct({ act: 'qzpick', c: String(perm[n]) }); return; }
 if ((e.key === 'Enter' || e.key === 'ArrowRight') && Z.pick[i] != null) { e.preventDefault(); e.stopPropagation(); qzAct({ act: 'qznext' }); return; }
 }
-if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-aishn],[data-aishc],[data-aisha]')) { e.preventDefault(); e.stopPropagation(); aiShare(); return; }
+if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-aishn],[data-aishc]')) { e.preventDefault(); e.stopPropagation(); aiShare(); return; }
 if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
 if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); spotOpen(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
