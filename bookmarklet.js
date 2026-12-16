@@ -34,13 +34,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI now uses much less of the free daily AI, so it should run out less often. Long messages with a file or study guide count as more than one.';
+const WHATSNEW = 'Requesting study help now asks for the unit or topic, so we add exactly what you need.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 79;
+const RELEASE = 80;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[80, '2026-12-16', 'Requesting study help on the Study page now asks for the unit or topic too, so what gets added is what you need.', 3],
 [79, '2026-12-15', 'Classboard AI uses much less of the free daily AI, so it runs out less often: it only sends your schedule when you ask about your day, and a file or study guide only with the message it came with and the next one (ask about that topic again and the guide comes back). Long messages now count as more than one of your 60 a day. When the AI is used up for everyone, it now says it comes back a little at a time instead of giving a wrong time.', 3],
 [78, '2026-12-15', 'Sharing to Study: instead of typing a name, pick Yes or No to show your first name from Canvas with it.', 3],
 [77, '2026-12-15', 'Sharing a practice quiz or flashcards to Study now has an optional Your name box, so your first name or nickname can show with it in Community. Classboard AI checks the name too, so nothing inappropriate goes up.', 3],
@@ -5466,7 +5467,7 @@ return `<form class="req" data-reqform="${kind}" novalidate><span class="ric">${
 <div class="rfields">${study
 ? `<input data-req="scls" list="cdreqcls" maxlength="60" placeholder="Class (e.g. Biology)" value="${esc(r.scls || '')}" autocomplete="off" spellcheck="false"><datalist id="cdreqcls">${classes.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
 <input data-req="steacher" list="cdreqteach" maxlength="60" placeholder="Teacher (e.g. Ms. Hong)" value="${esc(r.steacher || '')}" autocomplete="off" spellcheck="false" required aria-required="true"><datalist id="cdreqteach">${[...new Set(S.courses.flatMap(c => c.teachers))].map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
-<input data-req="stopic" maxlength="100" placeholder="Unit or topic (optional)" value="${esc(r.stopic || '')}" autocomplete="off">`
+<input data-req="stopic" maxlength="100" placeholder="Unit or topic (e.g. Unit 4 Cells)" value="${esc(r.stopic || '')}" autocomplete="off" required aria-required="true">`
 : `<input data-req="game" maxlength="80" placeholder="Game name (e.g. Retro Bowl)" value="${esc(r.game || '')}" autocomplete="off" spellcheck="false">`}
 <button class="btn pri" type="submit">Request</button></div>
 <div class="rmsg ${m.cls}">${esc(m.text)}</div></form>`;
@@ -5490,7 +5491,9 @@ const c = (r.scls || '').trim();
 if (!c) return reqSay(kind, "Type which class it's for first.", 'err');
 const tch = (r.steacher || '').trim();
 if (!tch) { const ti = root.querySelector('[data-req="steacher"]'); if (ti) ti.focus(); return reqSay(kind, 'Type your teacher for this class too, so we match their tests and notes.', 'err'); }
-fields = { Request: 'Study resource', Class: c, Teacher: tch, Topic: (r.stopic || '').trim() || '-', Details: 'Sent from the Classboard study page' }; subject = 'Classboard request: ' + c + ' (' + tch + ')';
+const tp = (r.stopic || '').trim();
+if (!tp) { const ti = root.querySelector('[data-req="stopic"]'); if (ti) ti.focus(); return reqSay(kind, 'Type the unit or topic too, so we know what to make.', 'err'); }
+fields = { Request: 'Study resource', Class: c, Teacher: tch, Topic: tp, Details: 'Sent from the Classboard study page' }; subject = 'Classboard request: ' + c + ', ' + tp + ' (' + tch + ')';
 }
 if (Date.now() - store.get('reqAt', 0) < 30000) return reqSay(kind, 'Thanks! Give it a few seconds before sending another.', 'err');
 reqSay(kind, 'Sending…', '');
