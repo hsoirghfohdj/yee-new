@@ -1,0 +1,1313 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Unit 4 Cells Practice Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* One study column (max 780px). Home = start cards + score history; a test shows one question card at a time under a sticky progress bar. */
+:root{
+  --paper:#EDF0F3; --surface:#FFFFFF; --sunk:#F5F7F9; --ink:#162029; --muted:#53616E; --line:#D2D9E0; --line-2:#AAB7C4;
+  --moss:#1F5C88; --moss-ink:#FFFFFF; --moss-soft:#DAE7F2;
+  --sun:#D96A26; --sun-ink:#2A1305; --sun-soft:#FBE5D4;
+  --good:#1E7A49; --good-soft:#DCF1E3; --bad:#B53F2E; --bad-soft:#F8E0DA;
+  --water:#22827F; --water-soft:#C4E5E2; --land:#D9D3BC; --soil:#A88B6A;
+  --c-cyt:#FBF3E4; --c-nuc:#E4DDF4; --c-nuc-s:#6C5BA8; --c-mit:#F7D2C2; --c-mit-s:#C0573A; --c-chl:#CDE7C0; --c-chl-s:#3F7F34;
+  --c-er:#7E9CCB; --c-rib:#3D4F7A; --c-gol:#F4DA94; --c-gol-s:#B0841A; --c-lys:#F5C4D0; --c-lys-s:#B04A66; --c-wall:#D8E8C4; --c-wall-s:#5E8A3A;
+  --c-rbc:#F2A9A0; --c-rbc-s:#B23A30; --c-head:#9CC3E8; --c-head-s:#2F6A9E; --c-tail:#C98A2E; --c-prot:#D3C6EE; --c-prot-s:#6C5BA8; --c-iod:#E2B65C;
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E141A; --surface:#161F28; --sunk:#121A22; --ink:#E2E9F0; --muted:#98A7B5; --line:#26323D; --line-2:#3A4A59;
+    --moss:#7DB4E3; --moss-ink:#0A1622; --moss-soft:#1B3146;
+    --sun:#F0965A; --sun-ink:#261205; --sun-soft:#3C2716;
+    --good:#6CCB94; --good-soft:#16382A; --bad:#F2897A; --bad-soft:#3E211C;
+    --water:#5CC3BE; --water-soft:#1A4442; --land:#3A3727; --soil:#5A4A36;
+    --c-cyt:#2A241B; --c-nuc:#2E2846; --c-nuc-s:#A797E0; --c-mit:#4A2A22; --c-mit-s:#F08F72; --c-chl:#22402A; --c-chl-s:#7FC970;
+    --c-er:#6E8CBB; --c-rib:#B8C6EA; --c-gol:#4A3C18; --c-gol-s:#E5BC52; --c-lys:#4A2230; --c-lys-s:#F08BA6; --c-wall:#26361C; --c-wall-s:#93C36A;
+    --c-rbc:#7A2E28; --c-rbc-s:#F08A80; --c-head:#264A6A; --c-head-s:#8CC0EE; --c-tail:#E0AE55; --c-prot:#3A3258; --c-prot-s:#B5A6EA; --c-iod:#8A6420;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E141A; --surface:#161F28; --sunk:#121A22; --ink:#E2E9F0; --muted:#98A7B5; --line:#26323D; --line-2:#3A4A59;
+  --moss:#7DB4E3; --moss-ink:#0A1622; --moss-soft:#1B3146;
+  --sun:#F0965A; --sun-ink:#261205; --sun-soft:#3C2716;
+  --good:#6CCB94; --good-soft:#16382A; --bad:#F2897A; --bad-soft:#3E211C;
+  --water:#5CC3BE; --water-soft:#1A4442; --land:#3A3727; --soil:#5A4A36;
+  --c-cyt:#2A241B; --c-nuc:#2E2846; --c-nuc-s:#A797E0; --c-mit:#4A2A22; --c-mit-s:#F08F72; --c-chl:#22402A; --c-chl-s:#7FC970;
+  --c-er:#6E8CBB; --c-rib:#B8C6EA; --c-gol:#4A3C18; --c-gol-s:#E5BC52; --c-lys:#4A2230; --c-lys-s:#F08BA6; --c-wall:#26361C; --c-wall-s:#93C36A;
+  --c-rbc:#7A2E28; --c-rbc-s:#F08A80; --c-head:#264A6A; --c-head-s:#8CC0EE; --c-tail:#E0AE55; --c-prot:#3A3258; --c-prot-s:#B5A6EA; --c-iod:#8A6420;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+.wrap{max-width:780px;margin:0 auto;padding-block:20px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;padding-block:12px 22px;border-bottom:2px solid var(--ink)}
+.hero h1{font-size:clamp(40px,8vw,64px);font-weight:800;letter-spacing:-.02em}
+.hero .lede{margin:10px 0 0;color:var(--muted);max-width:56ch}
+.mini{width:140px;height:auto}
+.mini text{font-family:var(--f-mono);font-size:9px;fill:var(--muted)}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.mini{display:none}}
+.section{margin-top:28px;display:grid;gap:12px}
+.section > h2{font-size:24px;font-weight:800}
+.resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--sun-soft);border:2px solid var(--sun);border-radius:10px;padding:14px 16px}
+.resume p{margin:0;min-width:0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.modes{grid-template-columns:1fr}}
+.mode{display:grid;gap:6px;align-content:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;min-width:0}
+.mode:hover{border-color:var(--moss)}
+.mode h3{font-size:21px;font-weight:800}
+.mode p{margin:0;color:var(--muted);font-size:15px}
+.mode .meta{font-family:var(--f-mono);font-size:12px;color:var(--moss);letter-spacing:.04em;text-transform:uppercase}
+.mode.primary{grid-column:1/-1;background:var(--moss);color:var(--moss-ink);border-color:var(--moss)}
+.mode.primary p,.mode.primary .meta{color:var(--moss-ink);opacity:.9}
+.mode.wide{grid-column:1/-1}
+.mode[disabled]{opacity:.5;cursor:not-allowed}
+.topicbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line-2);background:var(--sunk);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--moss);color:var(--moss-ink);border-color:var(--moss)}
+.setting{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.setting p{margin:0;font-size:15px;color:var(--muted)}
+.setting strong{color:var(--ink)}
+.switch{flex:none;width:48px;height:28px;border-radius:999px;border:0;background:var(--line-2);position:relative;cursor:pointer;margin-top:2px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--moss)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+
+/* History */
+.hist{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:16px;min-width:0}
+.hist-empty{color:var(--muted);margin:0}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ln{stroke:var(--moss);stroke-width:2.5;fill:none}
+.chart .ar{fill:var(--moss-soft)}
+.chart .pt{fill:var(--surface);stroke:var(--moss);stroke-width:2.5}
+.chart .pt.last{fill:var(--moss)}
+.chart .pass{stroke:var(--sun);stroke-dasharray:4 4;stroke-width:1.5}
+.chart .lbl{fill:var(--ink);font-weight:700}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pill.hi{background:var(--good-soft);color:var(--good)}
+.pill.mid{background:var(--sun-soft);color:var(--ink)}
+.pill.lo{background:var(--bad-soft);color:var(--bad)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;font-size:15px}
+.bar .track{height:10px;background:var(--sunk);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--moss)}
+.bar .fill.lo{background:var(--bad)}
+.bar .fill.mid{background:var(--sun)}
+.bar .v{font-family:var(--f-mono);font-size:13px;text-align:right}
+@media (max-width:480px){.bar{grid-template-columns:minmax(0,1fr) 80px 44px}}
+.hist-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.hist-head h3{font-size:18px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+
+/* Buttons */
+.btn{border:0;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--moss);color:var(--moss-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.btn.small{padding:8px 12px;font-size:14px}
+
+/* Test */
+.bar-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding-block:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.bar-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar-row .count{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.prog > div{height:100%;background:var(--moss);transition:width .25s}
+.card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;min-width:0}
+@media (max-width:480px){.card{padding:16px}}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--moss-soft);color:var(--ink)}
+.tag.src{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.tag.sa{background:var(--sun-soft);color:var(--ink)}
+.qtext{font-size:21px;line-height:1.35;font-weight:700;margin:0;text-wrap:pretty}
+.qhint{margin:-6px 0 0;color:var(--muted);font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:52px}
+.opt:hover:not([disabled]){border-color:var(--moss)}
+.opt .k{font-family:var(--f-mono);font-weight:700;font-size:13px;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--surface)}
+.opt.sel{border-color:var(--moss);background:var(--moss-soft)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.actions .spacer{flex:1}
+.fb{border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.fb.ok{background:var(--good-soft);border:1px solid var(--good)}
+.fb.no{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.part{background:var(--sun-soft);border:1px solid var(--sun)}
+.fb h4{margin:0;font-family:var(--f-display);font-size:19px}
+.fb p{margin:0}
+.fb .ans{font-weight:700}
+.fig{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:300px;height:auto;margin:0 auto}
+.fig .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+.fig .bx2{fill:var(--moss-soft);stroke:var(--moss);stroke-width:1.5}
+.fig .bx3{fill:var(--sun-soft);stroke:var(--sun);stroke-width:1.5}
+.fig .tx{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+.fig .tx.b{font-weight:700}
+.fig .tx.s{font-size:11px;fill:var(--muted)}
+.fig .tx.m{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.fig .ar{stroke:var(--muted);stroke-width:1.6;fill:none}
+.fig .ah{fill:var(--muted)}
+.fig .ax{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig .gr{stroke:var(--line-2);stroke-width:1;stroke-dasharray:4 4}
+.fig .tagc{fill:var(--sun);stroke:var(--sun-ink);stroke-width:1}
+.fig .tagt{fill:var(--sun-ink);font-family:var(--f-mono);font-size:13px;font-weight:700}
+.fig .l1{stroke:var(--water);stroke-width:3;fill:none}
+.fig .l2{stroke:var(--sun);stroke-width:3;fill:none}
+.fig .l3{stroke:var(--moss);stroke-width:3;fill:none}
+.fig .l4{stroke:var(--muted);stroke-width:2.5;fill:none}
+.fig .gap{fill:var(--sun-soft)}
+.fig .gap2{fill:var(--bad-soft)}
+.fig .heat{stroke:var(--bad);stroke-width:2.5;fill:none;stroke-dasharray:7 4}
+.fig .sunc{fill:var(--sun)}
+.fig .dashl{stroke-dasharray:8 5}
+.fig .band{fill:var(--surface);opacity:.55}
+.fig .pm{fill:var(--moss)} .fig .pf{fill:var(--water)}
+.fig .lvl{stroke:var(--ink);stroke-width:1.2}
+.fig .v1{fill:var(--water-soft)} .fig .v2{fill:var(--moss-soft)} .fig .v3{fill:var(--land)} .fig .v4{fill:var(--sun-soft)}
+.fig table{width:auto;min-width:100%;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.fig th{font-size:10px;white-space:nowrap;padding:6px 8px}
+.fig td{padding:7px 8px;font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.fig td:first-child{font-family:var(--f-body);font-weight:700;font-size:14px}
+.fig .cyt{fill:var(--c-cyt);stroke:var(--ink);stroke-width:2.5}
+.fig .cyt2{fill:var(--c-cyt);stroke:var(--ink);stroke-width:2}
+.fig .nuc{fill:var(--c-nuc);stroke:var(--c-nuc-s);stroke-width:2.5}
+.fig .env{fill:none;stroke:var(--c-nuc-s);stroke-width:1.2;stroke-dasharray:26 5}
+.fig .nuc2{fill:var(--c-nuc-s);opacity:.75}
+.fig .dna{fill:none;stroke:var(--c-nuc-s);stroke-width:2;stroke-linecap:round}
+.fig .mit{fill:var(--c-mit);stroke:var(--c-mit-s);stroke-width:2}
+.fig .mitc{fill:none;stroke:var(--c-mit-s);stroke-width:1.5;stroke-linejoin:round}
+.fig .chl{fill:var(--c-chl);stroke:var(--c-chl-s);stroke-width:2}
+.fig .chls{fill:var(--c-chl-s)}
+.fig .vac{fill:var(--water-soft);stroke:var(--water);stroke-width:2}
+.fig .er{fill:none;stroke:var(--c-er);stroke-width:9;stroke-linecap:round}
+.fig .eri{fill:none;stroke:var(--c-cyt);stroke-width:3.5;stroke-linecap:round}
+.fig .rib{fill:var(--c-rib)}
+.fig .golp{fill:none;stroke:var(--c-gol-s);stroke-width:11;stroke-linecap:round}
+.fig .golpi{fill:none;stroke:var(--c-gol);stroke-width:6;stroke-linecap:round}
+.fig .ves{fill:var(--c-gol);stroke:var(--c-gol-s);stroke-width:1.6}
+.fig .lys{fill:var(--c-lys);stroke:var(--c-lys-s);stroke-width:1.8}
+.fig .lysd{fill:var(--c-lys-s)}
+.fig .cen{fill:var(--c-gol);stroke:var(--c-gol-s);stroke-width:1.5}
+.fig .cenl{stroke:var(--c-gol-s);stroke-width:1.2}
+.fig .wall{fill:var(--c-wall);stroke:var(--c-wall-s);stroke-width:2.5}
+.fig .lead{stroke:var(--ink);stroke-width:1.3;fill:none}
+.fig .rbc{fill:var(--c-rbc);stroke:var(--c-rbc-s);stroke-width:2}
+.fig .rbci{fill:var(--c-rbc-s);opacity:.28}
+.fig .liq{fill:var(--water-soft)}
+.fig .liq2{fill:var(--c-iod);opacity:.55}
+.fig .glass{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.fig .memb{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5}
+.fig .head{fill:var(--c-head);stroke:var(--c-head-s);stroke-width:1.3}
+.fig .tail{stroke:var(--c-tail);stroke-width:2.2;fill:none;stroke-linecap:round}
+.fig .prot{fill:var(--c-prot);stroke:var(--c-prot-s);stroke-width:2}
+.fig .pore{fill:var(--sunk)}
+.fig .mol{fill:var(--sun)} .fig .mol2{fill:var(--moss)}
+.fig .flow{stroke:var(--ink);stroke-width:2;fill:none}
+.fig .flh{fill:var(--ink)}
+.fig .band{fill:var(--c-head);opacity:.35}
+.fig .bl{stroke:var(--c-head-s);stroke-width:2}
+.fig .atp{fill:var(--sun-soft);stroke:var(--sun);stroke-width:1.5}
+.figcap{font-size:13px;color:var(--muted);margin:6px 2px 0}
+
+/* short answer */
+.sa{display:grid;gap:6px}
+.sa textarea{width:100%;min-height:132px;font:inherit;font-size:17px;line-height:1.45;padding:12px 14px;border-radius:10px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);resize:vertical}
+.sa textarea.right{border-color:var(--good)}
+.sa textarea.part{border-color:var(--sun)}
+.sa textarea.wrong{border-color:var(--bad)}
+.sa textarea:disabled{opacity:1;background:var(--sunk)}
+.sa .wc{font-family:var(--f-mono);font-size:12px;color:var(--muted);justify-self:end}
+
+/* AI grading prompt */
+.prompt{gap:12px}
+.prompt textarea{width:100%;min-height:200px;font-family:var(--f-mono);font-size:13px;line-height:1.5;padding:12px;border-radius:10px;border:1px solid var(--line-2);background:var(--sunk);color:var(--ink);resize:vertical}
+.steps{margin:0;padding-left:22px;display:grid;gap:4px}
+.keyhint{font-size:13px;color:var(--muted);margin:0}
+.ailabel{font-weight:700;margin-top:6px}
+.aientry{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.aientry textarea{flex:1 1 200px;min-width:0;min-height:48px;font-family:var(--f-mono);font-size:20px;letter-spacing:.06em;line-height:1.3;padding:10px 14px;border-radius:10px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);resize:vertical}
+.aimsg{margin:0;font-size:14px;color:var(--muted)}
+.aimsg.bad{color:var(--bad);font-weight:700}
+.aimsg.ok{color:var(--good);font-weight:700}
+.miss .aiscore{font-family:var(--f-mono);font-size:13px;font-weight:700;color:var(--sun-ink);background:var(--sun-soft);border-radius:6px;padding:2px 8px;justify-self:start}
+.miss.full{border-left-color:var(--good)}
+.miss.full .aiscore{color:var(--good);background:var(--good-soft)}
+.miss.zero{border-left-color:var(--bad)}
+.miss.zero .aiscore{color:var(--bad);background:var(--bad-soft)}
+@media (hover:none){.keyhint{display:none}}
+
+/* Tonicity cheat sheet */
+.cheat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0}
+.cheat summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style-position:inside}
+.cheat[open] summary{border-bottom:1px solid var(--line)}
+.cheat .in{padding:12px 16px 16px;display:grid;gap:12px}
+.cheat h3{font-size:17px;margin:4px 0 0}
+.cheat ol,.cheat ul{margin:0;padding-left:22px;display:grid;gap:4px}
+.cheat table{font-size:15px}
+.cheat td{white-space:normal}
+
+/* Results */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding-block:10px 22px;border-bottom:2px solid var(--ink)}
+.big{font-family:var(--f-display);font-weight:800;font-size:clamp(64px,16vw,112px);line-height:.9;letter-spacing:-.03em}
+.score p{margin:4px 0 0;color:var(--muted)}
+.score h1{font-size:28px}
+@media (max-width:480px){.score{grid-template-columns:1fr;gap:6px}}
+.missed{display:grid;gap:10px}
+.miss{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:12px 14px;display:grid;gap:4px;min-width:0}
+.miss.half{border-left-color:var(--sun)}
+.miss .q{font-weight:700}
+.miss .cpt{font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cpt-sum{margin:0}
+.cpt-list{margin:8px 0 0;padding-left:20px;columns:2 220px;column-gap:24px}
+.cpt-list li{break-inside:avoid;margin-bottom:4px}
+.chip .cn{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:4px}
+.miss .yours{color:var(--bad);overflow-wrap:anywhere}
+.miss .corr{color:var(--good);font-weight:700}
+.miss .why{color:var(--muted);font-size:15px}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px}
+.quitbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(() => {
+"use strict";
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const fmt = n => Number(n).toLocaleString("en-US", {maximumFractionDigits: 4});
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+/* ---------- question bank ---------- */
+const TOPICS = {
+  theory: "Cell theory & microscopes",
+  types: "Prokaryotes & eukaryotes",
+  parts: "Organelles",
+  pva: "Plant vs animal cells",
+  mem: "The cell membrane",
+  trans: "Cell transport",
+  ton: "Tonicity & osmosis",
+  prob: "Tonicity problems",
+  real: "Tonicity in real life",
+  homeo: "Homeostasis & organization"
+};
+
+/* a[0] is the right answer; options are shuffled when shown, or sorted when fix is set.
+   fig = a drawing from FIG, fa = what to draw in it */
+const MC = [];
+MC.push(
+  /* cell theory & microscopes */
+  {id: "c01", t: "theory", q: "What is a cell?", a: ["The basic unit of structure and function in living things", "The smallest particle of matter that makes up all things", "A group of tissues that work together to do a job", "A structure inside the nucleus that stores the genetic code"], why: "A cell is the basic unit of structure and function of life, the smallest unit that can carry out all life processes. Atoms are the smallest particles of matter, and a group of tissues is an organ."},
+  {id: "c02", t: "theory", q: "Which is the smallest level that can carry out all of life's processes on its own?", a: ["A cell", "An organelle", "A molecule of DNA", "A tissue"], why: "A cell is the smallest unit that is alive. Organelles and DNA are parts of a cell and can't live on their own, and a tissue is made of many cells."},
+  {id: "c03", t: "theory", q: "Which is one of the three parts of cell theory?", a: ["New cells are produced from existing cells", "All cells contain a nucleus that holds their DNA", "Cells can form from nonliving matter under the right conditions", "Every living thing is made of more than one cell"], why: "Cell theory: (1) all living things are made of cells, (2) cells are the basic units of structure and function in living things, (3) new cells are produced from existing cells. Bacteria have no nucleus, and many living things are single-celled."},
+  {id: "c04", t: "theory", q: "Which statement is part of cell theory?", a: ["All living things are made up of cells", "All cells have a cell wall for support", "All living things are made of many cells", "Cells are the smallest units of matter"], why: "All living things are made of ONE or more cells, so 'many cells' is wrong (bacteria are single cells). Animal cells have no cell wall, and atoms, not cells, are the smallest units of matter."},
+  {id: "c05", t: "theory", q: "Which part of cell theory explains how a cut on your skin heals?", a: ["New cells are produced from existing cells", "All living things are made up of cells", "Cells are the basic units of structure and function", "Cells form from nonliving matter around the wound"], why: "Skin cells next to the cut divide to make new cells. New cells come only from existing cells."},
+  {id: "c06", t: "theory", q: "Which observation supports the idea that all living things are made of cells?", a: ["Every organism looked at under a microscope has one or more cells", "Rocks and crystals seen under a microscope also have small box-shaped units", "Viruses are made of cells that are smaller than bacteria", "Cells only show up in animals, never in plants"], why: "From bacteria to trees, every living thing scientists have looked at is made of cells. Rocks aren't alive, and viruses aren't made of cells at all."},
+  {id: "c07", t: "theory", q: "Which statement is NOT part of cell theory?", a: ["Living things can come from nonliving matter", "All living things are made up of cells", "New cells come from existing cells", "Cells are the basic units of structure and function"], why: "Life coming from nonliving matter (spontaneous generation) is the opposite of cell theory, which says new cells come only from existing cells."},
+  {id: "c08", t: "theory", q: "Which statement is NOT part of cell theory?", a: ["All cells have a nucleus", "All living things are made of cells", "Cells are the basic units of life", "New cells are produced from existing cells"], why: "Prokaryotic cells such as bacteria have no nucleus, so 'all cells have a nucleus' is not part of cell theory."},
+  {id: "c09", t: "theory", q: "Who first used the word 'cell' after looking at thin slices of cork under a microscope?", a: ["Robert Hooke", "Anton van Leeuwenhoek", "Rudolf Virchow", "Matthias Schleiden"], why: "In 1665 Robert Hooke saw tiny empty chambers in cork and called them cells. Leeuwenhoek was the first to see living cells, in pond water."},
+  {id: "c10", t: "theory", q: "Why weren't cells discovered until the 1600s?", a: ["Cells are too small to see without a microscope", "Cells didn't exist in organisms before then", "Scientists didn't believe that living things had any parts", "Cells are only visible when they are dividing"], why: "Most cells are far too small to see with the naked eye. The invention of the microscope made it possible to discover cells."},
+  {id: "c11", t: "theory", q: "Which scientist concluded that new cells are produced only from existing cells?", a: ["Rudolf Virchow", "Robert Hooke", "Theodor Schwann", "Anton van Leeuwenhoek"], why: "Virchow (1855) proposed that new cells come from the division of existing cells. Schleiden (plants) and Schwann (animals) concluded that living things are made of cells."},
+  {id: "c12", t: "theory", q: "Which microscope can be used to look at LIVING cells?", a: ["A light microscope", "A transmission electron microscope", "A scanning electron microscope", "Any electron microscope, because it magnifies more"], why: "Light microscopes use light and lenses, so living cells can be viewed. Electron microscopes need samples to be preserved and placed in a vacuum, so the cells are no longer alive."},
+  {id: "c13", t: "theory", q: "How does an electron microscope form an image?", a: ["It aims a beam of electrons at the specimen", "It passes visible light through glass lenses", "It adds dyes that glow under ultraviolet light", "It uses sound waves that bounce off the cell"], why: "Electron microscopes use beams of electrons instead of light, so they show much finer detail than light microscopes."},
+  {id: "c14", t: "theory", q: "Which microscope gives a 3-D image of the SURFACE of a cell?", a: ["Scanning electron microscope (SEM)", "Transmission electron microscope (TEM)", "Compound light microscope", "Dissecting hand lens"], why: "An SEM scans electrons across the surface and makes a 3-D-looking image. A TEM sends electrons through a thin slice to show the structures inside."},
+  {id: "c15", t: "theory", q: "Which microscope shows the structures INSIDE a cell by sending electrons through a very thin slice?", a: ["Transmission electron microscope (TEM)", "Scanning electron microscope (SEM)", "A compound light microscope at 1000×", "A dissecting microscope"], why: "A TEM shoots electrons THROUGH a thin slice, showing internal structures. An SEM shows the surface."},
+  {id: "c16", t: "theory", q: "Onion skin cells look clear and hard to see under a light microscope. What should you do?", a: ["Add a stain such as iodine to the slide", "Switch to a lower-power objective lens", "Add a drop of salt water to the onion skin", "Heat the slide so the cells turn darker"], why: "Stains like iodine or methylene blue color certain structures, like the nucleus and cell wall, so they stand out. Salt water would just make the cells lose water."},
+  {id: "c17", t: "theory", q: "Why do scientists add stains or fluorescent labels to cells?", a: ["To make certain structures stand out so they can be seen", "To kill the cells so they hold still for the picture", "To make the cells grow larger so they're easier to find under the lens", "To feed the cells so they stay alive on the slide"], why: "Many cell parts are nearly clear. Stains and fluorescent labels attach to certain structures, making them stand out."},
+
+  /* prokaryotes & eukaryotes */
+  {id: "p01", t: "types", q: "What is the main difference between prokaryotic and eukaryotic cells?", a: ["Prokaryotic cells have no nucleus; eukaryotic cells do", "Prokaryotic cells have no DNA; eukaryotic cells do", "Prokaryotic cells have no cell membrane; eukaryotic cells do", "Prokaryotic cells have no ribosomes; eukaryotic cells do"], why: "Prokaryotes have no nucleus (their DNA sits in the cytoplasm); eukaryotes keep their DNA inside a nucleus. Both have DNA, a cell membrane and ribosomes."},
+  {id: "p02", t: "types", q: "Where is the DNA in a prokaryotic cell?", a: ["In the cytoplasm", "Inside a nucleus", "Inside the mitochondria", "Attached to the outside of the cell wall"], why: "Prokaryotes have no nucleus, so their DNA (usually one circular chromosome) is in the cytoplasm."},
+  {id: "p03", t: "types", q: "The word prokaryote means 'before the nucleus.' Why does that name fit?", a: ["They have no nucleus and were the first cells on Earth", "They make their nucleus right before they divide", "They have a nucleus that forms before their other organelles", "They lose their nucleus before they reproduce"], why: "'Pro' means before and 'karyon' means kernel (nucleus). Prokaryotes have no nucleus and were the first cells; eukaryotes ('true nucleus') came later."},
+  {id: "p04", t: "types", q: "What do eukaryotic cells have that prokaryotic cells don't?", a: ["A nucleus and other membrane-bound organelles", "DNA, ribosomes and cytoplasm", "A cell membrane that controls what enters and leaves", "A cell wall made of cellulose"], why: "Eukaryotes have a nucleus plus organelles wrapped in membranes (mitochondria, ER, Golgi…). Every cell has DNA, ribosomes, cytoplasm and a cell membrane."},
+  {id: "p05", t: "types", q: "A cell keeps its DNA inside a nucleus and also has mitochondria. What kind of cell is it?", a: ["Eukaryotic", "Prokaryotic", "Bacterial", "It can't be told without seeing a cell wall"], why: "A nucleus and mitochondria are both found only in eukaryotic cells. A cell wall doesn't decide it: plants, fungi AND bacteria have walls."},
+  {id: "p06", t: "types", q: "Which organism is made of prokaryotic cells?", a: ["Bacteria such as E. coli", "An amoeba", "A mushroom growing on a log", "An oak tree"], why: "Bacteria are prokaryotes. Amoebas (protists), fungi like mushrooms, plants and animals are all eukaryotes."},
+  {id: "p07", t: "types", q: "Which group is made ONLY of eukaryotes?", a: ["Plants, animals, fungi and protists", "Bacteria, plants and animals", "Bacteria and archaea", "Bacteria, fungi, plants and all animals"], why: "Plants, animals, fungi and protists all have cells with a nucleus. Bacteria (and archaea) are prokaryotes."},
+  {id: "p08", t: "types", q: "Which type of cell were the first photosynthetic organisms?", a: ["Prokaryotes", "Eukaryotic plant cells", "Eukaryotic algae", "Animal cells"], why: "Prokaryotes were the first organisms on Earth, and the first photosynthetic organisms were prokaryotes (bacteria like cyanobacteria)."},
+  {id: "p09", t: "types", q: "What do ALL cells, prokaryotic and eukaryotic, have?", a: ["A cell membrane, cytoplasm, DNA and ribosomes", "A nucleus, cytoplasm, DNA and ribosomes", "A cell wall, DNA, ribosomes and mitochondria", "A cell membrane, nucleus and chloroplasts"], why: "Every cell has a cell membrane, cytoplasm, DNA (genetic material) and ribosomes. Only eukaryotes have a nucleus and mitochondria."},
+  {id: "p10", t: "types", q: "Which structure do bacteria and human cells BOTH have?", a: ["Ribosomes", "A nucleus", "Mitochondria", "Lysosomes"], why: "All cells need to make proteins, so all cells have ribosomes. Bacteria have no nucleus, mitochondria or lysosomes."},
+  {id: "p11", t: "types", q: "Which belongs in the middle (both) of a Venn diagram comparing prokaryotes and eukaryotes?", a: ["Have a cell membrane and DNA", "Have a nucleus that holds DNA", "Always made of many cells", "Have membrane-bound organelles"], why: "Both cell types have a cell membrane, DNA, cytoplasm and ribosomes, and both can be single-celled. Only eukaryotes have a nucleus and membrane-bound organelles."},
+  {id: "p12", t: "types", q: "How do prokaryotic cells usually compare to eukaryotic cells?", a: ["They are smaller and simpler", "They are larger and more complex", "They are larger but simpler", "They are the same size but have more organelles"], why: "Prokaryotes are generally much smaller and less complex. Eukaryotes are bigger and have many organelles."},
+  {id: "p13", t: "types", q: "Which cell is most likely a prokaryote?", a: ["A tiny cell about 1–5 micrometers long with no internal membranes", "A large cell, about 50 micrometers wide, with a nucleus and mitochondria", "A cell with a cell wall, chloroplasts and a nucleus", "A cell with lysosomes, centrioles and a nucleus"], why: "Prokaryotes are tiny and have no nucleus or other membrane-bound organelles inside."},
+  {id: "p14", t: "types", q: "Which is true about single-celled and multicellular organisms?", a: ["Only eukaryotes can be multicellular", "Only prokaryotes can be multicellular", "Both can form multicellular organisms", "Neither can be multicellular"], why: "Prokaryotes are only single-celled. Eukaryotes can be single-celled (amoeba, yeast) or multicellular (plants, animals, fungi)."},
+  {id: "p15", t: "types", q: "Eukaryotic cells can be specialized. What does that mean?", a: ["In a multicellular organism, different cells take on different jobs", "Each cell in the body does every job on its own, like a separate organism", "The cells can change into prokaryotic cells when needed", "The cells have no organelles, so they can do any job"], why: "In multicellular organisms, eukaryotic cells specialize: nerve cells carry signals, muscle cells contract, red blood cells carry oxygen."},
+  {id: "p16", t: "types", q: "Which structures does a bacterium have?", a: ["Cell wall, cell membrane, ribosomes and DNA", "Nucleus, cell membrane, ribosomes and DNA", "Cell wall, mitochondria, ribosomes and DNA", "Cell membrane, chloroplasts, nucleus and DNA"], why: "Bacteria have a cell wall, a cell membrane, ribosomes and DNA in the cytoplasm, but no nucleus, mitochondria or chloroplasts."},
+  {id: "p17", t: "types", q: "Which is true of a prokaryotic cell such as a bacterium?", a: ["It has a cell wall but no nucleus or mitochondria", "It has a nucleus but no cell wall", "It has mitochondria for energy but no ribosomes for proteins", "It has no cell wall, nucleus or ribosomes"], why: "Prokaryotes have a cell wall and ribosomes but no nucleus and no membrane-bound organelles like mitochondria."},
+  {id: "p18", t: "types", q: "A cell has ribosomes and a cell wall but no nucleus, mitochondria or chloroplasts. What is it?", a: ["A bacterium (prokaryote)", "A plant cell from a root, where there's no light", "An animal cell", "A fungus cell"], why: "No nucleus means prokaryote. A root cell has no chloroplasts, but it still has a nucleus and mitochondria."},
+  {id: "p19", t: "types", fig: "bact", q: "Look at structure C. What kind of cell is this, and how can you tell?", a: ["Prokaryote: its DNA (C) is not inside a nucleus", "Eukaryote: its DNA (C) is inside a nucleus", "Prokaryote, because it has ribosomes (D) in its cytoplasm", "Eukaryote: it has a cell wall (A)"], why: "C is the DNA, loose in the cytoplasm with no nucleus around it, so this is a prokaryote (a bacterium). Ribosomes and cell walls are found in both kinds of cells."},
+  {id: "p20", t: "types", fig: "bact", q: "What are structures A and B?", a: ["A = cell wall, B = cell membrane", "A = cell membrane, B = cell wall", "A = nuclear envelope, B = cell membrane", "A = cell wall, B = nuclear envelope"], why: "The stiff cell wall (A) is on the outside; the cell membrane (B) is just inside it. Prokaryotes have no nuclear envelope."},
+  {id: "p21", t: "types", fig: "bact", q: "What do the dots labeled D do?", a: ["Make proteins", "Store water and salts", "Release energy from food (ATP)", "Break down old cell parts"], why: "D are ribosomes, which make proteins. Prokaryotes have ribosomes but no mitochondria, vacuoles or lysosomes."},
+
+  /* organelles */
+  {id: "o01", t: "parts", q: "Which organelle stores and protects the cell's DNA?", a: ["Nucleus", "Nucleolus", "Ribosome", "Golgi apparatus"], why: "The nucleus holds the DNA (genetic information) and controls the cell's activities. The nucleolus, inside it, makes ribosomes."},
+  {id: "o02", t: "parts", q: "Why is the nucleus called the control center of the cell?", a: ["Its DNA holds the instructions for making the cell's proteins", "It makes all of the cell's energy in the form of ATP", "It controls which molecules may enter and leave through the cell membrane", "It builds the cell's proteins on its outer surface"], why: "The DNA in the nucleus is the coded instructions for making proteins, which run everything the cell does."},
+  {id: "o03", t: "parts", q: "The instructions for making proteins are coded in ___, which is found in the ___.", a: ["DNA; nucleus", "DNA; ribosomes", "Proteins; Golgi apparatus", "ATP; mitochondria"], why: "The coded instructions are in DNA, kept in the nucleus. Ribosomes READ copies of those instructions to build proteins."},
+  {id: "o04", t: "parts", q: "What does the nucleolus do?", a: ["Makes (assembles) ribosomes", "Stores the cell's water and salts", "Packages proteins into vesicles", "Controls what enters the nucleus"], why: "The nucleolus is a dense region inside the nucleus where ribosomes are put together. The nuclear envelope controls what enters and leaves the nucleus."},
+  {id: "o05", t: "parts", q: "What surrounds the nucleus and has pores that let materials in and out?", a: ["Nuclear envelope", "Cell wall", "Cell membrane", "Cytoskeleton"], why: "The nuclear envelope is a double membrane with nuclear pores. Messages copied from DNA leave through the pores."},
+  {id: "o06", t: "parts", q: "Which organelle makes proteins?", a: ["Ribosome", "Lysosome", "Golgi apparatus", "Smooth ER"], why: "Ribosomes build proteins by following coded instructions from DNA. The Golgi modifies and packages them, and lysosomes break things down."},
+  {id: "o07", t: "parts", q: "Ribosomes are found in which cells?", a: ["Every cell: prokaryotes, plants and animals", "Only animal cells", "Only eukaryotic cells", "Only cells that have a nucleus and rough ER"], why: "Every cell makes proteins, so every cell has ribosomes, including bacteria."},
+  {id: "o08", t: "parts", q: "What makes rough ER 'rough'?", a: ["Ribosomes attached to its surface", "Folds that pack in more surface area", "Tiny pores like those in the nuclear envelope", "Bits of DNA stuck to its outer membrane"], why: "Rough ER is covered in ribosomes, which make it look bumpy. Smooth ER has no ribosomes."},
+  {id: "o09", t: "parts", q: "What is the job of the rough endoplasmic reticulum?", a: ["Make proteins and send them toward the Golgi", "Make lipids for membranes and break down drugs and toxins", "Turn sugar into ATP the cell can use", "Break down worn-out organelles"], why: "Proteins made by ribosomes on the rough ER are modified inside it and sent, in vesicles, to the Golgi. The smooth ER makes lipids and breaks down toxins."},
+  {id: "o10", t: "parts", q: "What does smooth ER do?", a: ["Makes lipids and breaks down toxins", "Makes proteins on the ribosomes attached to its surface", "Packages proteins into vesicles to ship out of the cell", "Captures energy from sunlight to make glucose"], why: "Smooth ER has no ribosomes. It makes lipids (like the ones in membranes) and breaks down drugs and toxins."},
+  {id: "o11", t: "parts", q: "Liver cells break down alcohol and other toxins. Which organelle would they have a lot of?", a: ["Smooth ER", "Chloroplasts", "Central vacuoles", "Cell walls"], why: "Smooth ER breaks down drugs and toxins, so detox cells like liver cells have a lot of it."},
+  {id: "o12", t: "parts", q: "Which organelle modifies, sorts and packages proteins for storage or for release from the cell?", a: ["Golgi apparatus", "Rough ER", "Nucleolus", "Lysosome"], why: "The Golgi apparatus works like a post office: it modifies, sorts and packages proteins from the ER into vesicles."},
+  {id: "o13", t: "parts", q: "What happens to a protein right after it leaves the Golgi apparatus?", a: ["It is packed in a vesicle and sent to where it's needed", "It goes back into the nucleus so it can be stored with the DNA", "It is taken apart by the nucleolus", "It is turned into ATP by the mitochondria"], why: "The Golgi ships finished proteins out in vesicles, to other parts of the cell or to the cell membrane for release."},
+  {id: "o14", t: "parts", q: "What do vesicles do?", a: ["Carry materials between parts of the cell", "Store most of a plant cell's water", "Make proteins from the instructions in DNA", "Give the cell its shape"], why: "Vesicles are small membrane sacs that carry materials, like proteins from the ER to the Golgi and from the Golgi to the cell membrane."},
+  {id: "o15", t: "parts", q: "A small sac pinches off the Golgi, moves to the cell membrane, fuses with it and releases proteins outside the cell. What is the sac?", a: ["A vesicle", "A lysosome", "A ribosome", "A nucleolus"], why: "That's a vesicle doing exocytosis: it fuses with the membrane and dumps its contents outside."},
+  {id: "o16", t: "parts", q: "What does a vacuole do?", a: ["Stores materials like water, salts, proteins and carbohydrates", "Uses enzymes to break down food particles, invaders and old organelles", "Makes lipids and breaks down toxins", "Converts the energy in food into ATP"], why: "Vacuoles are storage sacs for water, salts, proteins and carbohydrates. Lysosomes are the ones that break things down."},
+  {id: "o17", t: "parts", q: "Why can a plant stand upright when its cells are full of water?", a: ["Full central vacuoles push out against the cell walls", "Its chloroplasts make sugar that hardens the cell walls", "Its cytoskeleton is much stiffer than an animal cell's", "Water makes its cell membranes thicker and harder"], why: "Water in the central vacuole pushes on the cell wall (turgor pressure), keeping the cells firm. When a plant loses water, the vacuoles shrink and the plant wilts."},
+  {id: "o18", t: "parts", q: "Which organelle uses enzymes to break down old organelles, food and invaders like bacteria?", a: ["Lysosome", "Vacuole", "Golgi apparatus", "Nucleolus"], why: "Lysosomes are the cell's cleanup crew: their enzymes break down lipids, carbohydrates and proteins, old organelles and invaders."},
+  {id: "o19", t: "parts", q: "A cell's lysosomes stop working. What would most likely happen?", a: ["Worn-out parts and waste would build up inside the cell", "The cell could no longer make any proteins", "The cell could no longer control which molecules enter and leave it", "The cell's DNA would be left unprotected"], why: "Without lysosomes, nothing breaks down old organelles and waste, so they pile up. (Several human diseases happen exactly this way.)"},
+  {id: "o20", t: "parts", q: "What does the cytoskeleton do?", a: ["Supports the cell's shape and helps it move", "Makes the proteins the cell needs", "Controls what enters and leaves", "Stores the cell's genetic information in long fibers"], why: "The cytoskeleton is a network of protein fibers (microfilaments and microtubules) that keeps the cell's shape and helps the cell and its parts move."},
+  {id: "o21", t: "parts", q: "Which structure is a network of protein fibers that helps a cell keep its shape?", a: ["Cytoskeleton", "Cell wall", "Endoplasmic reticulum", "Cell membrane"], why: "The cytoskeleton is made of protein fibers inside the cell. A cell wall also supports some cells, but it's a stiff outer layer, not a network of protein fibers."},
+  {id: "o22", t: "parts", q: "Centrioles are found in animal cells. What do they help with?", a: ["Organizing cell division", "Making the cell's ATP", "Storing water and salts", "Packaging proteins"], why: "Centrioles help organize cell division in animal cells. Plant cells don't have them."},
+  {id: "o23", t: "parts", q: "Which organelle converts the chemical energy in food (glucose) into ATP the cell can use?", a: ["Mitochondrion", "Chloroplast", "Ribosome", "Nucleus"], why: "Mitochondria release the energy in food (glucose) and store it as ATP, the cell's usable energy. Chloroplasts use sunlight to MAKE glucose."},
+  {id: "o24", t: "parts", q: "What is ATP?", a: ["The cell's usable form of energy", "The sugar that plants make in chloroplasts", "A protein that carries water across membranes", "The genetic code stored in the nucleus"], why: "ATP is the energy 'currency' the cell spends to do work, like active transport. Mitochondria make it from glucose."},
+  {id: "o25", t: "parts", q: "Which cells would have the MOST mitochondria?", a: ["Heart muscle cells", "Skin cells", "Fat storage cells", "Red blood cells"], why: "Heart muscle cells work nonstop and need a lot of ATP, so they are packed with mitochondria. Mature red blood cells have none."},
+  {id: "o26", t: "parts", q: "What do chloroplasts do?", a: ["Capture energy from sunlight to make glucose", "Turn glucose into ATP so the plant cell can use the energy", "Store water to keep the plant firm", "Give the plant cell its green cell wall"], why: "Chloroplasts do photosynthesis: they capture sunlight energy and use it to make glucose (food). Mitochondria then turn glucose into ATP."},
+  {id: "o27", t: "parts", q: "Which cells have chloroplasts?", a: ["Plant cells (and algae), but not animal cells", "Animal cells, but not plant cells", "Both plant and animal cells", "Every cell, including bacteria, since all cells need energy"], why: "Chloroplasts are in plant and algae cells. Animal cells get energy from food instead."},
+  {id: "o28", t: "parts", q: "What does the cell wall do?", a: ["Supports and protects the cell", "Controls what enters and leaves the cell", "Makes proteins for the cell", "Turns food into usable energy"], why: "The cell wall is a strong layer outside the membrane that gives support, structure and protection. Water passes through it easily; the MEMBRANE controls what enters and leaves."},
+  {id: "o29", t: "parts", q: "Which cells have a cell wall?", a: ["Plant cells, fungi and most bacteria", "Only plant cells", "Animal and plant cells, but no bacteria", "Only animal cells"], why: "Plants, fungi and most bacteria have cell walls. Animal cells don't."},
+  {id: "o30", t: "parts", q: "What is the cytoplasm?", a: ["Everything inside the cell membrane except the nucleus", "The liquid inside the nucleus", "The thin, flexible layer that surrounds and protects the cell", "The stored water inside a vacuole"], why: "Cytoplasm is the jelly-like fluid and everything in it between the cell membrane and the nucleus. In prokaryotes, the DNA is in the cytoplasm."},
+  {id: "o31", t: "parts", q: "Where in a cell are the organelles found?", a: ["In the cytoplasm", "In the nucleus", "In the cell wall", "In the nucleolus"], why: "Organelles sit in the cytoplasm, the fluid that fills the cell around the nucleus."},
+  {id: "o32", t: "parts", q: "Which order shows the path of a protein that will be released from the cell?", a: ["Ribosome on rough ER → Golgi apparatus → vesicle → cell membrane", "Golgi apparatus → ribosome → rough ER → vesicle → cell membrane", "Vesicle → rough ER → Golgi apparatus → ribosome → cell membrane", "Nucleus → lysosome → Golgi apparatus → vesicle → cell membrane"], why: "Ribosomes on the rough ER build the protein → the Golgi modifies and packages it → a vesicle carries it → the vesicle fuses with the cell membrane (exocytosis)."},
+  {id: "o33", t: "parts", q: "A pancreas cell makes digestive enzymes (proteins) that leave the cell. Which organelles does it need lots of?", a: ["Ribosomes, rough ER and Golgi apparatus", "Chloroplasts, vacuoles and cell wall", "Lysosomes, centrioles and a stiff cytoskeleton", "Smooth ER, vacuoles and nucleolus"], why: "Making proteins to export takes ribosomes (build), rough ER (modify), Golgi (package) and vesicles (ship)."},
+  {id: "o34", t: "parts", q: "The instructions for an enzyme are in the nucleus, but the enzyme is built somewhere else. Where?", a: ["On ribosomes", "In the nucleolus", "In the Golgi apparatus", "In the lysosomes"], why: "A copy of the instructions leaves the nucleus, and ribosomes (many of them on the rough ER) build the protein."},
+  {id: "o35", t: "parts", q: "White blood cells swallow and destroy bacteria. Which organelle would they have many of?", a: ["Lysosomes", "Chloroplasts", "Centrioles", "Vacuoles for storing water"], why: "Lysosomes' enzymes digest the bacteria the white blood cell takes in."},
+  {id: "o36", t: "parts", q: "Which cell would have the most chloroplasts?", a: ["A leaf cell", "A root cell", "A human muscle cell", "A bacterium"], why: "Leaf cells get the most sunlight and do most of the photosynthesis. Root cells are underground and have few or no chloroplasts."},
+  {id: "o37", t: "parts", q: "Liver cells make bile and other enzymes. Which organelles are most important for MAKING these enzymes?", a: ["Ribosomes and rough ER", "Chloroplasts and cell wall", "Centrioles and cytoskeleton", "Lysosomes and vacuoles"], why: "Enzymes are proteins, so they are made by ribosomes, many of them on the rough ER."},
+  {id: "o38", t: "parts", q: "Sperm cells swim a long way using a tail. Which organelle would be packed near the tail?", a: ["Mitochondria", "Chloroplasts", "Vacuoles", "Golgi apparatus"], why: "Swimming takes a lot of energy, so mitochondria crowd around the tail to supply ATP."},
+  {id: "o39", t: "parts", fig: "animal", q: "In the animal cell, what is structure A?", a: ["Nucleus: holds the DNA", "Vacuole: stores water and food", "Lysosome: breaks down old cell parts", "Mitochondrion: makes ATP from food"], why: "A is the nucleus, the large round structure that holds the cell's DNA. Its double membrane (nuclear envelope) has pores."},
+  {id: "o40", t: "parts", fig: "animal", q: "In the animal cell, what is structure B?", a: ["Nucleolus: makes ribosomes", "Nucleus: holds the DNA", "Ribosome: makes proteins", "Lysosome: digests old organelles"], why: "B is the nucleolus, the dark spot inside the nucleus where ribosomes are made."},
+  {id: "o41", t: "parts", fig: "animal", q: "In the animal cell, what is structure C?", a: ["Rough ER: has ribosomes that make proteins", "Smooth ER: makes lipids and breaks down toxins", "Golgi apparatus: packages proteins", "Nuclear envelope: protects the DNA"], why: "C is rough ER: folded membranes next to the nucleus, dotted with ribosomes."},
+  {id: "o42", t: "parts", fig: "animal", q: "In the animal cell, what is structure D?", a: ["Golgi apparatus: sorts and packages proteins", "Rough ER: makes proteins on ribosomes", "Mitochondrion: converts the energy in food into ATP", "Smooth ER: makes lipids"], why: "D is the Golgi apparatus: a stack of flattened, curved sacs with vesicles budding off."},
+  {id: "o43", t: "parts", fig: "animal", q: "In the animal cell, what is structure E?", a: ["Mitochondrion: converts food energy into ATP", "Chloroplast: uses sunlight energy to make glucose", "Lysosome: breaks down invaders", "Golgi apparatus: packages proteins"], why: "E is a mitochondrion, with folded inner membranes. Animal cells have no chloroplasts."},
+  {id: "o44", t: "parts", fig: "animal", q: "In the animal cell, what is structure F?", a: ["Lysosome: breaks down old organelles and invaders", "Vesicle: carries proteins from the Golgi to the membrane", "Ribosome: makes proteins", "Vacuole: stores water"], why: "F is a lysosome, a small sac full of digestive enzymes."},
+  {id: "o45", t: "parts", fig: "animal", q: "In the animal cell, what is structure H?", a: ["Smooth ER: makes lipids, breaks down toxins", "Rough ER: makes proteins", "Cytoskeleton: protein fibers that hold the cell's shape", "Golgi apparatus: ships proteins"], why: "H is smooth ER: tube-shaped membranes with no ribosomes on them."},
+  {id: "o46", t: "parts", fig: "animal", q: "In the animal cell, what is structure I?", a: ["Centrioles: help organize cell division", "Ribosomes: make proteins", "Mitochondria: make ATP", "Vesicles: carry materials to and from the cell membrane"], why: "I is a pair of centrioles, set at right angles to each other. They help with cell division and are found in animal cells."},
+  {id: "o47", t: "parts", fig: "animal", q: "In the animal cell, what is structure G?", a: ["Cell membrane: controls what enters and leaves", "Cell wall: a stiff outer layer that supports and protects the cell", "Nuclear envelope: surrounds the DNA", "Cytoplasm: fluid that fills the cell"], why: "G is the cell membrane, the outer boundary of an animal cell. Animal cells have no cell wall."},
+  {id: "o48", t: "parts", fig: "animal", q: "In the animal cell, what are the small sacs labeled J?", a: ["Vesicles: carry materials around the cell", "Ribosomes: make proteins", "Lysosomes: use enzymes to digest invaders and worn-out parts", "Nucleoli: make ribosomes"], why: "J are vesicles budding off the Golgi apparatus to carry proteins where they're needed."}
+);
+MC.push(
+  /* plant vs animal cells */
+  {id: "v01", t: "pva", q: "Which structures are found in plant cells but NOT in animal cells?", a: ["Cell wall, chloroplasts and a large central vacuole", "Mitochondria, a nucleus and a cell membrane around everything", "Ribosomes, Golgi apparatus and vesicles", "Centrioles, lysosomes and cytoskeleton"], why: "Plant cells have a cell wall, chloroplasts and one large central vacuole. Both cell types have a nucleus, mitochondria, ribosomes, Golgi and a cell membrane."},
+  {id: "v02", t: "pva", q: "A cell has chloroplasts. What else would you expect it to have?", a: ["A cell wall", "Centrioles", "No nucleus", "No mitochondria"], why: "Cells with chloroplasts are plant (or algae) cells, which have a cell wall. They still have mitochondria, because plants need ATP too."},
+  {id: "v03", t: "pva", q: "Do plant cells have mitochondria?", a: ["Yes, they have mitochondria and chloroplasts", "No, chloroplasts make all of a plant cell's energy", "Only in root cells, which can't get sunlight", "No, only animal cells break down food for energy"], why: "Chloroplasts MAKE glucose, but plant cells still need mitochondria to turn that glucose into ATP."},
+  {id: "v04", t: "pva", q: "Which structure is found in animal cells but NOT in plant cells?", a: ["Centrioles", "Mitochondria", "Golgi apparatus", "Ribosomes"], why: "Centrioles (which help organize cell division) are in animal cells but not plant cells. The other three are in both."},
+  {id: "v05", t: "pva", q: "A cell has centrioles and no cell wall. What kind of cell is it?", a: ["Animal cell", "Plant cell", "Bacterium", "Fungus cell"], why: "Centrioles + no cell wall = animal cell. Plants, fungi and bacteria all have cell walls."},
+  {id: "v06", t: "pva", q: "How do vacuoles in plant and animal cells differ?", a: ["Plant cells have one large central vacuole", "Animal cells have one large central vacuole", "Only animal cells have vacuoles", "Plant vacuoles are small, so they don't hold water"], why: "A plant cell has one large central vacuole that stores water and presses on the wall. Animal cells have small vacuoles, or none."},
+  {id: "v07", t: "pva", q: "Why do plant cells usually look like boxes while animal cells are rounder or irregular?", a: ["Plant cells have a stiff cell wall", "Plant cells have chloroplasts", "Animal cells have no cytoskeleton", "Animal cells have a cell wall that is flexible"], why: "The stiff cell wall gives plant cells a fixed, box-like shape. Animal cells only have a flexible membrane (shaped by the cytoskeleton)."},
+  {id: "v08", t: "pva", q: "A cell has a nucleus, mitochondria, a cell wall and chloroplasts. What is it?", a: ["Plant cell", "Animal cell", "Bacterium", "Fungus cell"], why: "Chloroplasts + cell wall + nucleus = plant cell. Fungi have walls but no chloroplasts, and bacteria have no nucleus."},
+  {id: "v09", t: "pva", q: "A cell has a cell membrane, ribosomes and DNA, but no nucleus. What is it?", a: ["Prokaryote (bacterium)", "Plant cell", "Animal cell", "Fungus cell"], why: "No nucleus means it's a prokaryote. Plant, animal and fungus cells are eukaryotes with a nucleus."},
+  {id: "v10", t: "pva", q: "A cell has a nucleus, mitochondria and lysosomes, but no cell wall or chloroplasts. What is it?", a: ["Animal cell", "Plant cell", "Bacterium", "Plant root cell"], why: "No wall rules out plants and bacteria. A root cell has no chloroplasts, but it still has a cell wall."},
+  {id: "v11", t: "pva", fig: "plant", q: "In the plant cell, what is structure A?", a: ["Cell wall: supports and protects the cell", "Cell membrane: controls what enters and leaves", "Central vacuole: stores water", "Chloroplast: makes glucose"], why: "A is the cell wall, the thick outer layer. The cell membrane is the thin layer just inside it."},
+  {id: "v12", t: "pva", fig: "plant", q: "In the plant cell, what is structure C?", a: ["Central vacuole: stores water and keeps the cell firm", "Nucleus: holds the cell's DNA", "Cytoplasm: the jelly-like fluid that surrounds the organelles", "Golgi apparatus: packages proteins"], why: "C is the large central vacuole. When it's full of water it presses on the wall and keeps the cell firm."},
+  {id: "v13", t: "pva", fig: "plant", q: "In the plant cell, what are the green structures labeled D?", a: ["Chloroplasts: use sunlight to make glucose", "Mitochondria: break down glucose to make ATP for the cell", "Vacuoles: store water", "Nucleoli: make ribosomes"], why: "D are chloroplasts, the green organelles with stacks inside where photosynthesis happens."},
+  {id: "v14", t: "pva", fig: "plant", q: "In the plant cell, what is structure B?", a: ["Cell membrane: controls what enters and leaves", "Cell wall: a stiff outer layer that supports and protects the cell", "Nuclear envelope: surrounds the DNA", "Cytoskeleton: gives the cell its shape"], why: "B is the cell membrane, pressed up against the inside of the cell wall (A)."},
+  {id: "v15", t: "pva", fig: "plant", q: "In the plant cell, what is structure F?", a: ["Mitochondrion: makes ATP from food", "Chloroplast: makes glucose from sunlight", "Lysosome: breaks down old parts", "Ribosome: makes proteins"], why: "F is a mitochondrion (folded inner membrane, no green stacks). Plant cells have mitochondria AND chloroplasts."},
+  {id: "v16", t: "pva", fig: "plant", q: "Which TWO labeled structures does this plant cell have that an animal cell would not?", a: ["A (cell wall) and D (chloroplast)", "B (cell membrane) and E (nucleus)", "E (nucleus) and F (mitochondrion)", "B (cell membrane) and F (mitochondrion)"], why: "Animal cells also have a cell membrane, a nucleus and mitochondria. Only plants have a cell wall and chloroplasts."},
+  {id: "v17", t: "pva", q: "Which structures do plant AND animal cells both have?", a: ["Nucleus, mitochondria, ribosomes and cell membrane", "Cell wall, chloroplasts and centrioles", "Chloroplasts, mitochondria and cell wall", "Centrioles, a cell wall and one large central vacuole"], why: "Both are eukaryotic cells with a nucleus, mitochondria, ribosomes, ER, Golgi and a cell membrane."},
+  {id: "v18", t: "pva", q: "Which organelle would you find in a plant cell, an animal cell AND a bacterium?", a: ["Ribosomes", "Mitochondria", "Chloroplasts", "Golgi apparatus"], why: "All cells make proteins, so all cells have ribosomes. Bacteria have no membrane-bound organelles like mitochondria or Golgi."},
+
+  /* the cell membrane */
+  {id: "m01", t: "mem", q: "What is the main job of the cell membrane?", a: ["To control what enters and leaves the cell", "To give a plant cell its stiff, box-like shape and support", "To store the cell's genetic information", "To make proteins for the cell"], why: "The cell membrane controls what enters and leaves the cell and protects and supports it. The cell WALL gives plants their stiff shape."},
+  {id: "m02", t: "mem", q: "The cell membrane is often compared to a gate with a guard. Why?", a: ["It decides what gets into and out of the cell", "It attacks and destroys invading bacteria", "It holds the cell's DNA safely inside", "It stops every single molecule from getting into the cell"], why: "Like a guarded gate, the membrane lets some things through and keeps others out (selectively permeable)."},
+  {id: "m03", t: "mem", q: "Which cells have a cell membrane?", a: ["All cells", "Only animal cells", "Only eukaryotic cells", "Only cells without a cell wall"], why: "Every cell, from bacteria to plant cells, has a cell membrane. In plants and bacteria the cell wall is outside the membrane."},
+  {id: "m04", t: "mem", q: "What is the cell membrane mainly made of?", a: ["A phospholipid bilayer", "A layer of cellulose", "A single layer of proteins", "A double layer of DNA"], why: "The membrane is a double layer (bilayer) of phospholipids with proteins set in it. Cellulose makes up plant cell walls."},
+  {id: "m05", t: "mem", q: "Why is the cell membrane called a 'bilayer'?", a: ["It is made of two layers of phospholipids", "It has two kinds of proteins", "It surrounds both the cell and the nucleus", "It has a cell wall on one side"], why: "'Bi' means two: the membrane is two layers of phospholipids, tails facing in."},
+  {id: "m06", t: "mem", q: "In the phospholipid bilayer, which way do the heads face?", a: ["Out toward the water on both sides", "Into the middle of the membrane", "Toward each other, away from water", "Only toward the inside of the cell"], why: "The phosphate heads are hydrophilic ('water-loving'), so they face the watery outside and the watery cytoplasm. The hydrophobic ('water-fearing') tails point inward."},
+  {id: "m07", t: "mem", q: "The tails of a phospholipid are hydrophobic. What does that mean?", a: ["They avoid water", "They attract water", "They carry water through the membrane", "They are made of protein"], why: "Hydro = water, phobic = fearing. The fatty acid tails repel water, so they hide in the middle of the bilayer."},
+  {id: "m08", t: "mem", q: "Why are the fatty acid tails found in the middle of the membrane?", a: ["They repel water, so they hide away from it", "They attract water, so they pull toward it", "They are heavier than the heads, so they sink to the middle", "They hold the membrane proteins in place"], why: "Both sides of the membrane are watery. The water-fearing tails end up in the middle, shielded by the water-loving heads."},
+  {id: "m09", t: "mem", q: "Why is the structure of the membrane called a 'fluid mosaic'?", a: ["Its parts move around, and it's made of many different pieces", "It's a liquid that flows freely around the whole cell like water", "It is made only of water and salt", "It is made of colored tiles of protein"], why: "Fluid: the phospholipids and proteins can drift sideways. Mosaic: it's a patchwork of phospholipids, proteins and other molecules."},
+  {id: "m10", t: "mem", q: "In the fluid mosaic model, which parts make up the 'mosaic'?", a: ["Proteins and other molecules set in the phospholipid bilayer", "Ribosomes and DNA stuck to the membrane", "Cellulose fibers woven together like the strands of a basket", "Water molecules lined up in rows"], why: "Proteins (channels, pumps, receptors) and other molecules are scattered through the bilayer like tiles in a mosaic."},
+  {id: "m11", t: "mem", q: "What does selectively permeable mean?", a: ["Some substances can cross the membrane, but others can't", "Every substance can cross the membrane freely, at any time", "No substance can cross the membrane", "Only water can cross the membrane"], why: "A selectively permeable membrane lets some things through (like water and oxygen) and keeps others out or controls them."},
+  {id: "m12", t: "mem", q: "Which molecules can pass straight through the lipid bilayer most easily?", a: ["Small, nonpolar molecules like oxygen and carbon dioxide", "Large molecules like starch and proteins that the cell needs", "Charged ions like sodium and chloride", "Large sugars like glucose"], why: "Small, nonpolar molecules slip between the phospholipids. Ions, glucose and big molecules need help from proteins or vesicles."},
+  {id: "m13", t: "mem", q: "Why can't glucose diffuse straight through the phospholipid bilayer?", a: ["It's too big and polar, so it needs a transport protein", "It's too small to be noticed by the membrane", "It has no charge, so it bounces off", "It is only made inside the cell, so it never needs to cross"], why: "Large and polar or charged molecules (glucose, ions) can't get through the water-fearing middle of the bilayer, so channel or carrier proteins move them across."},
+  {id: "m14", t: "mem", q: "Why does the cell membrane need transport proteins?", a: ["Big or charged molecules can't get through the bilayer alone", "To carry materials from one organelle to another inside the cell", "To stop water from ever crossing the membrane", "To make the membrane stiff like a cell wall"], why: "Transport proteins (channels and carriers) move molecules ACROSS the membrane that couldn't cross the lipid bilayer by themselves. Moving things around inside the cell is the job of vesicles and the cytoskeleton."},
+  {id: "m15", t: "mem", q: "What is an aquaporin?", a: ["A channel protein that lets water cross the membrane quickly", "A pump that uses energy from ATP to push salt ions out of the cell", "A vacuole that stores extra water", "A phospholipid with two water-loving heads"], why: "Aqua = water. Aquaporins are channel proteins that let lots of water cross quickly during osmosis."},
+  {id: "m16", t: "mem", q: "Some membrane proteins are receptors. What do they do?", a: ["Pick up chemical signals from other cells", "Carry water molecules across the membrane", "Make the phospholipids for the bilayer", "Hold the DNA in place"], why: "Receptors bind to chemical signals (like hormones) from other cells, which is how cells communicate."},
+  {id: "m18", t: "mem", fig: "mem", q: "What is the part labeled A, and how does it act around water?", a: ["Phosphate head: hydrophilic (attracted to water)", "Fatty acid tail: hydrophobic (repels water)", "Phosphate head: hydrophobic (repels water)", "Channel protein: lets water and ions through the membrane"], why: "A is a phosphate head. Heads are hydrophilic, which is why they face the water outside and inside the cell."},
+  {id: "m19", t: "mem", fig: "mem", q: "What is the part labeled B?", a: ["Fatty acid tails, which are hydrophobic", "Phosphate heads, which are hydrophilic", "Channel protein, which moves molecules", "Cytoplasm, the jelly-like fluid inside the cell"], why: "B points to the tails in the middle of the bilayer. They're hydrophobic, so they stay away from water."},
+  {id: "m20", t: "mem", fig: "mem", q: "What does the structure labeled C do?", a: ["Helps molecules that can't cross the bilayer get through", "Stores energy for the cell as ATP", "Holds the two layers together with DNA", "Makes new phospholipids whenever the membrane is damaged"], why: "C is a channel (transport) protein that spans the membrane. It gives ions and polar molecules a path across."},
+  {id: "m21", t: "mem", q: "How are the cell wall and cell membrane different?", a: ["The membrane controls what enters; the wall gives support", "The wall controls what enters; the membrane gives support", "Only the wall is selectively permeable", "Animal cells have a wall but no membrane"], why: "The cell wall is a stiff support layer that most small molecules pass through easily. The membrane is selectively permeable and controls traffic."},
+  {id: "m22", t: "mem", q: "In a plant cell, which is the outermost layer?", a: ["Cell wall", "Cell membrane", "Nuclear envelope", "Central vacuole"], why: "In plants (and bacteria) the cell wall is outside the cell membrane."},
+
+  /* cell transport */
+  {id: "x01", t: "trans", q: "What is a solute?", a: ["A substance dissolved in a liquid, like salt in water", "The liquid that does the dissolving, usually water in cells", "A mixture of water and dissolved substances", "The amount of water in a cell"], why: "A solute (salt, sugar) is what gets dissolved. The solvent (water) does the dissolving, and together they make a solution."},
+  {id: "x02", t: "trans", q: "What is concentration?", a: ["The amount of solute in a certain amount of solution", "The speed at which molecules move", "The total amount of water held in a container or cell", "The size of the molecules in a solution"], why: "Concentration = how much solute is packed into a given amount of solution, like 10% salt."},
+  {id: "x03", t: "trans", q: "Salt water is made of salt dissolved in water. What is the salt water as a whole called?", a: ["A solution", "A solute", "A solvent", "A concentration gradient"], why: "Solute (salt) + solvent (water) = solution (salt water)."},
+  {id: "x04", t: "trans", q: "What is a concentration gradient?", a: ["A difference in concentration from one area to another", "A membrane that only lets water through", "A protein that pumps molecules", "The point where the concentrations on both sides become equal"], why: "A gradient is a difference in concentration. Molecules naturally move 'down' it, from high to low."},
+  {id: "x05", t: "trans", q: "Molecules moving 'down' their concentration gradient move from where to where?", a: ["From high concentration to low concentration", "From low concentration to high concentration", "From the bottom of the cell to the top", "Back and forth with no overall direction"], why: "Down the gradient = high to low. Going 'up' or 'against' it (low to high) takes energy."},
+  {id: "x06", t: "trans", q: "What is diffusion?", a: ["Movement of molecules from high to low concentration", "Movement of molecules from low to high concentration", "Movement of water only across a membrane", "Movement of large particles into the cell in vesicles"], why: "Diffusion is molecules spreading from where they're crowded (high) to where they're not (low), with no energy needed."},
+  {id: "x07", t: "trans", q: "A drop of food coloring is added to a cup of still water. An hour later the whole cup is evenly colored. What happened?", a: ["Diffusion: the dye spread from high to low concentration", "Osmosis: the water moved toward the dye", "Active transport: the dye used energy to spread through the cup", "Endocytosis: the water took in the dye"], why: "The dye molecules spread out from high to low concentration until they were even: diffusion. No membrane, so it isn't osmosis."},
+  {id: "x08", t: "trans", q: "Does diffusion need energy from the cell?", a: ["No, it happens on its own", "Yes, every time, it uses ATP", "Only when molecules cross a membrane", "Only when the molecules are large"], why: "Molecules are always moving, so they spread from high to low by themselves. Diffusion is passive."},
+  {id: "x09", t: "trans", q: "What happens when molecules reach equilibrium?", a: ["They keep moving, but evenly in both directions", "They stop moving completely", "They all gather on one side of the container", "They start moving from low to high concentration"], why: "At equilibrium the concentration is the same everywhere. Molecules still move, but just as many go each way, so nothing changes overall."},
+  {id: "x10", t: "trans", q: "Both sides of a membrane have 10% salt, and salt can cross. What happens next?", a: ["Salt keeps crossing both ways at the same rate", "All salt stops moving", "Salt moves to the left side only", "Water rushes in to dilute the salt on whichever side is bigger"], why: "The sides are already at equilibrium: salt still crosses, but equally in both directions, so the concentrations stay the same."},
+  {id: "x11", t: "trans", q: "What is facilitated diffusion?", a: ["Movement from high to low concentration through a membrane protein", "Movement from low to high concentration using ATP", "Movement of water across a membrane", "Movement of large particles out of the cell inside membrane vesicles"], why: "Facilitated diffusion uses channel or carrier proteins to help molecules go down their gradient (high to low). No energy needed."},
+  {id: "x12", t: "trans", q: "How is facilitated diffusion different from simple diffusion?", a: ["It goes through a protein but still needs no energy", "It needs ATP energy, so molecules move much faster", "It moves molecules from low to high concentration", "It only moves water, through channel proteins called aquaporins"], why: "Both go high to low with no energy. Facilitated diffusion just uses a protein channel or carrier for molecules that can't cross the bilayer."},
+  {id: "x13", t: "trans", q: "Glucose moves into a cell from high to low concentration through a carrier protein, without using ATP. This is…", a: ["Facilitated diffusion", "Active transport", "Osmosis", "Endocytosis"], why: "High to low + protein + no energy = facilitated diffusion."},
+  {id: "x14", t: "trans", q: "What is osmosis?", a: ["Diffusion of water across a selectively permeable membrane", "Diffusion of salt across a membrane", "Movement of water using ATP", "Movement of any molecule across a membrane from low to high concentration"], why: "Osmosis is the diffusion of WATER across a selectively permeable membrane, from the side with more water (less solute) to the side with less water (more solute)."},
+  {id: "x15", t: "trans", q: "In osmosis, which way does water move?", a: ["From where there's less solute to where there's more solute", "From where there's more solute to where there's less solute", "Always into the cell", "Always out of the cell"], why: "Water moves from the hypotonic side (less solute, more water) to the hypertonic side (more solute, less water) until the sides are isotonic."},
+  {id: "x16", t: "trans", q: "Osmosis is a special kind of diffusion. What makes it special?", a: ["Only water is moving", "It needs energy", "Molecules move from low to high", "It only happens in plant cells"], why: "In osmosis the molecule moving is water. It still needs no energy, and it happens in all cells."},
+  {id: "x17", t: "trans", q: "Which types of transport are passive (need no energy)?", a: ["Diffusion, facilitated diffusion and osmosis", "Diffusion, osmosis and active transport", "Endocytosis, exocytosis and osmosis", "Facilitated diffusion, active transport and protein pumps"], why: "Passive transport goes high to low with no energy: diffusion, facilitated diffusion and osmosis. Active transport, endocytosis and exocytosis need energy."},
+  {id: "x18", t: "trans", q: "Why doesn't passive transport need energy?", a: ["Molecules naturally spread from high to low concentration", "Proteins in the membrane push the molecules along using ATP", "Only very small molecules move", "The cell wall does the work"], why: "Going down a concentration gradient happens on its own, so the cell doesn't spend ATP."},
+  {id: "x19", t: "trans", q: "What is active transport?", a: ["Moving materials from low to high concentration using energy", "Moving materials from high to low concentration with no energy", "Moving water across a membrane", "Moving materials through a channel with no energy"], why: "Active transport moves things AGAINST the gradient (low to high), so it costs energy (ATP), usually through protein pumps."},
+  {id: "x20", t: "trans", q: "Why does active transport need energy (ATP)?", a: ["It moves molecules against their concentration gradient", "It moves molecules down their concentration gradient", "It only moves water molecules", "It moves molecules straight through the lipid bilayer without proteins"], why: "Pushing molecules from low to high concentration is like pushing a ball uphill: it takes energy."},
+  {id: "x21", t: "trans", q: "A cell already has more potassium inside than outside, yet it keeps pulling more in. How?", a: ["Active transport: protein pumps use ATP", "Diffusion: potassium moves down its gradient", "Osmosis: water carries potassium in", "Facilitated diffusion through a channel"], why: "Moving potassium from low (outside) to high (inside) is against the gradient, so it needs pumps powered by ATP."},
+  {id: "x22", t: "trans", q: "Which statement about protein pumps is true?", a: ["They use energy to move molecules from low to high concentration", "They let water molecules pass freely through the membrane with no energy", "They only work in plant cells", "They move molecules from high to low concentration for free"], why: "Pumps do active transport: they spend ATP to move molecules against the gradient."},
+  {id: "x23", t: "trans", q: "What is endocytosis?", a: ["The cell membrane folds in and takes material into the cell", "A vesicle fuses with the membrane and releases material outside", "Water moves into the cell by osmosis", "Molecules diffuse into the cell through channels"], why: "In endocytosis the membrane folds inward around material and pinches off as a vesicle inside the cell. It takes energy."},
+  {id: "x24", t: "trans", q: "A white blood cell surrounds a bacterium and pulls it inside in a pocket of membrane. What is this?", a: ["Endocytosis", "Exocytosis", "Facilitated diffusion", "Osmosis"], why: "Taking something IN by folding the membrane around it is endocytosis (this kind is called phagocytosis, 'cell eating')."},
+  {id: "x25", t: "trans", q: "Do endocytosis and exocytosis need energy?", a: ["Yes, both are active transport", "No, both are passive transport", "Only exocytosis needs energy", "Only endocytosis needs energy"], why: "Moving whole vesicles in and out of the cell takes energy, so both are active."},
+  {id: "x26", t: "trans", q: "What is exocytosis?", a: ["A vesicle fuses with the membrane and releases its contents", "The membrane folds inward to bring material into the cell", "Water leaves through aquaporins when the cell is in salt water", "Molecules leave through channel proteins from high to low"], why: "Exo = out. A vesicle joins the cell membrane and empties its contents outside the cell."},
+  {id: "x27", t: "trans", q: "Pancreas cells release digestive enzymes (large proteins) out of the cell. How do the enzymes leave?", a: ["Exocytosis", "Endocytosis", "Osmosis", "Diffusion through the bilayer"], why: "Large proteins are packed into vesicles by the Golgi, and the vesicles release them at the membrane: exocytosis."},
+  {id: "x28", t: "trans", fig: "trans", q: "Which panel shows active transport?", a: ["C, because the molecules move from low to high using ATP", "A, because the molecules move on their own", "B, because the molecules need a protein in order to cross", "None, because all three use proteins"], why: "In C the molecules go from the side with fewer to the side with more (against the gradient) through a pump that uses ATP."},
+  {id: "x29", t: "trans", fig: "trans", q: "Which panel shows facilitated diffusion?", a: ["B: high to low through a channel protein", "A: high to low straight through the bilayer", "C: low to high through a pump", "A and C, since both cross the membrane"], why: "B goes down the gradient (high to low) through a protein channel with no ATP. A is simple diffusion."},
+  {id: "x30", t: "trans", fig: "trans", fix: 1, q: "Which panels show passive transport?", a: ["A and B", "B and C", "Only C", "All three"], why: "A (simple diffusion) and B (facilitated diffusion) both go from high to low with no energy. C uses ATP, so it's active."},
+  {id: "x31", t: "trans", q: "Oxygen enters a cell from the blood, where its concentration is higher. What type of transport is this?", a: ["Simple diffusion", "Active transport", "Endocytosis", "Exocytosis"], why: "Oxygen is small and nonpolar, so it diffuses straight through the bilayer from high to low."},
+  {id: "x32", t: "trans", q: "Which one is moving by active transport?", a: ["Sodium ions pumped out of a cell that already has less sodium inside", "Oxygen spreading into a cell that has less oxygen", "Water entering a cell through aquaporins because the cell has more solute inside", "Glucose entering through a channel from high to low"], why: "Sodium moving from low (inside) to high (outside) is against its gradient, so it needs a pump and ATP. The others go with the gradient."},
+  {id: "x33", t: "trans", q: "Which process moves a large particle, too big for any channel, into the cell?", a: ["Endocytosis", "Facilitated diffusion", "Osmosis", "Exocytosis"], why: "Big particles are taken in by endocytosis: the membrane wraps around them. Exocytosis moves things OUT."}
+);
+/* setups shared by several questions */
+const T_W = "Membrane: only water can cross";
+const UT1 = [["6% salt", "20% sugar"], ["14% salt", "10% sugar"], "Membrane: water, salt and sugar can all cross"];
+const UT2 = [["15% salt", "5% starch"], ["5% salt", "15% starch"], "Membrane: water and salt can cross, starch can't"];
+const CELL1 = [["10% salt"], ["25% salt"], T_W];
+const ACID = "A cell is 10% salt and 5% acid. The solution outside is 12% salt and 30% acid. The membrane lets ONLY acid through (not water or salt).";
+const TWO = "Cell A is 5% salt and cell B is 25% salt. Both are put in the same 12% salt solution. Their membranes let only water through.";
+
+MC.push(
+  /* tonicity & osmosis */
+  {id: "n01", t: "ton", q: "What does hypertonic mean?", a: ["A solution with a higher solute concentration than another", "A solution with a lower solute concentration than another", "A solution with the same solute concentration as another", "A solution that has no solute at all"], why: "Hyper = more. A hypertonic solution has more solute (and less water) than the one it's compared to."},
+  {id: "n02", t: "ton", q: "A cell is placed in a hypertonic solution. What happens?", a: ["Water leaves the cell and it shrinks", "Water enters the cell and it swells", "Salt enters the cell and it swells", "Nothing happens, because water moves equally both ways"], why: "The solution has more solute, so water moves out of the cell toward it, and the cell shrinks (shrivels)."},
+  {id: "n03", t: "ton", fix: 1, q: "Which solution is hypertonic to a cell that is 2% salt?", a: ["10% salt", "1% salt", "2% salt", "Pure water"], why: "Hypertonic means MORE solute than the cell: 10% is more than 2%. 2% would be isotonic; 1% and pure water are hypotonic."},
+  {id: "n04", t: "ton", q: "What does hypotonic mean?", a: ["A solution with a lower solute concentration than another", "A solution with a higher solute concentration than another", "A solution with more total solute particles and less water", "A solution where water can't move"], why: "Hypo = less (think hypothermia, low temperature). A hypotonic solution has less solute and more water than the one it's compared to."},
+  {id: "n05", t: "ton", q: "A red blood cell is placed in a hypotonic solution. What happens?", a: ["Water enters, and the cell swells and may burst", "Water rushes out of the cell, and it shrivels up like a raisin", "Nothing changes", "Salt rushes in, and the cell shrivels"], why: "The cell has more solute than the solution, so water moves in. Animal cells have no wall, so they can swell until they burst (cytolysis)."},
+  {id: "n06", t: "ton", q: "In a HYPOtonic solution, what is lower than in the solution it's compared to?", a: ["Solute concentration", "Water concentration", "Temperature", "Volume"], why: "Hypotonic = lower solute concentration. That also means it has MORE water."},
+  {id: "n07", t: "ton", q: "What does isotonic mean?", a: ["Both solutions have the same solute concentration", "One solution has more solute particles than the other side", "Neither solution has any solute", "Water can't cross between the solutions"], why: "Iso = equal (like the equal sides of an isosceles triangle). Isotonic solutions have the same solute concentration."},
+  {id: "n08", t: "ton", q: "A cell is placed in an isotonic solution. What happens to water?", a: ["It moves in and out equally", "It stops moving across the membrane", "It moves into the cell", "It moves out of the cell"], why: "Water keeps crossing, but equally in both directions, so the cell stays the same size."},
+  {id: "n09", t: "ton", fig: "ton", fa: [["5% salt"], ["20% salt"], T_W], q: "Which way does water move?", a: ["Out of the cell, into the solution", "Into the cell, out of the solution", "In and out equally", "Neither way, since salt can't move"], why: "The solution (20%) has more solute than the cell (5%), so it's hypertonic. Water moves out of the cell toward the salt, and the cell shrinks."},
+  {id: "n10", t: "ton", fig: "ton", fa: [["30% sugar"], ["10% sugar"], T_W], q: "Which way does water move, and what happens to the cell?", a: ["Water moves in, and the cell swells", "Water moves out, and the cell shrinks", "Sugar moves out, and the cell shrinks", "Nothing, since sugar can't cross"], why: "The cell (30%) is hypertonic to the solution (10%). Water moves toward more solute, into the cell, so it swells."},
+  {id: "n11", t: "ton", q: "By osmosis, water always moves toward the side with…", a: ["more solute (the hypertonic side)", "less solute (the hypotonic side)", "more water molecules", "the bigger volume"], why: "Water moves toward the solute, from hypotonic (more water) to hypertonic (less water), until both sides are isotonic."},
+  {id: "n12", t: "ton", fig: "ton", fa: [["0.9% salt"], ["0.9% salt"], T_W], q: "What happens to the cell?", a: ["Nothing: water moves in and out equally", "It swells as water moves in", "It shrinks as water moves out", "It bursts, because the salt rushes in all at once"], why: "Same concentration inside and out = isotonic. Water crosses equally both ways, so the cell stays the same size."},
+  {id: "n13", t: "ton", q: "A cell is HYPOtonic compared to the solution around it. Which way does water move?", a: ["Out of the cell", "Into the cell", "Equally both ways", "It can't be told without knowing the solute"], why: "If the cell is hypotonic, the solution is hypertonic (it has more solute). Water moves toward more solute: out of the cell."},
+  {id: "n14", t: "ton", q: "A cell is HYPERtonic compared to the solution around it. Which way does water move?", a: ["Into the cell", "Out of the cell", "Equally both ways", "It can't move, since the cell is full"], why: "A hypertonic cell has more solute than the solution, so water moves into the cell."},
+  {id: "n15", t: "ton", q: "A cell has 15% solute and the solution around it has 5% solute. Which statement is correct?", a: ["The cell is hypertonic and the solution is hypotonic", "The cell is hypotonic and the solution is hypertonic", "Both are hypertonic, since both contain solute", "Both are isotonic, since water can cross"], why: "Tonicity is always a comparison. The cell has MORE solute (hypertonic to the solution), and the solution has LESS (hypotonic to the cell)."},
+  {id: "n16", t: "ton", fix: 1, q: "A solution is 12% salt and 8% sugar. What percent of it is water?", a: ["80%", "88%", "92%", "20%"], why: "Water = 100% − all the solutes = 100% − (12% + 8%) = 80%."},
+  {id: "n17", t: "ton", q: "Side A is 30% sugar. Side B is 10% sugar. Which side has the higher concentration of WATER?", a: ["Side B (90% water)", "Side A (70% water)", "They are equal", "It can't be told"], why: "Less solute means more water: B is 100 − 10 = 90% water; A is 70% water. Water will move from B toward A."},
+  {id: "n18", t: "ton", q: "A cell is 85% water. The solution around it is 95% water. Which is hypertonic?", a: ["The cell, since it has 15% solute compared to 5%", "The solution, because it has more water molecules in it", "The cell, since it has less volume", "Neither, since both are mostly water"], why: "85% water means 15% solute; 95% water means 5% solute. The cell has more solute, so it's hypertonic and water moves in."},
+  {id: "n19", t: "ton", fig: "rbc", fix: 1, q: "Which red blood cell was placed in a hypertonic solution?", a: ["Cell A", "Cell B", "Cell C", "None of them"], why: "In a hypertonic solution water leaves the cell, so it shrivels (A). B is normal (isotonic) and C is swollen (hypotonic)."},
+  {id: "n20", t: "ton", fig: "rbc", fix: 1, q: "Which red blood cell was placed in a hypotonic solution?", a: ["Cell C", "Cell A", "Cell B", "None of them"], why: "In a hypotonic solution water moves in, so the cell swells (C) and may burst."},
+  {id: "n21", t: "ton", fig: "rbc", q: "What kind of solution was cell B in, and why didn't its shape change?", a: ["Isotonic: water moved in and out equally", "Hypotonic: water moved in, but slowly", "Hypertonic: water moved out, but slowly", "Isotonic: water stopped moving"], why: "B keeps its normal disk shape, so it was isotonic: water still crosses, but equally both ways."},
+  {id: "n22", t: "ton", q: "Red blood cells are put in pure (distilled) water. What happens?", a: ["They swell and burst, because water moves in", "They shrivel, because water moves out", "Nothing happens, because pure water has no solute in it to move", "They shrivel, because salt moves out"], why: "Pure water is hypotonic to the cells (0% solute), so water rushes in. With no cell wall, they burst (cytolysis)."},
+  {id: "n23", t: "ton", fig: "plantTon", fix: 1, q: "Which plant cell was placed in a hypertonic solution?", a: ["Cell C", "Cell A", "Cell B", "None of them"], why: "In C the membrane has pulled away from the wall because water left: plasmolysis, caused by a hypertonic solution."},
+  {id: "n24", t: "ton", fig: "plantTon", q: "Which cell shows the healthy, normal state for a plant cell, and what solution is it in?", a: ["Cell A: turgid, in a hypotonic solution", "Cell B: flaccid, in an isotonic solution", "Cell C: plasmolyzed, in a hypertonic solution", "Cell A: turgid, in an isotonic solution"], why: "Plants are healthiest when turgid (firm), which happens in a hypotonic solution: water flows in and the full vacuole presses on the wall. Isotonic makes them limp."},
+  {id: "n25", t: "ton", q: "A plant cell is placed in an isotonic solution. Why does it become limp (flaccid)?", a: ["No extra water enters to press on the cell wall", "Water leaves the cell, so the membrane pulls away from the wall", "Salt enters and breaks down the cell wall", "Water rushes in and bursts the vacuole"], why: "In isotonic solution there's no net water flow in, so there's no pressure pushing out on the wall, and the cell goes limp."},
+  {id: "n26", t: "ton", q: "What happens to a plant cell in a hypertonic solution?", a: ["It loses water, and its membrane pulls away from the wall", "It gains water and becomes firm, because the vacuole fills", "It gains water and bursts (cytolysis)", "Nothing, since the wall blocks water"], why: "Water leaves toward the salty solution, the vacuole shrinks and the membrane pulls away from the wall: plasmolysis. The plant wilts."},
+  {id: "n27", t: "ton", q: "What is cytolysis?", a: ["A cell bursting after taking in too much water", "A cell shrinking after losing water", "A plant cell's membrane pulling away from its wall", "A cell taking in a large particle"], why: "Cytolysis (lysis) = the cell bursts. It happens to animal cells in hypotonic solutions."},
+  {id: "n28", t: "ton", q: "What is plasmolysis?", a: ["A plant cell's membrane shrinking away from its wall as water leaves", "A cell bursting from too much water", "A plant cell becoming firm because water pressure pushes on the wall", "A vesicle releasing its contents"], why: "Plasmolysis is what happens to a plant cell in a hypertonic solution: water leaves and the membrane pulls away from the wall."},
+  {id: "n29", t: "ton", q: "What is turgor pressure?", a: ["Water in the central vacuole pushing out against the cell wall", "The cell wall squeezing in on the cell and forcing its water out", "Salt pushing into a cell", "The pull that makes a cell shrink"], why: "Turgor pressure is the push of water in the vacuole against the wall. It keeps plant cells (and plants) firm."},
+  {id: "n30", t: "ton", q: "Why don't plant cells burst in a hypotonic solution?", a: ["The cell wall pushes back and stops the cell from over-expanding", "Plant cells can't take in water", "The central vacuole uses ATP to pump every bit of extra water out", "Chloroplasts use up the extra water"], why: "Water rushes in, but the strong cell wall pushes back, so the cell becomes turgid instead of bursting."},
+  {id: "n31", t: "ton", q: "A red blood cell and a plant cell are both put in distilled water. Why does only the red blood cell burst?", a: ["It has no cell wall to hold back the pressure", "It has no central vacuole to store the water", "It has no chloroplasts to use up the water", "It has a thinner membrane than the plant cell"], why: "Both take in water, but only the plant cell has a wall to push back. The red blood cell swells until it bursts."},
+  {id: "n32", t: "ton", q: "Types of transport describe WHICH molecules move and how. What does tonicity describe?", a: ["Which direction water will move", "How fast the molecules move", "How much energy the cell uses", "Which proteins are in the membrane"], why: "Tonicity (hyper/hypo/isotonic) compares solute concentrations, which tells you the DIRECTION water will move."},
+
+  /* tonicity problems */
+  {id: "b01", t: "prob", fig: "ut", fa: UT1, q: "Equal amounts are on each side. What happens to the water levels?", a: ["They stay the same: everything spreads out evenly", "Side A rises, because it starts with more total solute (26% vs 24%)", "Side B rises, because it has more salt", "Side A falls, because sugar moves out of it"], why: "When everything can cross, each solute just diffuses until both sides are equal (10% salt, 15% sugar). The sides end up isotonic, so neither level changes."},
+  {id: "b02", t: "prob", fig: "ut", fa: UT1, q: "What will the salt concentration be on each side at the end?", a: ["10%", "6% and 14% (no change)", "14%", "20%"], why: "Salt can cross, so it moves from B (14%) to A (6%) until both are equal: (6 + 14) ÷ 2 = 10%."},
+  {id: "b03", t: "prob", fig: "ut", fa: UT1, q: "Which way does sugar move?", a: ["From A to B", "From B to A", "It doesn't move", "Both ways at first, then it stops completely"], why: "Sugar can cross, so it diffuses from high (A, 20%) to low (B, 10%) until both are 15%."},
+  {id: "b04", t: "prob", fig: "ton", fa: CELL1, q: "What happens?", a: ["Water leaves the cell, and it shrinks", "Salt enters the cell until both sides are 17.5%", "Water enters the cell, and it swells", "Nothing, since salt can't cross the membrane"], why: "Salt can't cross, so only water moves. The solution (25%) is hypertonic, so water leaves the cell and it shrinks."},
+  {id: "b05", t: "prob", fig: "ton", fa: CELL1, q: "How does the concentration of salt INSIDE the cell change?", a: ["It goes up, because water leaves", "It goes down, because salt leaves", "It stays at 10%, because salt can't cross", "It goes up, because salt enters"], why: "Salt can't cross, so the AMOUNT of salt in the cell stays the same. But water leaves, so the salt inside gets more concentrated."},
+  {id: "b06", t: "prob", fig: "ut", fa: [["10% sugar"], ["30% sugar"], T_W], q: "What happens to the water levels?", a: ["Side B rises and side A falls", "Side A rises and side B falls", "Both stay the same", "Sugar moves to A until both are 20%"], why: "Sugar can't cross, so water moves toward more solute: from A to B. B rises and A falls."},
+  {id: "b07", t: "prob", fig: "ut", fa: UT2, q: "Which way does salt move?", a: ["From A to B, until both sides are 10%", "From B to A, until both sides are 10%", "It can't move", "From A to B, until A has none"], why: "Salt can cross, so it diffuses from high (A, 15%) to low (B, 5%) until both are (15 + 5) ÷ 2 = 10%."},
+  {id: "b08", t: "prob", fig: "ut", fa: UT2, q: "Which side's level rises?", a: ["Side B, since water moves toward its trapped starch", "Side A, since it starts out with more salt", "Neither, since the salt evens out and stops everything", "Side A, because starch moves into it"], why: "Salt evens out, so it doesn't decide anything. Starch can't cross, and B has more starch (15% vs 5%), so B stays hypertonic and water moves into B by osmosis."},
+  {id: "b09", t: "prob", fig: "ut", fa: UT2, q: "At the end, which side has the greater volume?", a: ["Side B", "Side A", "They're equal", "It can't be told"], why: "Water moves into B (toward the starch that can't leave), so B ends with more volume."},
+  {id: "b10", t: "prob", fig: "ut", fa: [["20% salt", "10% glucose"], ["10% salt", "20% glucose"], "Membrane: water and glucose can cross, salt can't"], q: "Which side's level rises?", a: ["Side A", "Side B", "Neither", "Both rise"], why: "Glucose evens out at 15% on both sides. Salt can't cross, and A has more of it (20% vs 10%), so A stays hypertonic and water moves into A."},
+  {id: "b11", t: "prob", q: "In a U-tube, the membrane lets only water through. Which side's level goes up?", a: ["The side with the higher solute concentration", "The side with the lower solute concentration", "The side with more water to start", "Neither side, since the solute can't move across the membrane"], why: "Water moves toward the higher solute concentration, so that side rises. That's exactly why solutes that can't cross decide where water goes."},
+  {id: "b12", t: "prob", fig: "ut", fa: [["2% salt"], ["Pure water"], T_W], q: "What happens?", a: ["Side A rises", "Side B rises", "Nothing", "Salt moves into B"], why: "Salt can't cross. A has more solute than pure water, so water moves from B into A and A rises."},
+  {id: "b13", t: "prob", q: "A U-tube has 5% sugar on side A and 5% sugar on side B. The membrane lets only water through. What happens?", a: ["Nothing changes, since the sides are isotonic", "Side A rises", "Side B rises", "Water moves back and forth until one side has all the sugar"], why: "Both sides have the same concentration (isotonic), so water crosses equally both ways and the levels stay the same."},
+  {id: "b14", t: "prob", fix: 1, q: "Two equal-sized sides: A is 4% salt, B is 16% salt. Salt and water can both cross. What is the final salt concentration on each side?", a: ["10%", "4%", "16%", "20%"], why: "Salt spreads until both sides are equal: (4 + 16) ÷ 2 = 10%."},
+  {id: "b15", t: "prob", q: "A tube with 10% salt sits in a beaker with 0% salt. Both have the same volume, and salt can cross. What is the final salt concentration?", a: ["5% in each", "10% in each", "0% in each", "10% in the tube, 0% in the beaker"], why: "The salt spreads out over twice the volume: (10 + 0) ÷ 2 = 5% on each side."},
+  {id: "b16", t: "prob", q: "A tube holds 12% salt. It sits in a beaker (same volume) of 4% salt and 10% sugar. Salt and water can cross; sugar can't. What happens to the salt?", a: ["It moves out of the tube until both are 8%", "It moves into the tube until both are 8%", "It moves out of the tube until the tube has 4%", "It stays put, since sugar blocks it"], why: "Salt goes from high (tube, 12%) to low (beaker, 4%) until equal: (12 + 4) ÷ 2 = 8%. The trapped sugar then makes the beaker hypertonic, so water leaves the tube and its level falls."},
+  {id: "b17", t: "prob", q: ACID + " What happens?", a: ["Acid moves into the cell until both sides are 17.5% acid", "Water moves out of the cell, because the outside has more total solute", "Salt moves into the cell until both sides are 11%", "Water enters the cell, so it swells"], why: "Only acid can cross, so it diffuses from 30% to 5% until both sides are (30 + 5) ÷ 2 = 17.5%. Water can't cross, so there is NO osmosis; the cell gets a little bigger only because acid moved in."},
+  {id: "b18", t: "prob", fix: 1, q: ACID + " After the acid evens out, what percent of the inside of the cell is water?", a: ["72.5%", "85%", "70.5%", "82.5%"], why: "Acid ends at 17.5% on both sides. Inside: 100 − (10% salt + 17.5% acid) = 72.5% water. (Outside would be 100 − 29.5 = 70.5%.)"},
+  {id: "b19", t: "prob", q: TWO + " What happens?", a: ["A shrinks and B swells", "A swells and B shrinks", "Both swell", "Both shrink"], why: "Water moves toward more solute. A (5%) is hypotonic to the 12% solution, so water leaves A and it shrinks. B (25%) is hypertonic, so water enters B and it swells."},
+  {id: "b20", t: "prob", q: TWO + " Which cell could burst?", a: ["Cell B (25% salt)", "Cell A (5% salt)", "Both cells", "Neither cell"], why: "Water keeps moving into B, the cell with more solute than the solution, so B swells and could burst."},
+  {id: "b21", t: "prob", fig: "tube", fa: [["5% salt"], ["Pure water"], T_W], q: "What happens to the liquid level in the tube?", a: ["It rises", "It falls", "It stays the same", "It rises, then falls back to where it started"], why: "Salt can't leave, so water moves from the pure water into the tube (toward the solute). The level in the tube rises."},
+  {id: "b22", t: "prob", fig: "tube", fa: [["5% salt"], ["Pure water"], T_W], q: "What happens to the salt concentration in the tube?", a: ["It drops below 5% as water enters", "It rises above 5% as water leaves", "It stays at exactly 5%", "It drops to 0%, since salt moves out"], why: "Salt can't leave, but water moves in and dilutes it. The beaker stays 0% salt."},
+  {id: "b23", t: "prob", fig: "mass", q: "Which beaker held distilled water?", a: ["Beaker X", "Beaker Y", "Beaker Z", "It can't be told from mass"], why: "The bag in X gained mass, so water moved into the bag: the beaker was hypotonic to the bag. Distilled water (0% solute) is hypotonic."},
+  {id: "b24", t: "prob", fig: "mass", fix: 1, q: "Which beaker was hypertonic to the bag?", a: ["Beaker Z", "Beaker X", "Beaker Y", "None of them"], why: "The bag in Z lost mass: water left the bag toward a beaker with MORE solute (hypertonic)."},
+  {id: "b25", t: "prob", fig: "mass", q: "What was most likely in beaker Y?", a: ["20% sugar", "Distilled water", "40% sugar", "5% sugar"], why: "The bag's mass didn't change, so the beaker was isotonic with the bag: the same 20% sugar."},
+  {id: "b26", t: "prob", q: "A raw egg is soaked in vinegar for a day. Why does the shell disappear?", a: ["The acid in vinegar dissolves the calcium shell", "Water in the vinegar softens the shell by osmosis", "The egg's membrane absorbs the shell", "The shell is pushed off as the egg swells"], why: "Vinegar is acetic acid, which dissolves the calcium carbonate shell. That leaves the egg wrapped only in its membrane, so it works like a giant cell."},
+  {id: "b27", t: "prob", q: "A shell-less egg (about 8% solute) is placed in corn syrup (about 60% solute). What happens?", a: ["It shrinks, because water moves out", "It swells, because water moves in", "It swells, because syrup moves in", "Nothing, because the membrane blocks water"], why: "Corn syrup is hypertonic to the egg, so water leaves the egg by osmosis and it shrinks and loses mass."},
+  {id: "b28", t: "prob", q: "The shrunken egg is moved from corn syrup into tap water. What happens?", a: ["It swells, because tap water is hypotonic to the egg", "It shrinks more, because tap water is hypertonic", "It stays small, because the corn syrup damaged the egg's membrane", "It bursts at once, because it's isotonic"], why: "Tap water has much less solute than the egg, so water moves back in and the egg swells again."},
+  {id: "b29", t: "prob", q: "Why does a shell-less egg gain mass when it sits in tap water?", a: ["Water moves in, because the egg has more solute", "Tap water has more solute than the inside of the egg", "Minerals in tap water pump themselves in", "The membrane uses ATP to pull water in"], why: "The egg (about 8% solute) is hypertonic to tap water, so water moves into the egg by osmosis and its mass goes up."},
+  {id: "b30", t: "prob", fig: "bag", q: "After 20 minutes the liquid inside the bag turns blue-black. What does this show?", a: ["Iodine moved into the bag and reacted with starch", "Starch moved out of the bag into the beaker", "Glucose joined together and turned into starch inside the bag", "Water moved out of the bag by osmosis"], why: "Iodine turns blue-black when it touches starch. The inside changed color, so iodine is small enough to cross the bag and get to the starch."},
+  {id: "b31", t: "prob", fig: "bag", q: "The water in the beaker stays amber, not blue-black. Why?", a: ["Starch molecules are too big to pass through the bag", "Iodine can't pass through the bag", "There was no glucose in the bag", "The bag let starch through, but the iodine was too weak to react with it"], why: "Starch is a big polymer made of many glucose units, too large for the bag's tiny pores, so none reached the iodine in the beaker."},
+  {id: "b32", t: "prob", fig: "bag", q: "A glucose test strip dipped in the beaker water turns positive. What does this show?", a: ["Glucose is small enough to pass out through the bag", "Iodine turned into glucose in the beaker", "Starch leaked out and broke down into glucose in the beaker water", "The bag let water out but kept glucose in"], why: "Glucose was only in the bag at the start, so it diffused out (high to low) through the bag. Glucose is small; starch isn't."},
+  {id: "b33", t: "prob", q: "Bags made of dialysis tubing are used in models like this one. Why are they a good model of a cell membrane?", a: ["It is selectively permeable, like a membrane", "It lets every molecule through", "It blocks every molecule", "It uses energy from ATP to move each molecule across, like a pump"], why: "Like a cell membrane, the tubing lets small molecules (water, iodine, glucose) through but not large ones (starch). The same tubing filters the blood of people with kidney disease."},
+
+  /* tonicity in real life */
+  {id: "r01", t: "real", q: "Why does drinking seawater make a person more dehydrated?", a: ["Seawater is hypertonic, so water leaves the body's cells", "Seawater is hypotonic, so water rushes into the cells", "Salt water has no water molecules in it", "The salt blocks the body's cells from using any of their ATP"], why: "Seawater (about 3.5% salt) is much saltier than body fluids, so water leaves the body's cells and tissues by osmosis: dehydration."},
+  {id: "r02", t: "real", q: "Seawater is about 3.5% salt. Body fluids are about 0.9% salt. After someone drinks seawater, which way does water move?", a: ["Out of the body's cells", "Into the body's cells", "Equally in and out", "It doesn't move"], why: "The salty fluid around the cells is hypertonic to them, so water moves out of the cells toward the salt."},
+  {id: "r03", t: "real", q: "A freshwater fish is put in salt water. What happens to its cells?", a: ["They lose water and shrivel", "They gain water and burst", "Nothing changes", "They gain salt and swell"], why: "Salt water is hypertonic to the fish's cells, so water leaves them, they shrivel, and the fish dies."},
+  {id: "r04", t: "real", q: "An ocean fish is put in fresh water. Why could it die?", a: ["Fresh water is hypotonic, so water floods its cells", "Fresh water is hypertonic, so its cells dry out", "Fresh water has too much salt for it", "Fresh water holds no dissolved oxygen, so the fish can't breathe"], why: "Fresh water has much less solute than the ocean fish's cells, so water moves in and the cells swell and can burst."},
+  {id: "r05", t: "real", q: "Compared to fresh water, ocean water is…", a: ["Hypertonic", "Hypotonic", "Isotonic", "Neither, since both are water"], why: "Ocean water has much more dissolved salt (solute) than fresh water, so it's hypertonic to it."},
+  {id: "r06", t: "real", q: "Why are IV fluids given in hospitals mixed to be isotonic (about 0.9% salt) with blood?", a: ["So blood cells don't gain or lose water", "So the fluid moves into cells faster", "So the salt can feed the blood cells", "So the blood cells shrink and flow better"], why: "An isotonic IV keeps water moving in and out of blood cells equally, so they don't swell, burst or shrivel."},
+  {id: "r07", t: "real", q: "A patient is mistakenly given a large IV of pure water. What would happen to their red blood cells?", a: ["They would swell and could burst", "They would shrivel up as they lose water", "Nothing would happen", "They would make more hemoglobin"], why: "Pure water makes the blood hypotonic to the red blood cells, so water rushes in and they can burst (lysis)."},
+  {id: "r08", t: "real", q: "Red blood cells shrivel when the blood plasma becomes hypertonic. Why is that a problem?", a: ["Misshapen cells carry less oxygen", "The cells then carry too much oxygen", "The cells fill up with water", "The cells start making their own salt"], why: "Shriveled red blood cells can't carry oxygen well, so tissues and organs can be starved of oxygen."},
+  {id: "r09", t: "real", q: "Why does salting meat or fish keep bacteria from growing on it?", a: ["The salt is hypertonic, so water leaves the bacteria", "The salt is hypotonic, so the bacteria burst", "The salt makes the meat isotonic, so bacteria can't take anything in", "The salt blocks the bacteria's light"], why: "Heavily salted food is hypertonic to bacteria, so water leaves their cells and they can't grow."},
+  {id: "r10", t: "real", q: "Limp celery is placed in a glass of fresh water and becomes crisp again. Why?", a: ["Water enters its cells and fills the vacuoles", "Salt leaves its cells, which makes the cell walls much stiffer", "Its cell walls take in sugar", "Water leaves its cells and they harden"], why: "Fresh water is hypotonic to the celery cells, so water moves in, the central vacuoles fill and press on the walls (turgor), and the celery firms up."},
+  {id: "r11", t: "real", q: "Salt sprinkled on a slug makes it shrivel. Why?", a: ["Water leaves its cells toward the salt", "Water enters its cells and they burst", "The salt dissolves the slug's cell walls", "Salt moves in and the cells swell up"], why: "The salt makes a very hypertonic layer on the slug's skin, so water rushes out of its cells. (Slugs are animals: no cell walls.)"},
+  {id: "r12", t: "real", q: "During a long run in the heat, a person loses a lot of water. Their blood plasma becomes hypertonic to their red blood cells. What happens to the red blood cells?", a: ["They lose water and shrivel", "They gain water and swell", "They stay exactly the same size", "They gain salt and burst"], why: "Less water makes the plasma saltier (hypertonic), so water leaves the red blood cells and they shrivel."},
+  {id: "r13", t: "real", q: "Someone drinks a huge amount of water very fast. Their blood becomes hypotonic to their cells. What could happen?", a: ["Water moves into cells, which swell and may burst", "Water moves out of cells, which shrivel", "Nothing, because drinking water can never be harmful to cells", "Their cells use ATP to pump salt in"], why: "Hypotonic blood means water moves into the body's cells, including red blood cells, which swell and can burst."},
+  {id: "r14", t: "real", q: "Long ago, scientists thought your fingers wrinkle in the bath because water enters your skin cells. Why did that idea make sense?", a: ["Bath water is hypotonic to skin cells", "Bath water is hypertonic to skin cells", "Bath water is isotonic with skin cells", "Skin cells use ATP to pump water in"], why: "Bath water has almost no solute, so it's hypotonic to skin cells, and water would move in by osmosis. (Scientists now know nerves cause the wrinkles.)"},
+  {id: "r15", t: "real", q: "Salt spread on icy roads gets into the soil, and nearby plants wilt. Why?", a: ["Salty soil is hypertonic, so roots lose water", "Salt fills the plant's vacuoles and bursts them", "Salt blocks sunlight from reaching the leaves", "Salty soil is hypotonic, so roots take in too much water"], why: "The salty soil water is hypertonic to the root cells, so water leaves them instead of entering, and the plant wilts."},
+
+  /* homeostasis & organization */
+  {id: "h01", t: "homeo", q: "What is homeostasis?", a: ["Keeping the conditions inside an organism stable", "Changing the inside of the body to match the outside environment", "Making new cells from existing cells", "Moving from high to low concentration"], why: "Homeostasis means keeping a stable internal environment (temperature, water, solutes) even when the outside changes."},
+  {id: "h02", t: "homeo", q: "Which is an example of homeostasis?", a: ["Sweating to cool down when your body gets too warm", "A plant slowly bending its stem to grow toward the light", "A bacterium dividing in two", "A cell taking in food by endocytosis"], why: "Sweating brings body temperature back to normal, keeping conditions inside the body stable."},
+  {id: "h03", t: "homeo", q: "What must a single-celled organism be able to do on its own?", a: ["Grow, respond to its environment, transform energy and reproduce", "Only reproduce; other cells do the rest", "Only take in food; it can't reproduce", "Specialize into different tissues and organs that share the work"], why: "A unicellular organism is one cell doing everything: it grows, responds to its environment, transforms energy and reproduces."},
+  {id: "h04", t: "homeo", q: "E. coli (a bacterium) and an amoeba are both single-celled. What do they have in common?", a: ["Both need energy from food and can reproduce", "Both have a nucleus", "Both are made of specialized cells that divide up the jobs", "Both make their own food"], why: "Every living cell needs energy and can reproduce. Only the amoeba has a nucleus, and neither has specialized cells."},
+  {id: "h05", t: "homeo", q: "How is a single-celled organism different from one cell in your body?", a: ["It must carry out every life process by itself", "It has no DNA", "It can't reproduce on its own, so it needs other cells to help", "It never needs energy"], why: "Your cells are specialized and depend on each other. A unicellular organism has to do every job of life alone."},
+  {id: "h06", t: "homeo", q: "How does a single-celled organism maintain homeostasis?", a: ["By controlling water and solutes and responding to changes", "By sending chemical signals to the tissues and organs that it controls", "By stopping every molecule from crossing its membrane", "By growing extra cell walls whenever it gets cold"], why: "A single cell keeps homeostasis by regulating the water and solutes that cross its membrane and responding to changes in its environment."},
+  {id: "h07", t: "homeo", q: "A single-celled organism in a pond keeps taking in water by osmosis. Many have a contractile vacuole. What does it do?", a: ["Pumps extra water out so the cell doesn't burst", "Stores up extra salt so that water stops moving in", "Makes food from sunlight", "Lets more water in"], why: "Pond water is hypotonic, so water keeps flowing in. The contractile vacuole collects it and squeezes it out, keeping the cell from bursting."},
+  {id: "h08", t: "homeo", q: "What does cell specialization mean?", a: ["Cells in a multicellular organism develop to do particular jobs", "Every cell in the body can do every job, so cells can trade places", "Cells become prokaryotes", "Cells copy their DNA"], why: "In a multicellular organism, cells are specialized for particular tasks: nerve cells carry signals, muscle cells contract, and so on."},
+  {id: "h09", t: "homeo", q: "Why do multicellular organisms need specialized cells?", a: ["So different cells can do different jobs well", "Specialized cells don't need energy", "So every cell can survive on its own if it has to", "Because specialized cells never die"], why: "Dividing up the work lets each kind of cell be built for its job, and the organism as a whole works better."},
+  {id: "h10", t: "homeo", q: "A cell is long and thin, with branches that carry signals. What is it most likely specialized to do?", a: ["Carry nerve messages (a neuron)", "Carry oxygen (a red blood cell)", "Make food (a leaf cell)", "Absorb water (a root hair cell)"], why: "Neurons are long with branches so they can carry messages over long distances. Structure fits function."},
+  {id: "h11", t: "homeo", q: "How do cells in a multicellular organism work together to maintain homeostasis?", a: ["They communicate using chemical signals", "They each work alone, without affecting other cells", "They share one nucleus", "They swap DNA with each other"], why: "Specialized cells communicate with chemical signals (like hormones) so the whole organism stays balanced."},
+  {id: "h12", t: "homeo", q: "For a cell to respond to a chemical signal, what does it need?", a: ["A receptor that the signal can bind to", "A cell wall", "A chloroplast", "An extra copy of the DNA from the cell that sent it"], why: "A receptor protein (often on the cell membrane) has to bind the signal. Cells without that receptor ignore the signal."},
+  {id: "h13", t: "homeo", q: "A hormone travels in the blood to every cell, but only some cells respond. Why?", a: ["Only those cells have receptors for that hormone", "The hormone can't reach the other cells", "Only those cells have a nucleus", "Only those cells have mitochondria to use the hormone"], why: "Only target cells, the ones with the matching receptor, can 'hear' that chemical signal."},
+  {id: "h14", t: "homeo", q: "Which order goes from smallest to largest?", a: ["Cell → tissue → organ → organ system → organism", "Tissue → cell → organ → organ system → organism", "Cell → organ → tissue → organ system → organism", "Organism → organ system → organ → tissue → cell"], why: "Cells make tissues, tissues make organs, organs make organ systems, and organ systems make an organism."},
+  {id: "h15", t: "homeo", q: "Which list goes from the simplest level to the most complex?", a: ["Neuron → nerve tissue → brain → nervous system", "Brain → neuron → nerve tissue → nervous system", "Neuron → brain → nerve tissue → nervous system", "Nervous system → brain → nerve tissue → neuron"], why: "Neuron (cell) → nerve tissue (tissue) → brain (organ) → nervous system (organ system)."},
+  {id: "h16", t: "homeo", q: "Which level comes right after tissue?", a: ["Organ", "Cell", "Organ system", "Organism"], why: "Cell → tissue → ORGAN → organ system → organism."},
+  {id: "h17", t: "homeo", q: "What is a tissue?", a: ["A group of similar cells that work together to do one job", "A group of different organs working together on one big job", "A single specialized cell", "The fluid between cells"], why: "A tissue is a group of similar cells working together, like muscle tissue or nerve tissue."},
+  {id: "h18", t: "homeo", q: "Which is an example of a tissue?", a: ["Smooth muscle lining the stomach", "The stomach", "The whole digestive system, from the mouth to the intestines", "A single muscle cell"], why: "Smooth muscle is a group of similar cells doing one job: a tissue. The stomach is an organ, and the digestive system is an organ system."},
+  {id: "h19", t: "homeo", q: "What is an organ?", a: ["A group of tissues that work together", "A group of similar cells", "A group of organ systems that work together in the body", "A specialized organelle"], why: "An organ, like the heart or stomach, is made of several tissues working together."},
+  {id: "h20", t: "homeo", q: "Which is an example of an organ?", a: ["The brain", "Nerve tissue", "A neuron", "The nervous system"], why: "The brain is an organ. A neuron is a cell, nerve tissue is a tissue, and the nervous system is an organ system."},
+  {id: "h21", t: "homeo", q: "What is an organ system?", a: ["A group of organs that work together to do a major job", "A group of tissues that form one organ", "A group of cells of the same type", "All of the different organisms living together in one area"], why: "An organ system, like the digestive or nervous system, is several organs working together."},
+  {id: "h22", t: "homeo", q: "Red blood cells have no nucleus and are shaped like flattened disks. How does this help?", a: ["More room to carry oxygen", "They can divide faster", "They make more ATP", "They can swallow bacteria more easily"], why: "Without a nucleus there's more room for hemoglobin, which carries oxygen. Structure fits function."},
+  {id: "h23", t: "homeo", q: "Root hair cells have long, thin extensions. What is this shape for?", a: ["More surface area to absorb water", "Making food from the sunlight that reaches the soil", "Sending nerve signals", "Storing starch for winter"], why: "The long extensions add surface area so the root can absorb more water and minerals."}
+);
+/* every idea in the unit; the full test asks one question from each */
+const CONCEPTS = [
+  ["theory", "theory", "The three parts of cell theory", ["c01", "c02", "c03", "c04", "c05", "c06"]],
+  ["theory", "notTheory", "What cell theory does NOT say", ["c07", "c08"]],
+  ["theory", "history", "How cells were discovered", ["c09", "c10", "c11"]],
+  ["theory", "micro", "Microscopes and stains", ["c12", "c13", "c14", "c15", "c16", "c17"]],
+  ["types", "proDef", "Prokaryotes: no nucleus", ["p01", "p02", "p03"]],
+  ["types", "euDef", "Eukaryotes: nucleus and organelles", ["p04", "p05"]],
+  ["types", "examples", "Which organisms are which", ["p06", "p07", "p08"]],
+  ["types", "both", "What every cell has", ["p09", "p10", "p11"]],
+  ["types", "sizeMulti", "Size, complexity and multicellularity", ["p12", "p13", "p14", "p15"]],
+  ["types", "proParts", "What prokaryotes have and lack", ["p16", "p17", "p18"]],
+  ["types", "bactFig", "Reading a prokaryote diagram", ["p19", "p20", "p21"]],
+  ["parts", "nucleus", "Nucleus, nucleolus and nuclear envelope", ["o01", "o02", "o03", "o04", "o05"]],
+  ["parts", "ribo", "Ribosomes and rough ER", ["o06", "o07", "o08", "o09"]],
+  ["parts", "ser", "Smooth ER", ["o10", "o11"]],
+  ["parts", "golgi", "Golgi apparatus and vesicles", ["o12", "o13", "o14", "o15"]],
+  ["parts", "vacuole", "Vacuoles", ["o16", "o17"]],
+  ["parts", "lyso", "Lysosomes", ["o18", "o19"]],
+  ["parts", "cyto", "Cytoskeleton and centrioles", ["o20", "o21", "o22"]],
+  ["parts", "mito", "Mitochondria and ATP", ["o23", "o24", "o25"]],
+  ["parts", "chloro", "Chloroplasts", ["o26", "o27"]],
+  ["parts", "wall", "Cell wall", ["o28", "o29"]],
+  ["parts", "cytoplasm", "Cytoplasm", ["o30", "o31"]],
+  ["parts", "protPath", "The path of a protein", ["o32", "o33", "o34"]],
+  ["parts", "cellJobs", "Organelles in specialized cells", ["o35", "o36", "o37", "o38"]],
+  ["parts", "animalFig", "Labeling an animal cell", ["o39", "o40", "o41", "o42", "o43", "o44", "o45", "o46", "o47", "o48"]],
+  ["pva", "onlyOne", "Plant-only and animal-only parts", ["v01", "v02", "v03", "v04", "v05"]],
+  ["pva", "vacShape", "Cell shape and vacuole size", ["v06", "v07"]],
+  ["pva", "identify", "Identifying a cell from its parts", ["v08", "v09", "v10"]],
+  ["pva", "plantFig", "Labeling a plant cell", ["v11", "v12", "v13", "v14", "v15", "v16"]],
+  ["pva", "bothPA", "What plant and animal cells share", ["v17", "v18"]],
+  ["mem", "memJob", "What the membrane does (vs the cell wall)", ["m01", "m02", "m03", "m21", "m22"]],
+  ["mem", "bilayer", "Phospholipid bilayer: heads and tails", ["m04", "m05", "m06", "m07", "m08"]],
+  ["mem", "fluidMosaic", "Fluid mosaic model", ["m09", "m10"]],
+  ["mem", "selPerm", "Selectively permeable", ["m11", "m12", "m13"]],
+  ["mem", "memProt", "Membrane proteins", ["m14", "m15", "m16"]],
+  ["mem", "memFig", "Reading a membrane diagram", ["m18", "m19", "m20"]],
+  ["trans", "conc", "Solutes, concentration and gradients", ["x01", "x02", "x03", "x04", "x05"]],
+  ["trans", "diffusion", "Diffusion and equilibrium", ["x06", "x07", "x08", "x09", "x10"]],
+  ["trans", "facil", "Facilitated diffusion", ["x11", "x12", "x13"]],
+  ["trans", "osmosis", "Osmosis", ["x14", "x15", "x16"]],
+  ["trans", "passive", "Passive transport", ["x17", "x18"]],
+  ["trans", "active", "Active transport", ["x19", "x20", "x21", "x22"]],
+  ["trans", "bulk", "Endocytosis and exocytosis", ["x23", "x24", "x25", "x26", "x27"]],
+  ["trans", "transFig", "Reading a transport diagram", ["x28", "x29", "x30"]],
+  ["trans", "whichTrans", "Choosing the type of transport", ["x31", "x32", "x33"]],
+  ["ton", "hyper", "Hypertonic", ["n01", "n02", "n03"]],
+  ["ton", "hypo", "Hypotonic", ["n04", "n05", "n06"]],
+  ["ton", "iso", "Isotonic", ["n07", "n08"]],
+  ["ton", "waterDir", "Which way water moves", ["n09", "n10", "n11", "n12", "n32"]],
+  ["ton", "relative", "Comparing a cell to its solution", ["n13", "n14", "n15"]],
+  ["ton", "pctWater", "Percent water and solute", ["n16", "n17", "n18"]],
+  ["ton", "rbc", "Animal cells in each solution", ["n19", "n20", "n21", "n22"]],
+  ["ton", "plantSol", "Plant cells in each solution", ["n23", "n24", "n25", "n26"]],
+  ["ton", "lysis", "Cytolysis, plasmolysis and turgor", ["n27", "n28", "n29", "n30", "n31"]],
+  ["prob", "permAll", "Everything can cross", ["b01", "b02", "b03"]],
+  ["prob", "permWater", "Only water can cross", ["b04", "b05", "b06"]],
+  ["prob", "permSome", "Some solutes cross, some don't", ["b07", "b08", "b09", "b10"]],
+  ["prob", "utube", "Which side rises", ["b11", "b12", "b13"]],
+  ["prob", "finalConc", "Final concentrations", ["b14", "b15", "b16"]],
+  ["prob", "soluteOnly", "When only a solute can cross", ["b17", "b18"]],
+  ["prob", "cellsTubes", "Cells and tubes in a solution", ["b19", "b20", "b21", "b22"]],
+  ["prob", "massChange", "Reading mass changes", ["b23", "b24", "b25"]],
+  ["prob", "egg", "The shell-less egg", ["b26", "b27", "b28", "b29"]],
+  ["prob", "starchBag", "Starch, glucose and iodine bag", ["b30", "b31", "b32", "b33"]],
+  ["real", "bodyWater", "Water balance in your body", ["r01", "r02", "r12", "r13"]],
+  ["real", "fish", "Fish in the wrong water", ["r03", "r04", "r05"]],
+  ["real", "iv", "IV fluids and blood cells", ["r06", "r07", "r08"]],
+  ["real", "everyday", "Salt, food and plants", ["r09", "r10", "r11", "r14", "r15"]],
+  ["homeo", "homeoDef", "What homeostasis is", ["h01", "h02"]],
+  ["homeo", "uni", "Single-celled organisms", ["h03", "h04", "h05", "h06", "h07"]],
+  ["homeo", "special", "Specialization: structure fits function", ["h08", "h09", "h10", "h22", "h23"]],
+  ["homeo", "communicate", "Cell communication", ["h11", "h12", "h13"]],
+  ["homeo", "levels", "Levels of organization in order", ["h14", "h15", "h16"]],
+  ["homeo", "tissueOrgan", "Tissues, organs and organ systems", ["h17", "h18", "h19", "h20", "h21"]]
+];
+
+/* short answers: graded by the AI as a 9th grade biology teacher, 3 points each */
+const SA = [
+  {id: "a01", t: "types", q: "Compare prokaryotic and eukaryotic cells. Give two differences, two things they have in common, and an example of each type.", key: ["Prokaryotes have no nucleus (DNA in the cytoplasm); eukaryotes keep DNA in a nucleus", "Eukaryotes have membrane-bound organelles (mitochondria, ER, Golgi); prokaryotes don't", "Prokaryotes are smaller and simpler; eukaryotes are bigger and more complex", "Prokaryotes are only single-celled; eukaryotes can be single-celled or multicellular", "Both have a cell membrane, DNA, cytoplasm and ribosomes", "Examples: bacteria are prokaryotes; plants, animals, fungi and protists are eukaryotes"], model: "Prokaryotes have no nucleus, so their DNA is in the cytoplasm, while eukaryotes keep their DNA inside a nucleus. Eukaryotes also have membrane-bound organelles like mitochondria and are bigger and more complex. Both kinds of cells have a cell membrane, DNA, cytoplasm and ribosomes. Bacteria are prokaryotes, and plants and animals are eukaryotes."},
+  {id: "a02", t: "theory", q: "State the three parts of cell theory. Then explain why the invention of the microscope was needed before cell theory could be developed.", key: ["All living things are made up of cells", "Cells are the basic units of structure and function in living things", "New cells are produced from existing cells", "Most cells are too small to see without a microscope, so they couldn't be discovered or studied before microscopes (Hooke saw cork cells, Leeuwenhoek saw living cells)"], model: "Cell theory says that all living things are made of cells, cells are the basic units of structure and function in living things, and new cells are produced from existing cells. Cells are too small to see with your eyes alone, so nobody knew they existed until microscopes were invented. Then scientists like Hooke and Leeuwenhoek could see cells and study them."},
+  {id: "a03", t: "parts", q: "Describe the path a protein takes from the instructions in the nucleus until it is released from the cell. Name each organelle and its job along the way.", key: ["Nucleus: DNA holds the coded instructions; a copy leaves through the nuclear pores", "Ribosomes (many on the rough ER) build the protein", "Rough ER modifies the protein and sends it on in a vesicle", "Golgi apparatus modifies, sorts and packages it into a vesicle", "The vesicle carries it to the cell membrane, fuses with it and releases it (exocytosis)"], model: "The instructions are coded in DNA in the nucleus, and a copy leaves through the nuclear pores. Ribosomes on the rough ER build the protein, and the rough ER modifies it and sends it to the Golgi apparatus in a vesicle. The Golgi modifies, sorts and packages the protein into another vesicle, which moves to the cell membrane, fuses with it and releases the protein outside by exocytosis."},
+  {id: "a04", t: "parts", q: "Heart muscle cells have many more mitochondria than most cells. Explain why. Then name one other specialized cell that has a lot of one kind of organelle, and explain why it needs it.", key: ["Mitochondria convert the energy in food (glucose) into ATP, usable energy", "Heart muscle works nonstop and needs a lot of ATP", "A correct second example: pancreas cell → ribosomes, rough ER and Golgi (makes and exports enzymes); white blood cell → lysosomes (digests bacteria); liver cell → smooth ER (breaks down toxins); leaf cell → chloroplasts (photosynthesis); sperm cell → mitochondria (swimming)", "Explains how the organelle's job matches what the cell does"], model: "Mitochondria turn the energy in glucose into ATP, the energy cells can use. Heart muscle cells contract all day and night, so they need huge amounts of ATP and are packed with mitochondria. White blood cells have lots of lysosomes, because they swallow bacteria and need the lysosomes' enzymes to digest them."},
+  {id: "a05", t: "pva", q: "Name three structures found in plant cells but not animal cells, and explain the job of each. Then name one structure found in animal cells but not plant cells.", key: ["Cell wall: supports and protects the cell and gives it a fixed shape", "Chloroplasts: capture energy from sunlight to make glucose (photosynthesis)", "Large central vacuole: stores water and presses on the wall to keep the cell firm (turgor pressure)", "Animal only: centrioles (help organize cell division)"], model: "Plant cells have a cell wall, which supports and protects the cell and gives it a box-like shape. They have chloroplasts, which capture sunlight to make glucose by photosynthesis. They also have a large central vacuole that stores water and pushes against the cell wall to keep the plant firm. Animal cells have centrioles, which help with cell division, and plant cells don't."},
+  {id: "a06", t: "mem", q: "Describe the structure of the cell membrane using the fluid mosaic model. Then explain how its structure makes it selectively permeable.", key: ["It's a phospholipid bilayer: two layers of phospholipids", "Hydrophilic phosphate heads face the water outside and inside the cell; hydrophobic tails point inward", "Proteins (channels, carriers/pumps, receptors) are set in it like a mosaic, and the parts can move (fluid)", "Small nonpolar molecules (oxygen, CO2) pass through the bilayer; large, charged or polar molecules can't, so they need transport proteins", "So it lets some substances through and keeps others out"], model: "The membrane is a phospholipid bilayer. The water-loving (hydrophilic) heads face the watery outside and the cytoplasm, and the water-fearing (hydrophobic) tails point into the middle. Proteins are scattered through it like a mosaic, and all the parts can drift around, so it is fluid. Small molecules like oxygen can slip through the bilayer, but large or charged molecules like glucose and ions can't, so they need protein channels or pumps. That's why the membrane is selectively permeable."},
+  {id: "a07", t: "trans", q: "Compare passive and active transport. Give an example of each, and explain which one needs energy and why.", key: ["Passive transport: molecules move from high to low concentration (down the gradient) with no energy", "Passive examples: diffusion, facilitated diffusion, osmosis", "Active transport: molecules move from low to high concentration (against the gradient) and need energy (ATP)", "Active examples: protein pumps, endocytosis, exocytosis", "Active needs energy because it goes against the concentration gradient (or moves whole vesicles)"], model: "Passive transport moves molecules from high to low concentration, down the gradient, so it needs no energy. Diffusion, facilitated diffusion and osmosis are passive. Active transport moves molecules from low to high concentration, against the gradient, so the cell has to spend ATP, usually through protein pumps. Endocytosis and exocytosis are also active because moving vesicles takes energy."},
+  {id: "a08", t: "trans", q: "Explain the differences between diffusion, facilitated diffusion and osmosis. Include what moves, which way it moves, and whether a protein is needed.", key: ["Diffusion: molecules move from high to low concentration straight through the bilayer, no protein, no energy", "Facilitated diffusion: molecules move from high to low through a channel or carrier protein, no energy; used for large, charged or polar molecules like glucose and ions", "Osmosis: the diffusion of water across a selectively permeable membrane, toward the side with more solute (hypotonic to hypertonic), often through aquaporins", "All three are passive"], model: "In diffusion, small molecules like oxygen move from high to low concentration straight through the lipid bilayer. Facilitated diffusion is also high to low, but the molecules, like glucose or ions, need a channel or carrier protein to get across. Osmosis is the diffusion of water across a selectively permeable membrane, from the side with less solute to the side with more solute, often through aquaporins. None of them need energy, because they are all passive."},
+  {id: "a09", t: "trans", q: "Describe endocytosis and exocytosis. Give an example of each, and explain why they count as active transport.", key: ["Endocytosis: the membrane folds in around material and pinches off a vesicle inside the cell (taking in)", "Example: a white blood cell engulfing a bacterium (phagocytosis), or taking in large particles", "Exocytosis: a vesicle fuses with the cell membrane and releases its contents outside", "Example: pancreas cells releasing digestive enzymes, or cells releasing hormones", "Both use energy (ATP), so they are active"], model: "In endocytosis the cell membrane folds in around something and pinches off, bringing it into the cell in a vesicle, like a white blood cell swallowing a bacterium. In exocytosis a vesicle fuses with the cell membrane and dumps its contents outside, like pancreas cells releasing digestive enzymes. Both need energy from ATP to move the membrane and vesicles, so they are active transport."},
+  {id: "a10", t: "ton", q: "A red blood cell and a plant cell are each placed in a hypotonic, an isotonic and a hypertonic solution. Describe what happens to each cell in each solution, and explain why.", key: ["Hypotonic: water moves in. The red blood cell swells and can burst (cytolysis). The plant cell becomes turgid (firm); the cell wall keeps it from bursting", "Isotonic: water moves in and out equally. The red blood cell stays normal. The plant cell is flaccid (limp)", "Hypertonic: water moves out. The red blood cell shrivels. The plant cell goes through plasmolysis (its membrane pulls away from the wall)", "Water always moves toward the higher solute concentration"], model: "Water always moves toward more solute. In a hypotonic solution water moves in: the red blood cell swells and can burst (cytolysis), while the plant cell becomes turgid because its cell wall pushes back. In an isotonic solution water moves in and out equally, so the red blood cell stays normal and the plant cell is limp (flaccid). In a hypertonic solution water moves out: the red blood cell shrivels and the plant cell's membrane pulls away from the wall (plasmolysis)."},
+  {id: "a11", t: "ton", q: "A cell that is 4% salt is placed in a 12% salt solution. Its membrane lets only water through. Is the solution hypertonic, hypotonic or isotonic to the cell? Explain which way water moves, what happens to the cell, and how the salt concentration inside the cell changes.", key: ["The solution is hypertonic to the cell (12% > 4%); the cell is hypotonic to the solution", "Salt can't cross, so only water moves", "Water moves out of the cell, toward the higher solute concentration (osmosis)", "The cell shrinks", "The salt inside becomes more concentrated (above 4%) because water left; the solution gets diluted below 12%"], model: "The 12% solution is hypertonic to the 4% cell. Salt can't cross the membrane, so only water moves, and it moves toward the higher solute concentration, out of the cell by osmosis. The cell shrinks. The amount of salt in the cell doesn't change, but since water left, the salt inside becomes more concentrated than 4%."},
+  {id: "a12", t: "prob", q: "A U-tube has a membrane that lets water and salt through but not starch. Side A has 15% salt and 5% starch. Side B has 5% salt and 15% starch. Explain what happens to the salt, the starch and the water, and which side's level rises.", key: ["Salt moves from A to B (high to low) until both sides are 10%", "Starch can't cross, so it stays where it is (A 5%, B 15%)", "B has more starch that can't leave, so B is hypertonic", "Water moves into B by osmosis", "B's level rises and A's falls; B ends with more volume"], model: "Salt can cross, so it diffuses from A (15%) to B (5%) until both sides are 10% salt. Starch can't cross, so A keeps 5% starch and B keeps 15% starch. Because B has more starch that can't leave, it stays hypertonic, so water moves into B by osmosis. The level on side B rises and side A falls."},
+  {id: "a13", t: "prob", q: "A bag of dialysis tubing filled with starch and glucose solution is placed in a beaker of water with iodine (amber). After 20 minutes the inside of the bag is blue-black, the beaker is still amber, and a glucose test strip dipped in the beaker turns positive. Explain what moved, what didn't and why, and what this shows about membranes.", key: ["Iodine moved into the bag and turned the starch blue-black", "Glucose moved out of the bag into the beaker (high to low), so the test strip was positive", "Starch did not leave the bag, so the beaker stayed amber", "Starch is too big (a polymer of many glucose units); iodine, glucose and water are small enough to pass", "Shows the membrane is selectively permeable, and molecules diffuse from high to low"], model: "Iodine diffused into the bag, where it reacted with the starch and turned it blue-black. Glucose diffused out of the bag into the beaker, from high to low concentration, which is why the test strip was positive. Starch stayed in the bag because it's a huge molecule made of many glucose units and can't fit through the tubing, so the beaker stayed amber. This shows that membranes are selectively permeable: small molecules pass and large ones don't."},
+  {id: "a14", t: "prob", q: "A cell is 10% salt and 5% acid. The solution outside is 12% salt and 30% acid. The membrane lets ONLY acid through. Explain what moves and which way, what the final acid concentration is, and whether osmosis happens.", key: ["Only acid can cross; it moves into the cell, from 30% to 5% (high to low)", "Acid evens out at 17.5% on both sides ((30 + 5) ÷ 2)", "Water can't cross, so there is no osmosis", "Salt stays where it is", "The cell gets slightly bigger only because acid moved in"], model: "Only acid can cross the membrane, so acid diffuses from the outside (30%) into the cell (5%) until both sides have 17.5% acid. Water can't cross, so no osmosis happens, and the salt stays where it is. The cell gets a little bigger only because acid moved in, not water."},
+  {id: "a15", t: "prob", q: "An egg is soaked in vinegar until its shell dissolves. Then it is placed in tap water, then in corn syrup (about 60% solute), then in tap water again. The egg is about 8% solute. Predict how the egg's mass changes in each liquid after the vinegar, and explain why using tonicity.", key: ["Vinegar (an acid) dissolves the calcium carbonate shell, leaving the membrane", "Tap water: hypotonic to the egg → water moves in → mass goes up, egg swells", "Corn syrup: hypertonic to the egg → water moves out → mass goes down, egg shrinks", "Tap water again: hypotonic → water moves back in → mass goes up", "Water always moves toward the higher solute concentration"], model: "The acid in vinegar dissolves the calcium shell, leaving just the membrane. In tap water, which is hypotonic to the egg, water moves in by osmosis, so the egg swells and gains mass. In corn syrup, which is hypertonic, water moves out, so the egg shrinks and loses mass. Back in tap water, water moves in again and the egg gains mass. Water always moves toward the side with more solute."},
+  {id: "a16", t: "real", q: "Explain why an ocean fish would die if moved to fresh water, and why a freshwater fish would die in salt water. Use the words hypotonic and hypertonic.", key: ["Ocean water has more solute (salt) than fresh water", "Ocean fish in fresh water: the water is hypotonic to its cells → water moves in → cells swell and can burst", "Freshwater fish in salt water: the water is hypertonic to its cells → water moves out → cells shrivel (dehydrate)", "Either way its cells can't maintain homeostasis, and the fish dies"], model: "Ocean water has much more salt than fresh water. An ocean fish's cells are adapted to salty water, so fresh water is hypotonic to them: water moves into the cells, which swell and can burst. A freshwater fish's cells have less salt than seawater, so salt water is hypertonic to them: water moves out, and the cells shrivel. In both cases the fish can't keep homeostasis and dies."},
+  {id: "a17", t: "real", q: "Seawater is about 3.5% salt. Explain why drinking it makes a person dehydrated instead of hydrated, and what happens to their red blood cells and body if they get very dehydrated.", key: ["Seawater is hypertonic to body cells (body fluids are about 0.9% salt)", "Water leaves the body's cells and tissues by osmosis → dehydration", "Dehydrated blood plasma is hypertonic to red blood cells → water leaves them → they shrivel", "Shriveled, misshapen red blood cells carry less oxygen", "Tissues and organs starved of oxygen can fail, which can cause death"], model: "Seawater is much saltier than the fluids in your body, so it's hypertonic to your cells. Water moves out of your cells by osmosis, which dehydrates you even more. If you get very dehydrated, your blood plasma becomes hypertonic to your red blood cells, so they lose water and shrivel. Misshapen red blood cells carry less oxygen, so tissues and organs don't get enough oxygen and can fail."},
+  {id: "a18", t: "real", q: "A person drinks far too much water very quickly. Explain what happens to their blood and their red blood cells, and why.", key: ["The blood plasma gets diluted, becoming hypotonic to the red blood cells (and other cells)", "Water moves into the cells by osmosis", "Red blood cells have no cell wall, so they swell and can burst (cytolysis)", "Swelling body cells can be dangerous (for example in the brain)"], model: "Drinking that much water dilutes the blood, so the plasma becomes hypotonic to the red blood cells. Water moves into the red blood cells by osmosis, and since they have no cell wall, they swell and can burst. Other body cells swell too, which can be very dangerous."},
+  {id: "a19", t: "homeo", q: "Explain how a single-celled organism maintains homeostasis, and how a multicellular organism does it differently. Use the words specialization and communication.", key: ["A single cell does every job itself: grows, responds to its environment, transforms energy and reproduces", "It keeps homeostasis by regulating the water and solutes that cross its membrane and responding to changes", "In a multicellular organism, cells are specialized for particular jobs", "Specialized cells communicate with chemical signals (received by receptors) so they work together", "Together they keep the whole organism's internal conditions stable"], model: "A single-celled organism has to do everything by itself: it grows, responds to its environment, transforms energy and reproduces. It maintains homeostasis by controlling the water and solutes that cross its membrane and responding to changes around it. In a multicellular organism, cells go through specialization, so different cells do different jobs. Those cells use communication, sending chemical signals that other cells pick up with receptors, so they can work together and keep the whole body stable."},
+  {id: "a20", t: "homeo", q: "List the levels of organization from cell to organism. Define each level and give an example of each from one body system.", key: ["Cell: the basic unit of life (e.g., a neuron)", "Tissue: a group of similar cells working together (e.g., nerve tissue)", "Organ: a group of tissues working together (e.g., the brain)", "Organ system: a group of organs working together (e.g., the nervous system)", "Organism: the whole living thing (e.g., a person)"], model: "A cell is the basic unit of life, like a neuron. A tissue is a group of similar cells working together, like nerve tissue. An organ is a group of tissues working together, like the brain. An organ system is a group of organs working together, like the nervous system. All the organ systems together make up the organism, like a person."}
+];
+
+/* glossary terms */
+const GLOSS = [
+  ["Cell", "The basic unit of structure and function in living things"],
+  ["Cell membrane", "Thin, flexible barrier around a cell that controls what enters and leaves"],
+  ["Cell wall", "Strong supporting layer around the cell membrane in plants, fungi and many bacteria"],
+  ["Nucleus", "Organelle that holds the cell's DNA and controls the cell's activities"],
+  ["Eukaryote", "An organism whose cells have a nucleus"],
+  ["Prokaryote", "A single-celled organism whose cell has no nucleus"],
+  ["Cytoplasm", "The fluid part of the cell outside the nucleus"],
+  ["Organelle", "A specialized structure that does an important job inside a eukaryotic cell"],
+  ["Lipid bilayer", "The flexible double layer of phospholipids that makes up the cell membrane"],
+  ["Selectively permeable", "Letting some substances cross a membrane while keeping others out"],
+  ["Homeostasis", "The relatively constant internal conditions that organisms maintain"],
+  ["Diffusion", "Movement of particles from an area of higher concentration to an area of lower concentration"],
+  ["Facilitated diffusion", "Movement of molecules from high to low concentration through protein channels or carriers"],
+  ["Osmosis", "Diffusion of water through a selectively permeable membrane"],
+  ["Isotonic", "Having the same solute concentration as another solution"],
+  ["Hypertonic", "Having a higher solute concentration than another solution"],
+  ["Hypotonic", "Having a lower solute concentration than another solution"],
+  ["Tissue", "A group of similar cells that perform a particular function"],
+  ["Organ", "A group of tissues that work together to perform closely related functions"],
+  ["Organ system", "A group of organs that work together to perform a specific function"],
+  ["Active transport", "Moving materials from low to high concentration, which requires energy"],
+  ["Passive transport", "Movement across a membrane from high to low concentration that uses no energy"],
+  ["Endocytosis", "Taking material into the cell by folding in the cell membrane"],
+  ["Exocytosis", "Releasing material from the cell when a vesicle fuses with the cell membrane"],
+  ["Concentration gradient", "A difference in concentration from one area to another"],
+  ["Solute", "A substance that is dissolved in a solution"],
+  ["Ribosome", "Small particle that makes proteins following coded instructions from DNA"],
+  ["Mitochondrion", "Organelle that converts the chemical energy in food into ATP the cell can use"],
+  ["Chloroplast", "Organelle that captures energy from sunlight and uses it to make glucose"],
+  ["Golgi apparatus", "Organelle that modifies, sorts and packages proteins for storage or release"],
+  ["Lysosome", "Organelle filled with enzymes that break down food, old organelles and invaders"],
+  ["Vacuole", "Saclike structure that stores water, salts, proteins and carbohydrates"],
+  ["Cytoskeleton", "Network of protein fibers that helps the cell keep its shape and move"],
+  ["Endoplasmic reticulum", "Membrane system where lipids are made and proteins are modified"],
+  ["Aquaporin", "Channel protein that lets water molecules cross the membrane"],
+  ["Plasmolysis", "When a plant cell loses water and its membrane pulls away from the cell wall"],
+  ["Cytolysis", "When a cell bursts after taking in too much water"],
+  ["Turgor pressure", "Pressure of water in the central vacuole pushing against the cell wall"]
+];
+
+/* how many concepts of each topic the shorter test pulls (35 multiple choice) */
+const FULL_MIX = {theory: 2, types: 3, parts: 6, pva: 2, mem: 3, trans: 4, ton: 5, prob: 5, real: 2, homeo: 3};
+/* short answers come 2 from tonicity, then one from each of these groups */
+const TON_TOPICS = ["ton", "prob", "real"];
+const SA_GROUPS = [["theory", "types"], ["parts", "pva"], ["mem", "trans"], ["homeo"]];
+
+/* ---------- figures ---------- */
+const AH = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="flh"/></marker></defs>`;
+const tagc = (x, y, t) => `<circle class="tagc" cx="${x}" cy="${y}" r="12"/><text class="tagt" x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text>`;
+// letter tag with a leader line ending in a dot at (px, py)
+const tag = (x, y, t, px, py) => `<line class="lead" x1="${x}" y1="${y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="2.6" fill="var(--ink)"/>${tagc(x, y, t)}`;
+const lines = (x, y, arr, cls = "tx b", anchor = "middle", dy = 17) => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${arr.map((l, i) => `<tspan x="${x}" dy="${i ? dy : 0}">${esc(l)}</tspan>`).join("")}</text>`;
+const P = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+const arc = (cx, cy, r, a1, a2) => { const [x1, y1] = P(cx, cy, r, a1), [x2, y2] = P(cx, cy, r, a2); return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}`; };
+const mito = (cx, cy, rx, ry, rot) => {
+  let z = "";
+  for (let i = 0; i <= 6; i++) z += `${i ? "L" : "M"}${(-rx * .72 + i * rx * .24).toFixed(1)},${(i % 2 ? ry * .55 : -ry * .55).toFixed(1)} `;
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})"><ellipse class="mit" rx="${rx}" ry="${ry}"/><path class="mitc" d="${z}"/></g>`;
+};
+const chloro = (cx, cy, rx, ry, rot) => {
+  let g = "";
+  for (let i = -1; i <= 1; i++) for (let k = 0; k < 3; k++) g += `<rect class="chls" x="${(i * rx * .48 - rx * .14).toFixed(1)}" y="${(-ry * .5 + k * ry * .36).toFixed(1)}" width="${(rx * .28).toFixed(1)}" height="${(ry * .22).toFixed(1)}" rx="1"/>`;
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})"><ellipse class="chl" rx="${rx}" ry="${ry}"/>${g}</g>`;
+};
+const golgi = (cx, cy, rs, a1, a2) => rs.map(r => `<path class="golp" d="${arc(cx, cy, r, a1, a2)}"/><path class="golpi" d="${arc(cx, cy, r, a1, a2)}"/>`).join("");
+const rer = (cx, cy, rs, a1, a2) => rs.map(r => {
+  let dots = "";
+  for (let a = a1 + 4; a < a2 - 2; a += 9) for (const rr of [r + 6.5, r - 6.5]) { const [x, y] = P(cx, cy, rr, a + (rr > r ? 0 : 4.5)); dots += `<circle class="rib" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2"/>`; }
+  return `<path class="er" d="${arc(cx, cy, r, a1, a2)}"/><path class="eri" d="${arc(cx, cy, r, a1, a2)}"/>${dots}`;
+}).join("");
+const wave = (x, y, len, amp, n) => { let d = `M${x},${y}`; const w = len / n; for (let i = 0; i < n; i++) d += ` q${w / 2},${i % 2 ? amp : -amp} ${w},0`; return d; };
+const ribs = pts => pts.map(([x, y]) => `<circle class="rib" cx="${x}" cy="${y}" r="3"/>`).join("");
+// scattered molecules inside a box (same layout every time)
+function dots(x, y, w, h, n, cls, seed) {
+  let s = seed, out = "";
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < n; i++) out += `<circle class="${cls}" cx="${(x + 8 + r() * (w - 16)).toFixed(1)}" cy="${(y + 8 + r() * (h - 16)).toFixed(1)}" r="5"/>`;
+  return out;
+}
+const FIG = {};
+
+FIG.animal = () => {
+  const nx = 290, ny = 200;
+  return `<svg viewBox="0 0 680 400" role="img" aria-label="Animal cell with ten structures labeled A to J">
+    <ellipse class="cyt" cx="340" cy="200" rx="268" ry="168"/>
+    ${rer(nx, ny, [86, 101, 116], -78, 22)}
+    <circle class="nuc" cx="${nx}" cy="${ny}" r="66"/><circle class="env" cx="${nx}" cy="${ny}" r="60"/>
+    <path class="dna" d="M252,214 q12,-20 26,-4 t22,8 M260,168 q10,8 22,-2 M296,234 q14,-6 22,6" opacity=".55"/>
+    <circle class="nuc2" cx="305" cy="186" r="20"/>
+    ${golgi(560, 215, [56, 68, 80, 92], 150, 210)}
+    <circle class="ves" cx="536" cy="160" r="8"/><circle class="ves" cx="552" cy="274" r="7"/><circle class="ves" cx="522" cy="302" r="5.5"/>
+    ${mito(165, 122, 40, 18, -25)}${mito(436, 300, 38, 17, 18)}
+    <circle class="lys" cx="446" cy="88" r="16"/><circle class="lysd" cx="440" cy="84" r="2.4"/><circle class="lysd" cx="451" cy="93" r="2.4"/><circle class="lysd" cx="448" cy="80" r="2"/>
+    ${[0, 16, 32].map(k => `<path class="er" d="${wave(150, 258 + k, 90, 8, 4)}"/><path class="eri" d="${wave(150, 258 + k, 90, 8, 4)}"/>`).join("")}
+    <g transform="translate(330 322)"><rect class="cen" x="-28" y="-6" width="26" height="12" rx="3"/><line class="cenl" x1="-21" y1="-6" x2="-21" y2="6"/><line class="cenl" x1="-15" y1="-6" x2="-15" y2="6"/><line class="cenl" x1="-9" y1="-6" x2="-9" y2="6"/><rect class="cen" x="6" y="-16" width="12" height="26" rx="3"/><line class="cenl" x1="6" y1="-9" x2="18" y2="-9"/><line class="cenl" x1="6" y1="-3" x2="18" y2="-3"/><line class="cenl" x1="6" y1="3" x2="18" y2="3"/></g>
+    ${ribs([[200, 236], [214, 246], [382, 268], [396, 258], [118, 222], [478, 138], [246, 104], [232, 326], [480, 320], [130, 260]])}
+    ${tag(36, 200, "A", 224, 200)}${tag(170, 24, "B", 298, 178)}${tag(360, 24, "C", 355, 122)}${tag(644, 215, "D", 492, 215)}
+    ${tag(36, 110, "E", 140, 128)}${tag(500, 30, "F", 456, 77)}${tag(644, 300, "G", 557, 298)}${tag(36, 300, "H", 165, 291)}
+    ${tag(330, 386, "I", 318, 330)}${tag(644, 140, "J", 543, 157)}
+  </svg>`;
+};
+
+FIG.plant = () => `<svg viewBox="0 0 680 380" role="img" aria-label="Plant cell with six structures labeled A to F">
+    <rect class="wall" x="86" y="26" width="508" height="328" rx="20"/>
+    <rect class="cyt" x="104" y="44" width="472" height="292" rx="12"/>
+    <rect class="vac" x="236" y="78" width="290" height="214" rx="54"/>
+    ${rer(172, 122, [54, 64], 25, 95)}
+    <circle class="nuc" cx="172" cy="122" r="42"/><circle class="env" cx="172" cy="122" r="37"/><circle class="nuc2" cx="181" cy="115" r="12"/>
+    ${chloro(160, 262, 30, 14, 20)}${chloro(400, 314, 30, 13, -5)}${chloro(554, 240, 30, 13, 90)}${chloro(330, 61, 28, 11, 0)}${chloro(470, 62, 26, 10, 4)}
+    ${mito(214, 300, 24, 11, -12)}${mito(552, 104, 22, 10, 80)}
+    ${ribs([[130, 200], [146, 220], [200, 190], [520, 312], [560, 300], [270, 316], [120, 300]])}
+    ${tag(36, 80, "A", 95, 80)}${tag(36, 140, "E", 131, 133)}${tag(36, 200, "B", 104, 200)}${tag(36, 320, "F", 192, 304)}
+    ${tag(644, 150, "C", 526, 150)}${tag(644, 250, "D", 566, 248)}
+  </svg>`;
+
+FIG.bact = () => `<svg viewBox="0 0 620 260" role="img" aria-label="Rod-shaped single cell with five structures labeled A to E">
+    <path class="glass" d="${wave(478, 130, 120, 14, 4)}"/>
+    <rect class="wall" x="118" y="68" width="364" height="124" rx="62"/>
+    <rect class="cyt" x="130" y="80" width="340" height="100" rx="50"/>
+    <path class="dna" d="M262,128 c18,-36 62,-12 52,8 s-42,26 -12,36 s64,-26 82,-8 s-28,36 -70,18 s-62,-46 -40,-62 s50,8 34,24 s-56,4 -46,-16"/>
+    ${ribs([[170, 110], [186, 150], [214, 98], [380, 104], [410, 150], [440, 122], [358, 166], [204, 166], [430, 165], [160, 134]])}
+    ${tag(120, 30, "A", 190, 74)}${tag(60, 130, "B", 131, 130)}${tag(300, 22, "C", 300, 112)}${tag(470, 236, "D", 431, 168)}${tag(590, 84, "E", 557, 124)}
+  </svg>`;
+
+FIG.mem = () => {
+  let ph = "";
+  for (let x = 40; x <= 580; x += 24) {
+    if (x >= 280 && x <= 352) continue;
+    ph += `<path class="tail" d="M${x - 3},100 q-3,14 -1,28 M${x + 3},100 q3,14 1,28 M${x - 3},168 q-3,-14 -1,-28 M${x + 3},168 q3,-14 1,-28"/><circle class="head" cx="${x}" cy="92" r="8"/><circle class="head" cx="${x}" cy="176" r="8"/>`;
+  }
+  return `<svg viewBox="0 0 620 270" role="img" aria-label="Cell membrane: a double layer of molecules with round heads and two tails, with a large protein spanning it. Parts labeled A, B and C.">
+    <text class="tx s" x="310" y="34" text-anchor="middle">Outside the cell (watery)</text>
+    <text class="tx s" x="310" y="248" text-anchor="middle">Inside the cell (watery cytoplasm)</text>
+    ${ph}
+    <rect class="prot" x="288" y="66" width="58" height="136" rx="22"/><rect class="pore" x="309" y="66" width="16" height="136" rx="6"/>
+    <circle class="mol" cx="317" cy="108" r="5"/><circle class="mol" cx="317" cy="150" r="5"/>
+    ${tag(64, 44, "A", 64, 85)}${tag(22, 134, "B", 38, 118)}${tag(400, 40, "C", 344, 78)}
+  </svg>`;
+};
+
+FIG.trans = () => {
+  const panel = (x0, t, top, bot, mid) => `<rect class="bx" x="${x0}" y="36" width="190" height="238" rx="8"/>
+    <rect class="band" x="${x0}" y="132" width="190" height="40"/><line class="bl" x1="${x0}" y1="132" x2="${x0 + 190}" y2="132"/><line class="bl" x1="${x0}" y1="172" x2="${x0 + 190}" y2="172"/>
+    ${dots(x0 + 4, 44, 182, 82, top[0], top[1], top[2])}${dots(x0 + 4, 178, 182, 90, bot[0], bot[1], bot[2])}
+    ${mid}<line class="flow" x1="${x0 + 95}" y1="96" x2="${x0 + 95}" y2="210" marker-end="url(#ahT)"/>${tagc(x0 + 20, 22, t)}`;
+  return `<svg viewBox="0 0 660 300" role="img" aria-label="Three panels A, B and C showing molecules crossing a membrane">${AH("ahT")}
+    ${panel(16, "A", [13, "mol", 3], [3, "mol", 11], `<circle class="mol" cx="111" cy="152" r="5"/>`)}
+    ${panel(236, "B", [13, "mol2", 5], [3, "mol2", 17], `<rect class="prot" x="305" y="124" width="18" height="56" rx="6"/><rect class="prot" x="349" y="124" width="18" height="56" rx="6"/><circle class="mol2" cx="331" cy="152" r="5"/>`)}
+    ${panel(456, "C", [3, "mol", 7], [13, "mol", 23], `<rect class="prot" x="523" y="120" width="56" height="64" rx="12"/><rect class="atp" x="585" y="139" width="44" height="26" rx="13"/><text class="tx b" x="607" y="157" text-anchor="middle">ATP</text>`)}
+    <text class="tx s" x="330" y="294" text-anchor="middle">Top = outside the cell, bottom = inside. Dots are molecules; more dots = higher concentration.</text>
+  </svg>`;
+};
+
+FIG.rbc = () => {
+  const bumpy = (cx, cy, r, n) => {
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a = 360 / n * i, [x, y] = P(cx, cy, r, a), [qx, qy] = P(cx, cy, r + 11, a + 180 / n), [x2, y2] = P(cx, cy, r, a + 360 / n);
+      d += `${i ? "" : `M${x.toFixed(1)},${y.toFixed(1)} `}Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} `;
+    }
+    return d + "Z";
+  };
+  const box = (x0, t, inner) => `<rect class="bx" x="${x0}" y="14" width="180" height="180" rx="8"/>${inner}${tagc(x0 + 20, 34, t)}`;
+  return `<svg viewBox="0 0 600 210" role="img" aria-label="Three red blood cells: A is small and spiky, B is a normal disk, C is large and round">
+    ${box(10, "A", `<path class="rbc" d="${bumpy(100, 108, 26, 11)}"/>`)}
+    ${box(210, "B", `<circle class="rbc" cx="300" cy="108" r="44"/><circle class="rbci" cx="300" cy="108" r="22"/>`)}
+    ${box(410, "C", `<circle class="rbc" cx="500" cy="108" r="62"/>`)}
+  </svg>`;
+};
+
+FIG.plantTon = () => {
+  const box = (x0, t, inner) => `<rect class="bx" x="${x0}" y="10" width="180" height="210" rx="8"/><rect class="wall" x="${x0 + 30}" y="40" width="120" height="160" rx="8"/>${inner}${tagc(x0 + 20, 30, t)}`;
+  const full = (x0, vw, vh) => `<rect class="cyt2" x="${x0 + 40}" y="50" width="100" height="140" rx="5"/><rect class="vac" x="${x0 + 90 - vw / 2}" y="${120 - vh / 2}" width="${vw}" height="${vh}" rx="16"/>`;
+  const ch = (x0, pts) => pts.map(([x, y, r]) => chloro(x0 + x, y, 9, 4.5, r)).join("");
+  return `<svg viewBox="0 0 600 230" role="img" aria-label="Three plant cells: A is full and firm, B has a smaller vacuole, C has its membrane pulled away from the cell wall">
+    ${box(10, "A", full(10, 84, 124) + ch(10, [[50, 62, 90], [130, 178, 90]]))}
+    ${box(210, "B", full(210, 48, 70) + ch(210, [[52, 70, 90], [128, 170, 90], [70, 176, 0]]))}
+    ${box(410, "C", `<rect class="liq" x="450" y="50" width="100" height="140" rx="5"/><ellipse class="cyt2" cx="500" cy="120" rx="30" ry="44"/><ellipse class="vac" cx="500" cy="120" rx="13" ry="20"/>` + ch(410, [[84, 88, 70], [96, 152, 110]]))}
+  </svg>`;
+};
+
+// a cell sitting in a beaker of solution
+FIG.ton = (cell, out, note) => `<svg viewBox="0 0 480 290" role="img" aria-label="A cell containing ${esc(cell.join(", "))} in a solution of ${esc(out.join(", "))}. ${esc(note)}">
+    <rect class="liq" x="102" y="78" width="276" height="174"/>
+    <path class="glass" d="M100,40 V238 Q100,252 114,252 H366 Q380,252 380,238 V40"/>
+    <circle cx="246" cy="168" r="64" fill="var(--c-cyt)"/><circle class="memb" cx="246" cy="168" r="64"/>
+    <text class="tx s" x="246" y="${160 - (cell.length - 1) * 8.5 - 18}" text-anchor="middle">Cell</text>
+    ${lines(246, 166 - (cell.length - 1) * 8.5, cell)}
+    <text class="tx s" x="114" y="98">Solution</text>${lines(114, 116, out, "tx b", "start")}
+    <text class="tx s" x="240" y="280" text-anchor="middle">${esc(note)}</text>
+  </svg>`;
+
+// U-tube split by a membrane
+FIG.ut = (a, b, note) => `<svg viewBox="0 0 560 300" role="img" aria-label="U-tube. Side A: ${esc(a.join(", "))}. Side B: ${esc(b.join(", "))}. ${esc(note)}. Both sides start at the same level.">
+    <path class="liq" d="M190,100 V214 Q190,256 232,256 H328 Q370,256 370,214 V100 H310 V196 H250 V100 Z"/>
+    <path class="glass" d="M190,40 V214 Q190,256 232,256 H328 Q370,256 370,214 V40"/><path class="glass" d="M250,40 V196 H310 V40"/>
+    <line class="memb" x1="280" y1="198" x2="280" y2="254"/>
+    <line class="gr" x1="170" y1="100" x2="390" y2="100"/>
+    <text class="tx b" x="220" y="30" text-anchor="middle">Side A</text><text class="tx b" x="340" y="30" text-anchor="middle">Side B</text>
+    ${lines(178, 122, a, "tx b", "end")}${lines(382, 122, b, "tx b", "start")}
+    <text class="tx s" x="280" y="274" text-anchor="middle">membrane</text>
+    <text class="tx s" x="280" y="294" text-anchor="middle">${esc(note)}</text>
+  </svg>`;
+
+// a tube with a membrane at the bottom, standing in a beaker
+FIG.tube = (inside, out, note) => `<svg viewBox="0 0 480 300" role="img" aria-label="A tube holding ${esc(inside.join(", "))}, closed at the bottom by a membrane, stands in a beaker of ${esc(out.join(", "))}. ${esc(note)}.">
+    <rect class="liq" x="92" y="130" width="296" height="140"/>
+    <path class="glass" d="M90,70 V258 Q90,272 104,272 H376 Q390,272 390,258 V70"/>
+    <rect x="212" y="130" width="56" height="90" fill="var(--c-nuc)"/>
+    <path class="glass" d="M210,18 V220 M270,18 V220"/><line class="memb" x1="210" y1="220" x2="270" y2="220"/>
+    <line class="gr" x1="150" y1="130" x2="330" y2="130"/>
+    <text class="tx s" x="284" y="36">In the tube</text>${lines(284, 54, inside, "tx b", "start")}
+    <text class="tx s" x="294" y="186">In the beaker</text>${lines(294, 204, out, "tx b", "start")}
+    <text class="tx s" x="240" y="294" text-anchor="middle">${esc(note)}</text>
+  </svg>`;
+
+FIG.bag = () => `<svg viewBox="0 0 480 310" role="img" aria-label="A tied bag holding starch and glucose solution sits in a beaker of water with amber iodine">
+    <rect class="liq2" x="92" y="100" width="296" height="180"/>
+    <path class="glass" d="M90,60 V268 Q90,282 104,282 H376 Q390,282 390,268 V60"/>
+    <path d="M215,40 L222,72 Q170,110 178,190 Q186,262 240,262 Q294,262 302,190 Q310,110 258,72 L265,40 Z" fill="var(--c-cyt)" stroke="var(--ink)" stroke-width="2.2"/>
+    <line x1="210" y1="48" x2="270" y2="48" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+    ${lines(240, 176, ["Starch +", "glucose"])}
+    ${lines(106, 132, ["Water +", "iodine"], "tx b", "start")}
+    <text class="tx s" x="240" y="302" text-anchor="middle">At the start: the iodine in the beaker is amber</text>
+  </svg>`;
+
+FIG.mass = () => `<table><thead><tr><th>Beaker</th><th>Bag at start</th><th>Bag after 30 min</th></tr></thead><tbody>
+    <tr><td>X</td><td>10.0 g</td><td>12.4 g</td></tr><tr><td>Y</td><td>10.0 g</td><td>10.0 g</td></tr><tr><td>Z</td><td>10.0 g</td><td>8.1 g</td></tr></tbody></table>
+    <p class="figcap">Three bags each hold 20% sugar, and only water can cross the bag. Each bag sits in a different beaker.</p>`;
+
+const HERO_MINI = `<svg class="mini" viewBox="0 0 140 112" aria-hidden="true"><ellipse cx="70" cy="56" rx="64" ry="48" fill="var(--c-cyt)" stroke="var(--ink)" stroke-width="2"/><circle cx="58" cy="56" r="20" fill="var(--c-nuc)" stroke="var(--c-nuc-s)" stroke-width="2"/><circle cx="62" cy="52" r="7" fill="var(--c-nuc-s)" opacity=".75"/><g transform="translate(106 40) rotate(-20)"><ellipse rx="15" ry="7" fill="var(--c-mit)" stroke="var(--c-mit-s)" stroke-width="1.6"/><path d="M-10,-3 L-5,3 L0,-3 L5,3 L10,-3" fill="none" stroke="var(--c-mit-s)" stroke-width="1.2"/></g><g transform="translate(100 78)"><ellipse rx="12" ry="5.5" fill="var(--c-gol)" stroke="var(--c-gol-s)" stroke-width="1.4"/></g><circle cx="28" cy="42" r="2.6" fill="var(--c-rib)"/><circle cx="36" cy="82" r="2.6" fill="var(--c-rib)"/><circle cx="84" cy="88" r="2.6" fill="var(--c-rib)"/></svg>`;
+
+/* ---------- engine ---------- */
+const K = "cu4.";
+const SA_PTS = 3;
+const app = document.getElementById("app");
+
+const ITEMS = {};
+MC.forEach(q => ITEMS[q.id] = Object.assign({kind: "mc"}, q));
+SA.forEach(q => ITEMS[q.id] = Object.assign({kind: "sa"}, q));
+GLOSS.forEach(([term, def], i) => ITEMS["g" + (i + 1)] = {kind: "vocab", id: "g" + (i + 1), t: "vocab", term, def});
+const topicName = t => t === "vocab" ? "Vocabulary" : TOPICS[t];
+
+let run = store.get(K + "run", null);
+if (run && !(run.items || []).every(it => ITEMS[it.id])) run = null;
+const saveRun = () => run ? store.set(K + "run", run) : store.del(K + "run");
+
+/* ---------- building a test ---------- */
+function optsFor(q) {
+  if (q.kind === "vocab") {
+    const others = shuffle(GLOSS.map(g => g[0]).filter(x => x !== q.term)).slice(0, 3);
+    return shuffle([q.term, ...others]);
+  }
+  if (q.kind !== "mc") return null;
+  return q.fix ? q.a.slice().sort((x, y) => x.localeCompare(y, "en", {numeric: true})) : shuffle(q.a);
+}
+const item = id => ({id, opts: optsFor(ITEMS[id])});
+const take = (pool, n) => shuffle(pool).slice(0, n);
+const mcOf = t => MC.filter(q => q.t === t).map(q => q.id);
+const CONCEPT_OF = {}, CONCEPT_NAME = {};
+CONCEPTS.forEach(([t, k, name, ids]) => { CONCEPT_NAME[k] = name; ids.forEach(id => CONCEPT_OF[id] = k); });
+const conceptsOf = t => CONCEPTS.filter(c => c[0] === t);
+// one random question from each concept, n concepts per topic (all of them when n is left out)
+const byConcept = (t, n) => take(conceptsOf(t), n == null ? Infinity : n).map(c => pick(c[3]));
+
+// 2 tonicity short answers, then one from each of n - 2 other groups
+function pickSA(n) {
+  const ton = take(SA.filter(q => TON_TOPICS.includes(q.t)), 2);
+  const rest = take(SA_GROUPS, n - 2).map(g => pick(SA.filter(q => g.includes(q.t))));
+  return [...ton, ...rest].map(q => q.id);
+}
+
+const MODES = {
+  full: {title: "Full test: every concept", build() {
+    const mc = Object.keys(TOPICS).flatMap(t => shuffle(byConcept(t)));
+    return [...mc, ...pickSA(6)];
+  }},
+  short: {title: "Shorter practice test", build() {
+    const mc = shuffle(Object.entries(FULL_MIX).flatMap(([t, n]) => byConcept(t, n)));
+    return [...mc, ...pickSA(5)];
+  }},
+  quick: {title: "Quick quiz", build: () => take(MC.map(q => q.id), 12)},
+  ton: {title: "Tonicity drill", build: () => take(TON_TOPICS.flatMap(t => mcOf(t)), 15)},
+  org: {title: "Organelles drill", build: () => take([...mcOf("parts"), ...mcOf("pva")], 15)},
+  sa: {title: "Short answers", build: () => pickSA(5)},
+  vocab: {title: "Vocabulary", build: () => take(Object.keys(ITEMS).filter(id => ITEMS[id].kind === "vocab"), 20)},
+  missed: {title: "Redo missed", build: () => take(missedIds(), 20)},
+  topic: {title: "Topic practice", build: t => [...shuffle(byConcept(t)), ...take(SA.filter(q => q.t === t).map(q => q.id), 1)]}
+};
+
+function start(mode, arg) {
+  const ids = MODES[mode].build(arg);
+  if (!ids.length) return;
+  run = {mode, title: mode === "topic" ? TOPICS[arg] : MODES[mode].title, items: ids.map(item), i: 0, res: {}, t0: Date.now()};
+  saveRun(); show();
+}
+
+const missedIds = () => store.get(K + "missed", []).filter(id => ITEMS[id] && ITEMS[id].kind !== "sa");
+
+/* ---------- scoring (multiple choice only; short answers go to an AI) ---------- */
+function tally(r) {
+  let got = 0, max = 0;
+  const by = {};
+  for (const it of r.items) {
+    const q = ITEMS[it.id], a = r.res[it.id];
+    if (q.kind === "sa") continue;
+    const g = a && a.ok ? 1 : 0;
+    got += g; max += 1;
+    const b = by[q.t] = by[q.t] || {got: 0, max: 0};
+    b.got += g; b.max += 1;
+  }
+  return {got, max, pct: max ? Math.round(100 * got / max) : 0, by};
+}
+const answered = id => { const a = run.res[id]; return !!a && (ITEMS[id].kind !== "sa" || !!(a.text || "").trim()); };
+const canGoOn = id => ITEMS[id].kind === "sa" || !!run.res[id];
+
+/* ---------- home ---------- */
+function home() {
+  const hist = store.get(K + "hist", []);
+  const missed = missedIds();
+  const resume = run ? `<div class="resume"><p><strong>${esc(run.title)}</strong> in progress, question ${run.i + 1} of ${run.items.length}.</p><div class="rowbtns"><button class="btn" data-go="resume">Keep going</button><button class="btn ghost" data-go="discard">Start over</button></div></div>` : "";
+  const histHtml = hist.length ? `<div class="tbl"><table><thead><tr><th>When</th><th>Test</th><th>Score</th></tr></thead><tbody>${hist.slice(-8).reverse().map(h => `<tr><td class="n">${esc(new Date(h.d).toLocaleDateString("en-US", {month: "short", day: "numeric"}))}</td><td>${esc(h.title)}</td><td><span class="pill ${h.pct >= 80 ? "hi" : h.pct >= 60 ? "mid" : "lo"}">${h.pct}%</span></td></tr>`).join("")}</tbody></table></div>
+    <div class="hist-head"><span></span><button class="linkbtn" data-go="clearhist">Clear history</button></div>` : `<p class="hist-empty">Your scores will show up here.</p>`;
+  app.innerHTML = `
+    <header class="hero"><div><p class="eyebrow">Biology · Unit 4</p><h1>Cells</h1><p class="lede">Practice test, not the real one. At the end you copy a prompt into an AI chat, which scores your short answers like a 9th grade biology teacher. Paste its numbers back in for your final score.</p></div>${HERO_MINI}</header>
+    ${resume ? `<section class="section">${resume}</section>` : ""}
+    <section class="section"><h2>Start</h2><div class="modes">
+      <button class="mode primary" data-start="full"><span class="meta">${CONCEPTS.length} multiple choice + 6 short answers</span><h3>Full test: every concept</h3><p>One question on every idea in the unit, from cell theory and organelles to tonicity problems and homeostasis, in unit order. You get new questions each time.</p></button>
+      <button class="mode wide" data-start="short"><span class="meta">${Object.values(FULL_MIX).reduce((a, b) => a + b, 0)} multiple choice + 5 short answers</span><h3>Shorter practice test</h3><p>About half of the concepts, when you don't have time for the full test.</p></button>
+      <button class="mode" data-start="ton"><span class="meta">15 multiple choice</span><h3>Tonicity drill</h3><p>Hypertonic, hypotonic and isotonic, U-tubes, percent problems and real-life cases.</p></button>
+      <button class="mode" data-start="org"><span class="meta">15 multiple choice</span><h3>Organelles drill</h3><p>What each organelle does, cell diagrams, and plant vs animal cells.</p></button>
+      <button class="mode" data-start="quick"><span class="meta">12 multiple choice</span><h3>Quick quiz</h3><p>A short mixed review.</p></button>
+      <button class="mode" data-start="sa"><span class="meta">5 short answers</span><h3>Short answers</h3><p>Write your answers, copy one prompt into an AI, then paste its scores back in.</p></button>
+      <button class="mode wide" data-start="vocab"><span class="meta">20 of ${GLOSS.length} terms</span><h3>Vocabulary</h3><p>Match each definition to its term.</p></button>
+      ${missed.length ? `<button class="mode wide" data-start="missed"><span class="meta">${Math.min(missed.length, 20)} question${missed.length === 1 ? "" : "s"}</span><h3>Redo missed</h3><p>Multiple-choice questions you got wrong.</p></button>` : ""}
+    </div></section>
+    <section class="section"><h2>Practice one topic</h2><div class="topicbox"><div class="chips">${Object.entries(TOPICS).map(([t, n]) => `<button class="chip" data-topic="${t}">${esc(n)} <span class="cn">${conceptsOf(t).length}</span></button>`).join("")}</div></div></section>
+    <section class="section"><h2>Tonicity cheat sheet</h2>${CHEAT}</section>
+    <section class="section"><h2>Your scores</h2><div class="hist">${histHtml}</div></section>`;
+  scrollTo(0, 0);
+}
+
+const CHEAT = `<details class="cheat"><summary>How to solve tonicity problems</summary><div class="in">
+  <h3>The one rule</h3><p style="margin:0">Water moves by osmosis toward the side with MORE solute (the hypertonic side), until both sides are isotonic.</p>
+  <div class="tbl"><table><thead><tr><th>Word</th><th>Solute</th><th>Water</th></tr></thead><tbody><tr><td>Hypertonic</td><td>more</td><td>less</td></tr><tr><td>Hypotonic</td><td>less</td><td>more</td></tr><tr><td>Isotonic</td><td>same</td><td>same</td></tr></tbody></table></div>
+  <p style="margin:0">Tonicity is always a comparison: if the solution is hypertonic to the cell, the cell is hypotonic to the solution. Percent water = 100% − all the solute percents added up.</p>
+  <h3>Membrane problems, step by step</h3><ol><li>List which molecules CAN cross the membrane.</li><li>Each solute that can cross spreads out until it's equal on both sides. With equal amounts on each side, that's the average: (A + B) ÷ 2.</li><li>Solutes that CAN'T cross decide where water goes: water moves toward the side with more of them.</li><li>That side rises (or that cell swells), and the other side falls (or shrinks). If everything can cross, nothing rises.</li></ol>
+  <h3>What happens to cells</h3><div class="tbl"><table><thead><tr><th>Solution</th><th>Animal cell (red blood cell)</th><th>Plant cell</th></tr></thead><tbody><tr><td>Hypotonic</td><td>Water in: swells, can burst (cytolysis)</td><td>Water in: turgid (firm, the healthy state)</td></tr><tr><td>Isotonic</td><td>Water in and out equally: normal</td><td>Flaccid (limp)</td></tr><tr><td>Hypertonic</td><td>Water out: shrivels</td><td>Water out: plasmolysis (membrane pulls away from the wall)</td></tr></tbody></table></div>
+</div></details>`;
+
+/* ---------- question ---------- */
+function letter(i) { return "ABCD"[i]; }
+
+function question() {
+  const it = run.items[run.i], q = ITEMS[it.id], a = run.res[it.id];
+  const n = run.items.length, done = run.items.filter(x => answered(x.id)).length;
+  const fig = q.fig ? `<div class="fig">${FIG[q.fig](...(q.fa || []))}</div>` : "";
+  let body = "";
+  if (q.kind === "sa") body = saBody(q, a);
+  else {
+    const right = q.kind === "vocab" ? q.term : q.a[0];
+    body = `<div class="opts" role="group" aria-label="Answer choices">${it.opts.map((o, i) => {
+      const cls = a ? (o === right ? "right" : o === a.pick ? "wrong" : "") : "";
+      return `<button class="opt ${cls}" data-pick="${i}" ${a ? "disabled" : ""}><span class="k">${letter(i)}</span><span>${esc(o)}</span></button>`;
+    }).join("")}</div>`;
+    if (a) body += `<div class="fb ${a.ok ? "ok" : "no"}"><h4>${a.ok ? "Correct" : "Not quite"}</h4>${a.ok ? "" : `<p class="ans">Answer: ${esc(right)}</p>`}<p>${esc(q.kind === "vocab" ? `${q.term}: ${q.def}` : q.why)}</p></div>`;
+    else body += `<p class="keyhint">Tip: press A–D or 1–4 to answer.</p>`;
+  }
+  const qtext = q.kind === "vocab" ? `Which term matches this definition?` : q.q;
+  const sub = q.kind === "vocab" ? `<p class="qhint" style="margin:0;font-size:18px;color:var(--ink)">“${esc(q.def)}”</p>` : "";
+  const last = run.i === n - 1;
+  app.innerHTML = `
+    <div class="bar-top"><div class="bar-row"><button class="btn ghost small" data-go="home">← Home</button><span class="count">${esc(run.title)} · ${run.i + 1} / ${n}</span></div><div class="prog"><div style="width:${100 * done / n}%"></div></div></div>
+    <article class="card">
+      <div class="qmeta"><span class="tag">${esc(topicName(q.t))}</span>${q.kind === "sa" ? `<span class="tag sa">Short answer · ${SA_PTS} pts</span>` : ""}</div>
+      <h2 class="qtext">${esc(qtext)}</h2>${sub}
+      ${fig}${body}
+      <div class="actions"><button class="btn ghost small" data-go="prev" ${run.i ? "" : "disabled"}>Back</button><span class="spacer"></span>
+        <button class="btn" data-go="next" ${canGoOn(it.id) ? "" : "disabled"}>${last ? "See results" : "Next"}</button></div>
+    </article>`;
+  const ta = app.querySelector("textarea");
+  if (ta && matchMedia("(hover: hover)").matches) { ta.focus({preventScroll: true}); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  scrollTo(0, 0);
+}
+
+function saBody(q, a) {
+  const text = (a && a.text) || "";
+  return `<div class="sa"><textarea id="sa" maxlength="1500" placeholder="Type your answer in full sentences…">${esc(text)}</textarea><span class="wc">${words(text)} words</span></div>
+    <p class="qhint">Short answers are graded at the end: the results page gives you a prompt for an AI, and you paste its scores back in.</p>`;
+}
+
+const words = s => (String(s).trim().match(/\S+/g) || []).length;
+
+function choose(i) {
+  const it = run.items[run.i], q = ITEMS[it.id];
+  if (q.kind === "sa" || run.res[it.id]) return;
+  const o = it.opts[i];
+  if (o == null) return;
+  run.res[it.id] = {pick: o, ok: o === (q.kind === "vocab" ? q.term : q.a[0])};
+  saveRun(); question();
+}
+
+/* ---------- AI grading prompt ---------- */
+function aiPrompt(r) {
+  const sas = r.items.filter(it => ITEMS[it.id].kind === "sa");
+  const head = `You are my 9th grade biology teacher. Grade my short answers from a practice test on Unit 4: Cells (cell theory, prokaryotic and eukaryotic cells, organelles, plant and animal cells, the cell membrane, cell transport, tonicity and osmosis, and homeostasis and levels of organization).
+
+Grade each answer out of ${SA_PTS} points the way a fair 9th grade biology teacher would:
+3 = answers every part of the question with correct science and enough explanation or examples
+2 = mostly correct, but one part is missing, the explanation is thin, or there is a small mistake
+1 = shows some understanding (at least one correct idea), but big parts are missing or wrong
+0 = blank, off topic, or wrong
+
+The key points show what a strong answer could include. They are not a checklist, so give credit for correct ideas in my own words. If a question asks for a certain number of examples, I need that many for full credit. If a question has numbers, my numbers have to be right. Ignore spelling and grammar unless the meaning is unclear. Do not give credit for an answer that only repeats the question.
+
+HOW TO REPLY: reply with ONLY my ${sas.length} score${sas.length === 1 ? "" : "s"}, in question order, separated by spaces, in this format: ${fmtSlots(sas.length)}
+Each # is a whole number from 0 to ${SA_PTS}. No words, no labels, no question numbers, no explanations, no total. I will paste your reply into my score calculator, so anything other than the numbers breaks it.`;
+  const body = sas.map((it, i) => {
+    const q = ITEMS[it.id], a = r.res[it.id] || {};
+    return `Question ${i + 1}: ${q.q}${q.ft ? `\n(${q.ft})` : ""}\nKey points: ${q.key.join("; ")}\nMy answer: ${(a.text || "").trim() || "(blank)"}`;
+  }).join("\n\n");
+  return head + "\n\n" + body + `\n\nRemember: your whole reply is just ${sas.length} number${sas.length === 1 ? "" : "s"} from 0 to ${SA_PTS}, like ${fmtSlots(sas.length)}`;
+}
+const fmtSlots = n => Array(n).fill("#").join(" ");
+
+/* reads the AI's reply: "3 2 0 1 3", "3, 2, 0", one per line, "1: 3", "3/3" or with a total at the end */
+function parseScores(text, n) {
+  const s = String(text).replace(/(\d+(?:\.\d+)?)\s*\/\s*\d+/g, "$1");
+  const nums = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const lines = s.split(/\n+/).map(l => l.trim()).filter(l => /\d/.test(l));
+  let out = null;
+  if (nums.length === n) out = nums;
+  else if (nums.length === n + 1 && Math.abs(nums.slice(0, n).reduce((x, y) => x + y, 0) - nums[n]) < 1e-9) out = nums.slice(0, n);
+  else if (nums.length === 2 * n && nums.every((v, i) => i % 2 || v === i / 2 + 1)) out = nums.filter((_, i) => i % 2);
+  else if (lines.length === n) out = lines.map(l => Number(l.match(/\d+(?:\.\d+)?/g).pop()));
+  if (!out) return {err: nums.length ? `Found ${nums.length} number${nums.length === 1 ? "" : "s"}, but this test has ${n} short answer${n === 1 ? "" : "s"}. Paste only the AI's scores, like ${Array.from({length: n}, (_, i) => [3, 2, 1, 3, 0, 2][i % 6]).join(" ")}.` : "Paste the numbers the AI gave you."};
+  if (out.some(v => v < 0 || v > SA_PTS)) return {err: `Each score has to be from 0 to ${SA_PTS}.`};
+  return {scores: out};
+}
+
+/* final score = multiple choice (1 point each) + short answers (3 points each) */
+function finalScore(r) {
+  const sc = tally(r);
+  const nSa = r.items.filter(it => ITEMS[it.id].kind === "sa").length;
+  if (!r.sa || r.sa.length !== nSa) return null;
+  const saGot = r.sa.reduce((x, y) => x + y, 0), saMax = nSa * SA_PTS;
+  const got = sc.got + saGot, max = sc.max + saMax;
+  return {mcGot: sc.got, mcMax: sc.max, saGot, saMax, got, max, pct: max ? Math.round(100 * got / max) : 0};
+}
+const num1 = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+
+function applyScores() {
+  const box = document.getElementById("aiscores"), msg = document.getElementById("aimsg");
+  const nSa = run.items.filter(it => ITEMS[it.id].kind === "sa").length;
+  const p = parseScores(box.value, nSa);
+  if (p.err) { msg.textContent = p.err; msg.className = "aimsg bad"; box.focus(); return; }
+  run.sa = p.scores;
+  const f = finalScore(run), hist = store.get(K + "hist", []);
+  const h = run.hid && hist.find(x => x.d === run.hid);
+  if (h) { h.pct = f.pct; h.sa = 1; }
+  else { run.hid = Date.now(); hist.push({d: run.hid, title: run.title, pct: f.pct, sa: 1}); }
+  store.set(K + "hist", hist.slice(-40));
+  saveRun(); results(true);
+}
+
+async function copyPrompt(btn) {
+  const ta = document.getElementById("aiprompt");
+  let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) {}
+  if (!ok) { ta.focus(); ta.select(); try { ok = document.execCommand("copy"); } catch (e) {} }
+  btn.textContent = ok ? "Copied!" : "Press Ctrl+C / ⌘C to copy";
+  clearTimeout(copyPrompt.t); copyPrompt.t = setTimeout(() => btn.textContent = "Copy prompt", 2500);
+}
+
+/* ---------- results ---------- */
+function results(scored) {
+  const r = run, sc = tally(r);
+  const sas = r.items.filter(it => ITEMS[it.id].kind === "sa"), mcN = sc.max;
+  if (!r.saved) {
+    if (mcN) {
+      const hist = store.get(K + "hist", []);
+      r.hid = Date.now();
+      hist.push({d: r.hid, title: r.title, pct: sc.pct});
+      store.set(K + "hist", hist.slice(-40));
+    }
+    const missed = new Set(store.get(K + "missed", []));
+    for (const it of r.items) {
+      if (ITEMS[it.id].kind === "sa") continue;
+      const a = r.res[it.id];
+      a && a.ok ? missed.delete(it.id) : missed.add(it.id);
+    }
+    store.set(K + "missed", [...missed]);
+    r.saved = true;
+    saveRun();
+  }
+  const written = sas.filter(it => ((r.res[it.id] || {}).text || "").trim()).length;
+  const f = finalScore(r), many = n => n === 1 ? "" : "s";
+  const head = f
+    ? `<div class="big">${f.pct}%</div><div><h1>${esc(r.title)}</h1><p>Final score: ${num1(f.got)} / ${f.max} points${mcN ? ` · ${f.mcGot}/${f.mcMax} multiple choice + ${num1(f.saGot)}/${f.saMax} short answer` : " on short answers"}</p></div>`
+    : mcN
+    ? `<div class="big">${sc.pct}%</div><div><h1>${esc(r.title)}</h1><p>${sc.got} / ${mcN} multiple choice${sas.length ? `. Not final yet: grade your ${sas.length} short answer${many(sas.length)} below to get your final score.` : ""}</p></div>`
+    : `<div class="big">${written}/${sas.length}</div><div><h1>${esc(r.title)}</h1><p>short answers written. Grade them below to get your score.</p></div>`;
+  const bars = Object.entries(sc.by).map(([t, b]) => { const p = Math.round(100 * b.got / b.max); return `<div class="bar"><span>${esc(topicName(t))}</span><div class="track"><div class="fill ${p < 60 ? "lo" : p < 80 ? "mid" : ""}" style="width:${p}%"></div></div><span class="v">${b.got}/${b.max}</span></div>`; }).join("");
+  const grade = sas.length ? `<section class="section" id="gradebox"><h2>Grade your short answers with AI</h2><div class="hist prompt">
+      <ol class="steps"><li>Copy the prompt.</li><li>Paste it into an AI chat like ChatGPT, Claude or Gemini.</li><li>It replies with just your scores, one number (0 to ${SA_PTS}) per short answer.</li><li>Paste those numbers in the box below to get your final score.</li></ol>
+      <textarea id="aiprompt" readonly aria-label="Prompt to paste into an AI">${esc(aiPrompt(r))}</textarea>
+      <div class="rowbtns"><button class="btn sun" data-go="copy">Copy prompt</button></div>
+      <label class="ailabel" for="aiscores">The AI's scores</label>
+      <div class="aientry"><textarea id="aiscores" rows="1" spellcheck="false" autocomplete="off" placeholder="${fmtSlots(sas.length).replace(/#/g, "0")}">${r.sa ? esc(r.sa.map(num1).join(" ")) : ""}</textarea><button class="btn" data-go="score">${r.sa ? "Update score" : "Get final score"}</button></div>
+      <p class="aimsg${f ? " ok" : ""}" id="aimsg" aria-live="polite">${f ? `Short answers: ${num1(f.saGot)} / ${f.saMax} points, added to your final score above.` : `${sas.length} number${many(sas.length)}, each 0 to ${SA_PTS}.`}</p></div></section>
+    <section class="section"><h2>Example full-credit answers</h2><div class="missed">${sas.map((it, i) => { const q = ITEMS[it.id], a = r.res[it.id] || {}, g = r.sa ? r.sa[i] : null; return `<div class="miss half${g == null ? "" : g >= SA_PTS ? " full" : g === 0 ? " zero" : ""}"><span class="q">${esc(q.q)}</span>${g == null ? "" : `<span class="aiscore">AI score: ${num1(g)} / ${SA_PTS}</span>`}<span class="yours">Your answer: ${esc((a.text || "").trim() || "(blank)")}</span><span class="corr">Example: ${esc(q.model)}</span></div>`; }).join("")}</div></section>` : "";
+  const miss = r.items.filter(it => ITEMS[it.id].kind !== "sa" && !(r.res[it.id] && r.res[it.id].ok)).map(it => {
+    const q = ITEMS[it.id], a = r.res[it.id] || {};
+    const right = q.kind === "vocab" ? q.term : q.a[0];
+    const ck = CONCEPT_OF[it.id];
+    return `<div class="miss">${ck ? `<span class="cpt">${esc(CONCEPT_NAME[ck])}</span>` : ""}<span class="q">${esc(q.kind === "vocab" ? "“" + q.def + "”" : q.q)}</span><span class="yours">You picked: ${esc(a.pick || "(skipped)")}</span><span class="corr">Answer: ${esc(right)}</span>${q.why ? `<span class="why">${esc(q.why)}</span>` : ""}</div>`;
+  }).join("");
+  const asked = r.items.filter(it => CONCEPT_OF[it.id]);
+  const weak = [...new Set(asked.filter(it => !(r.res[it.id] && r.res[it.id].ok)).map(it => CONCEPT_OF[it.id]))];
+  const concepts = asked.length > 1 ? `<section class="section"><h2>Concepts</h2><div class="hist"><p class="cpt-sum"><strong>${asked.length - weak.length} of ${asked.length}</strong> concepts right.${weak.length ? " Review these:" : " Nothing to review."}</p>${weak.length ? `<ul class="cpt-list">${weak.map(k => `<li>${esc(CONCEPT_NAME[k])}</li>`).join("")}</ul>` : ""}</div></section>` : "";
+  const review = mcN ? `<section class="section"><h2>${miss ? "Multiple choice to review" : "Every multiple-choice answer was right."}</h2>${miss ? `<div class="missed">${miss}</div>` : ""}</section>` : "";
+  app.innerHTML = `
+    <header class="score">${head}</header>
+    ${grade}
+    ${Object.keys(sc.by).length > 1 ? `<section class="section"><h2>By topic</h2><div class="hist"><div class="bars">${bars}</div></div></section>` : ""}
+    ${concepts}
+    ${review}
+    <section class="section"><div class="rowbtns">${miss ? `<button class="btn sun" data-start="missed">Redo missed</button>` : ""}<button class="btn" data-start="${r.mode === "topic" ? "quick" : r.mode === "missed" ? "full" : r.mode}">${r.mode === "topic" || r.mode === "missed" ? "Take another test" : "Try again (new questions)"}</button><button class="btn ghost" data-go="done">Home</button></div></section>`;
+  if (scored) scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  else scrollTo(0, 0);
+}
+
+/* ---------- routing ---------- */
+function show() {
+  if (!run) return home();
+  if (run.i >= run.items.length) return results();
+  question();
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.dataset.start) return start(b.dataset.start);
+  if (b.dataset.topic) return start("topic", b.dataset.topic);
+  if (b.dataset.pick != null) return choose(+b.dataset.pick);
+  const go = b.dataset.go;
+  if (go === "home") { stash(); home(); }
+  else if (go === "resume") show();
+  else if (go === "discard") { run = null; saveRun(); home(); }
+  else if (go === "done") { run = null; saveRun(); home(); }
+  else if (go === "prev") { stash(); run.i = Math.max(0, run.i - 1); saveRun(); question(); }
+  else if (go === "next") { stash(); run.i++; saveRun(); show(); }
+  else if (go === "copy") copyPrompt(b);
+  else if (go === "score") applyScores();
+  else if (go === "clearhist") {
+    if (b.dataset.armed) { store.del(K + "hist"); home(); }
+    else { b.dataset.armed = "1"; b.textContent = "Click again to clear your scores"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Clear history"; } }, 3000); }
+  }
+});
+
+function stash() {
+  const ta = document.getElementById("sa");
+  if (!ta || !run || run.i >= run.items.length) return;
+  run.res[run.items[run.i].id] = {text: ta.value};
+  saveRun();
+}
+
+app.addEventListener("input", e => {
+  if (e.target.id !== "sa") return;
+  const wc = app.querySelector(".wc");
+  if (wc) wc.textContent = words(e.target.value) + " words";
+  clearTimeout(stash.t); stash.t = setTimeout(stash, 400);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target.id === "aiscores" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); applyScores(); return; }
+  if (!run || run.i >= run.items.length || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.tagName === "TEXTAREA" || (e.key === "Enter" && e.target.tagName === "BUTTON")) return;
+  const k = e.key.toLowerCase(), m = "abcd".indexOf(k), n = "1234".indexOf(k);
+  if (m >= 0 || n >= 0) { choose(Math.max(m, n)); e.preventDefault(); }
+  else if (k === "enter") { const nx = app.querySelector('[data-go="next"]'); if (nx && !nx.disabled) { nx.click(); e.preventDefault(); } }
+});
+
+show();
+})();
+</script>
+</body></html>
