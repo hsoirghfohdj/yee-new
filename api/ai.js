@@ -1,7 +1,9 @@
 // Classboard AI: chat (with photos and files) and pictures, on Cloudflare Workers AI's free daily allowance
-// (Vercel env CF_ACCOUNT_ID + CF_AI_TOKEN). Cloudflare's allowance resets at 00:00 UTC, so the limits here do too.
+// (Vercel env CF_ACCOUNT_ID + CF_AI_TOKEN). Cloudflare counts its allowance over the last 24 hours; the limits here reset at 00:00 UTC.
 // Every browser (its random Classboard id) and every network gets a daily limit, counted in the same Upstash Redis
-// as api/zq.js:  ai:<UTC day>  hash  c|<id> / p|<id> chats and pictures per browser, ci|<net> / pi|<net> per network
+// as api/zq.js:  ai:<UTC day>  hash  c|<id> / p|<id> chats and pictures per browser, ci|<net> / pi|<net> per network.
+// A chat counts by what it cost, not one each: every UNIT neurons (about one short question and answer) is one of the
+// day's 60 messages, so a message with a long file, a study guide or Think harder counts as several.
 // (a hash of the IP, never the IP itself), n = rough neurons used today.
 // Requests are text/plain JSON (no CORS preflight): {o:'chat'|'pic'|'left', v:<browser id>, ...}
 const crypto = require('crypto');
@@ -11,10 +13,10 @@ const KV = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL ||
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const CHAT = '@cf/google/gemma-4-26b-a4b-it';
 const PIC = '@cf/black-forest-labs/flux-2-klein-4b', PIC_BACKUP = '@cf/black-forest-labs/flux-1-schnell';
-const LIMIT = { c: 60, p: 8, ci: 400, pi: 60 };
+const LIMIT = { c: 60, p: 8, ci: 400, pi: 60 }, UNIT = 30;
 const VID = /^[A-Za-z0-9]{16,24}$/;
 const IMG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
-const MAX_BODY = 4.3e6, MAX_IMG = 1.6e6, MAX_IMGS = 6, MAX_CHARS = 240000, MAX_MSGS = 40;
+const MAX_BODY = 4.3e6, MAX_IMG = 1.6e6, MAX_IMGS = 6, MAX_CHARS = 100000, MAX_MSGS = 10, DOC_TURNS = 2;
 const run = m => CF_BASE + '/accounts/' + CF_ID + '/ai/run/' + m;
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
@@ -49,6 +51,15 @@ async function spend(kind, v, net) {
     }
     return { ok: true, left: LIMIT[kind] - mine };
   } catch (e) { return { ok: true, left: null }; }
+}
+// after a chat: counts the rest of what it cost (one was counted up front) and says how many are left
+async function charge(v, net, neurons, left) {
+  const extra = Math.max(1, Math.round(neurons / UNIT)) - 1;
+  if (!extra || !KV || !KV_TOKEN) return left;
+  try {
+    const out = await redis([['HINCRBY', 'ai:' + utcDay(), 'c|' + v, extra], ['HINCRBY', 'ai:' + utcDay(), 'ci|' + net, extra]]);
+    return Math.max(0, LIMIT.c - (Number(out[0]) || 0));
+  } catch (e) { return left == null ? null : Math.max(0, left - extra); }
 }
 const refund = (kind, v, net) => KV && KV_TOKEN ? redis([['HINCRBY', 'ai:' + utcDay(), kind + '|' + v, -1], ['HINCRBY', 'ai:' + utcDay(), kind + 'i|' + net, -1]]).catch(() => {}) : null;
 const used = n => KV && KV_TOKEN && n > 0 ? redis([['HINCRBY', 'ai:' + utcDay(), 'n', Math.round(n)]]).catch(() => {}) : null;
@@ -114,6 +125,12 @@ function buildMessages(q) {
   }
   while (msgs.length && msgs[0].r !== 'u') msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].r !== 'u') return null;
+  // a file's text only goes with the student's last DOC_TURNS messages (older Classboard versions send it every time)
+  let turn = 0;
+  for (let k = msgs.length - 1; k >= 0; k--) {
+    if (msgs[k].r !== 'u' || turn++ < DOC_TURNS) continue;
+    msgs[k].t = msgs[k].t.replace(/<file name="([^"]*)">[\s\S]*?<\/file>/g, (_, n) => '[“' + n + '” was attached here earlier. Its text isn’t sent anymore.]');
+  }
   let budget = MAX_CHARS, imgs = 0;
   const out = [];
   for (let k = msgs.length - 1; k >= 0; k--) {
@@ -144,12 +161,13 @@ async function chat(q, res, v, net) {
   // when the student presses Stop (or leaves), stop Cloudflare too, so it stops using up today's allowance
   const stop = new AbortController();
   res.on('close', () => stop.abort());
+  const sys = system(ctx, think, lib, cb), sent = sys.length + JSON.stringify(msgs).length;
   let r;
   try {
     r = await fetch(run(CHAT), {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + CF_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'system', content: system(ctx, think, lib, cb) }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
+      body: JSON.stringify({ messages: [{ role: 'system', content: sys }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
       signal: AbortSignal.any([AbortSignal.timeout(55000), stop.signal])
     });
   } catch (e) { refund('c', v, net); return send(res, 502, why('down')); }
@@ -201,13 +219,14 @@ async function chat(q, res, v, net) {
     }
     if (buf.trim().startsWith('data:')) handle(buf.trim().slice(5).trim());
   } catch (e) {
-    if (stop.signal.aborted) { used(JSON.stringify(msgs).length / 4 * 9.091e-3 + got.length / 4 * 27.273e-3); return; }
+    if (stop.signal.aborted) { const n = sent / 4 * 9.091e-3 + got.length / 4 * 27.273e-3; used(n); if (got.trim()) charge(v, net, n, s.left); return; }
     line(why(got ? 'cut' : 'down'));
   }
   if (!got.trim()) { refund('c', v, net); line(why('empty')); }
-  const inTok = usage ? usage.prompt_tokens : JSON.stringify(msgs).length / 4, outTok = usage ? usage.completion_tokens : got.length / 4;
-  used(inTok * 9.091e-3 + outTok * 27.273e-3);
-  line({ end: 1, left: { c: s.left } });
+  const inTok = usage ? usage.prompt_tokens : sent / 4, outTok = usage ? usage.completion_tokens : got.length / 4;
+  const n = inTok * 9.091e-3 + outTok * 27.273e-3;
+  used(n);
+  line({ end: 1, left: { c: got.trim() ? await charge(v, net, n, s.left) : s.left } });
   res.end();
 }
 
