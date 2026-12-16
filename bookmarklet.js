@@ -34,19 +34,20 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard AI can open a unit from your Canvas class. Ask for flashcards on unit 4 in bio and it reads that module (its pages, files and assignments) so the cards match what your class covers.';
+const WHATSNEW = 'Classboard AI makes practice quizzes you can take right in the chat. Press Share + add to Study and other students can take them too, in the new Community part of Study.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 73;
+const RELEASE = 74;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
 // Size sets the version people see: 0 = big update (whole number, v3 → v4), 1 = medium (tenths, v3.2 → v3.3), 2 = small (hundredths),
 // 3 = fix (thousandths), 4 = tiny (ten-thousandths). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const CHANGELOG = [
+[74, '2026-12-15', 'Classboard AI makes practice quizzes you can take right in the chat (ask for a practice quiz on any unit). Press Share + add to Study and it goes into the new Community part of Study, where everyone can take the quizzes and flashcards other students made. Quizzes show your best score, and you can report anything that’s wrong.', 1],
 [73, '2026-12-14', 'Classboard AI can open a unit from your Canvas class: ask about unit 4 in bio (with Use my Canvas on) and it reads that module’s pages, files and assignments, so its flashcards and quizzes match your class. Asking for unit 4 no longer pulls in unit 3 or another class’s topic 4, and if two classes both have a unit 4 it asks which one.', 1],
 [72, '2026-12-14', 'Classboard AI grades your work: press Grade my work on an assignment (or ask what your work would get) for a rubric-by-rubric estimate, and with Use my Canvas on it shows what each score would make your class grade. It also makes flashcards you save to My flashcards in one tap, reads the study guides in Study when you name one, and quizzes you on your own sets.', 1],
 [71, '2026-12-14', 'Classboard AI can read every assignment in your classes now, with the instructions and rubric. Ask about one by name, even a short one like "my dbq", and with Use my Canvas on it sees what the rubric wants for full points, how you scored on each part and what your teacher said. Ask AI on an assignment brings its rubric too.', 1],
@@ -163,7 +164,7 @@ else autoUpdate = fresh;
 // 10 minutes while open, and when the page is hidden or Classboard closes.
 const ST_API = ['https://educationalcanvas.vercel.app/api/hx'];
 const ST_MODE = LIB ? 'l' : isCanvas ? 'c' : 'p';
-const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', tdadd: 'todo.add', preset: 'settings.reset' };
+const ST_ACTS = { newtab: 'newtab', besttab: 'newtab', libtab: 'libtab', altsrc: 'game.altsrc', full: 'game.full', sound: 'game.sound', random: 'game.random', license: 'game.license', report: 'report.open', zconnect: 'sync.click', zlater: 'sync.later', alrgo: 'alert.click', hallpass: 'hallpass', checkupd: 'checkupd', update: 'update', refresh: 'refresh', fcnew: 'cards.new', fcshare: 'cards.share', fcimport: 'cards.import', fcstudy: 'cards.study', xferout: 'save.get', xferload: 'save.load', ratehide: 'rate.hide', tdadd: 'todo.add', preset: 'settings.reset', aiqznew: 'ai.qznew', cmshowall: 'cm.all' };
 const ST = { id: '', on: false, open: null, c: {}, t: 0, p: {}, s: {}, q: [], last: 0, timer: 0 };
 const pacDay = (t = new Date()) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
 const stat = (name, n) => { if (ST.on) ST.c[name] = (ST.c[name] || 0) + (n || 1); };
@@ -300,6 +301,7 @@ pic: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10
 file: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),
 plus: svg('<path d="M12 5v14M5 12h14"/>'),
 cards: svg('<rect x="2" y="6" width="15" height="13" rx="2"/><path d="M7 3h13a2 2 0 0 1 2 2v11"/>'),
+users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20.5a6.5 6.5 0 0 0-2.7-5.3"/>'),
 sync: svg('<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>'),
 flag: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
 dots: svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),
@@ -1497,6 +1499,89 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .bd.th-light .aichips .go:hover{color:#4a2bd6}
 .bd.th-light .aichips .go,.bd.th-light .aichips .go:hover{background:transparent}
 @media (max-width:640px){.aihero{padding:16px}.aihero h3{font-size:22px}.aichips .go{display:none}}
+.cmp{margin-bottom:16px}
+.cmp>.fch{margin-bottom:12px;flex-wrap:wrap}
+.cmp>.fch .grow{flex:1 1 220px;min-width:0}
+.cmp>.fch .sub{white-space:normal}
+.cmp .sbar{margin-bottom:8px}
+.cmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 10px}
+.cmp .rr{border-top:none;border-radius:11px;padding:8px 10px}
+.cmp .rr .grow{min-width:0}
+.cmp .rr .chip{flex:none;font-size:10.5px;padding:1px 8px}
+.cmp .rr .sub{flex-wrap:wrap;white-space:normal}
+.cmmsg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mu);padding:4px 0}
+.cmnone{font-size:12.5px;color:var(--mu);padding:6px 2px}
+.cmnone[hidden],.cmmore[hidden]{display:none}
+.cmmore{margin-top:8px}
+@media (max-width:640px){.cmlist{grid-template-columns:1fr}}
+.qzhd{margin-bottom:14px;flex-wrap:wrap}
+.qzhd .grow{flex:1 1 200px;min-width:0}
+.qzhd .t{white-space:normal}
+.qzhd .sub{white-space:normal}
+.qzq,.qzres,.qzfc,.qzrep,.qzmiss,.qzres~.grp{max-width:760px;margin-left:auto;margin-right:auto}
+.qzq,.qzres,.qzfc,.qzrep{margin-bottom:14px}
+.qzmiss{margin-bottom:10px}
+.qzpro{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);font-weight:600}
+.qzbar{height:6px;border-radius:6px;background:var(--p3);overflow:hidden;margin:8px 0 16px}
+.qzbar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .35s}
+.qzt{font-size:17px;font-weight:600;line-height:1.45;margin-bottom:14px;overflow-wrap:anywhere}
+.qzmiss .qzt{font-size:14.5px;margin-bottom:8px}
+.qzopts{display:grid;gap:8px}
+.qzo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:13px;background:var(--p2);border:1px solid var(--ln);font-size:14.5px;line-height:1.4;transition:background .15s,border-color .15s,transform .1s;overflow-wrap:anywhere}
+.qzo:hover:not([disabled]){border-color:color-mix(in srgb,var(--ac) 55%,var(--ln));background:color-mix(in srgb,var(--ac) 8%,var(--p2))}
+.qzo:active:not([disabled]){transform:scale(.99)}
+.qzo:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.qzo[disabled]{cursor:default}
+.qzo b{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--p3);font-size:12.5px}
+.qzo span{flex:1;min-width:0}
+.qzo svg{flex:none;width:18px;height:18px}
+.qzo.ok{border-color:var(--gd);background:color-mix(in srgb,var(--gd) 14%,var(--p2))}
+.qzo.ok b{background:var(--gd);color:#0b0a10}
+.qzo.ok svg{color:var(--gd)}
+.qzo.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--p2))}
+.qzo.no b{background:var(--bad);color:#fff}
+.qzo.no svg{color:var(--bad)}
+.qzo.dim{opacity:.55}
+.qzfb{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.5;background:var(--p2);border-left:3px solid var(--gd)}
+.qzfb.no{border-left-color:var(--bad)}
+.qzfb b{color:var(--gd)}
+.qzfb.no b{color:var(--bad)}
+.qzq .arow{justify-content:flex-end}
+@media (pointer:coarse){.qzkeys{display:none}}
+.qzres{text-align:center;padding:26px 18px}
+.qzpct{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.qzres h3{font-size:18px;margin:8px 0 4px}
+.qzres .sub{white-space:normal}
+.qzres .arow{justify-content:center;margin-top:16px}
+.qzans{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;margin-top:4px}
+.qzans svg{flex:none;width:16px;height:16px;margin-top:2px}
+.qzans.no svg{color:var(--bad)}
+.qzans.ok svg{color:var(--gd)}
+.qzwhy{margin-top:8px;font-size:13px;line-height:1.5}
+.qzrep .sub{white-space:normal;margin-top:2px}
+.qzrep .sbar{margin:12px 0 10px}
+.qzfc .fch{margin-bottom:12px}
+.qzfc .fch .sub{white-space:normal}
+.aiqzr{display:flex;gap:10px;padding:7px 10px;border-radius:9px;background:var(--p1,rgba(127,127,127,.06));font-size:13px;line-height:1.4}
+.aiqzr span:first-child{flex:none;color:var(--mu);font-weight:650;min-width:14px}
+.aishare{margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
+.aishare>.t{font-size:13.5px}
+.aishare>.sub{margin:2px 0 10px;white-space:normal;line-height:1.45}
+.aishf{display:grid;grid-template-columns:1fr minmax(140px,.6fr);gap:8px}
+.aishf label{display:grid;gap:4px;font-size:11.5px;color:var(--mu);font-weight:600}
+.aishf input{all:unset;box-sizing:border-box;height:34px;padding:0 10px;border-radius:9px;background:var(--p1);border:1px solid var(--ln);color:var(--tx);font-size:13px;font-weight:400}
+.aishf input:focus{border-color:var(--ac)}
+.aishs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.aishs button{all:unset;cursor:pointer;padding:3px 10px;border-radius:20px;background:var(--p1);border:1px solid var(--ln);font-size:12px;color:var(--mu)}
+.aishs button:hover{color:var(--tx)}
+.aishs button.on{background:var(--ac);border-color:var(--ac);color:#0b0a10}
+.aishare .sacts{margin-top:10px}
+.aishare .amsg{margin:0;min-height:0}
+@media (max-width:640px){.aishf{grid-template-columns:1fr}}
+.cmarow{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ln)}
+.cmarow .grow{min-width:200px;flex:1}
+.cmarow .sub{white-space:normal}
+.bd.glass .cmp .rr:hover,.bd.glass .cmp .rr:focus-visible{background:var(--sel)}
 `;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = html => { try { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -1799,7 +1884,7 @@ if (!document.getElementById('classboard-serif')) { const fl = document.createEl
 const $ = s => root.querySelector(s);
 $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['ai', 'AI', I.ai], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
-const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v;
+const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v === 'quiz' ? (S.qz && S.qz.back === 'ai' ? 'ai' : 'study') : v;
 const usesLib = v => v === 'games' || v === 'study';
 // Liquid Glass motion: a glass pill slides on a spring to whatever you hover or pick in the sidebar, tab bars and lists,
 // stretches as it moves, follows the pointer when you drag across a tab bar, and buttons squish and lean toward the pointer.
@@ -2014,7 +2099,7 @@ if (bg.textContent !== String(overdue)) bg.textContent = overdue;
 });
 glassKick();
 const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])) || (S.view === 'cpage' && (byId(cvParts(S.cv)[1]) || ((S.work.find(w => S.cv === 'note::' + w.pid) || {}).course))), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
-$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
+$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'quiz' ? ((S.qz && S.qz.src && S.qz.src.t) || 'Practice quiz') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
 root.querySelectorAll('[data-act="changelog"]').forEach(b => b.classList.toggle('on', S.view === 'changelog'));
 root.querySelectorAll('[data-act="admin"]').forEach(b => b.classList.toggle('on', S.view === 'admin'));
@@ -2045,6 +2130,7 @@ if (v === 'games') filterGames(); else filterStudy();
 const box = keep && $(keep);
 if (box) { box.focus(); if (box.setSelectionRange) box.setSelectionRange(box.value.length, box.value.length); }
 loadLib();
+if (v === 'study') cmLoad();
 }
 else if (v === 'ai') { const ob = ct.querySelector('.aimsgs'), y = ob && keepScroll && ob.scrollHeight - ob.scrollTop - ob.clientHeight > 80 ? ob.scrollTop : null; if (aiS().canvas) aiAsgLoad(); ct.innerHTML = vAi(); ct.scrollTop = 0; ct._segAt = segAt; aiAfter(y); if (!kp && !keepScroll && !aiS().hist && matchMedia('(pointer:fine)').matches) aiFocus(); if (kp) { const el = $(`[data-keep="${cssq(kp.k)}"]`); if (el) { el.focus({ preventScroll: true }); try { if (kp.s != null) el.setSelectionRange(kp.s, kp.e); } catch (e) {} } } return; }
 else if (v === 'browser') ct.innerHTML = vBrowser();
@@ -2054,6 +2140,7 @@ else if (v === 'admin') ct.innerHTML = S.draft ? vAdmin() : empty('Nothing here.
 else if (v === 'settings') ct.innerHTML = vSettings();
 else if (v === 'changelog') ct.innerHTML = vChangelog();
 else if (v === 'cards') ct.innerHTML = vCards();
+else if (v === 'quiz') ct.innerHTML = vQuiz();
 else if (v === 'play') { ct.innerHTML = vPlay(); startPack(ct); }
 else if (v === 'read') { ct.innerHTML = vRead(); startDoc(ct, S.doc); }
 else if (v === 'schedule') ct.innerHTML = vSchedule();
@@ -4655,7 +4742,7 @@ const k = !!(S.docKey && p.key);
 return `<div class="play"><div class="gbar wide"><button class="btn" data-go="study">← Study</button>
 <div class="grow"><div class="t">${esc(p.name)}</div><div class="sub">${esc(p.cls)}${k ? ' · Answer key' : ''}</div></div>
 ${p.key ? `<div class="seg mini kseg" role="group" aria-label="Show"><button data-dockeyview="0" class="${k ? '' : 'on'}">Worksheet</button><button data-dockeyview="1" class="${k ? 'on' : ''}">${I.key}Answer key</button></div>` : ''}
-${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aidocfc">${I.cards}Make flashcards</button><button class="btn" data-act="aidoc">${I.ai}Ask AI</button>` : ''}<button class="btn" data-act="newtab">New tab</button><button class="btn" data-act="full">Full screen</button></div>
+${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aidocqz">${I.quiz}Make a quiz</button><button class="btn" data-act="aidocfc">${I.cards}Make flashcards</button><button class="btn" data-act="aidoc">${I.ai}Ask AI</button>` : ''}<button class="btn" data-act="newtab">New tab</button><button class="btn" data-act="full">Full screen</button></div>
 ${rateBar(p)}<div class="frame"><div class="spin"></div></div></div>`;
 };
 // ---- My flashcards (saved in this browser; shared with a code that holds the whole set) ----
@@ -4786,6 +4873,322 @@ return renderMain(true);
 case 'fclearn': F.learning = !F.learning; F.idx = 0; F.flip = false; return renderMain(true);
 case 'fcreset': fcUpdate(F.id, s => { s.cards.forEach(c => { c.k = false; }); }); F.learning = false; F.idx = 0; return renderMain(true);
 }
+}
+// ---- Community: practice quizzes and flashcard sets students made with Classboard AI and shared to Study ----
+// The list comes from api/cm (cached by Vercel for ~20 s, and in this browser as localStorage "cbcm", outside
+// classdash_ so it never syncs). What this browser shared is in classdash_cmMine {id: {tok, at}} (the secret that lets
+// it take a share down), quiz scores in classdash_qzDone {id: {b best %, l last %, at}}.
+const CM_API = 'https://educationalcanvas.vercel.app/api/cm';
+const CM = { list: null, at: 0, loading: false, err: '', off: false, body: {}, fresh: {}, gone: new Set(), seg: '', all: false };
+try { const c = JSON.parse(localStorage.getItem('cbcm') || 'null'); if (c && Array.isArray(c.items)) { CM.list = c.items; CM.at = 0; CM.off = !!c.off; } } catch (e) {}
+const cmMine = () => { const m = store.get('cmMine', {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; };
+const qzDone = () => { const m = store.get('qzDone', {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; };
+const cmColor = c => PAL[hash(String(c || '').toLowerCase()) % PAL.length];
+const cmPost = body => fetch(CM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), credentials: 'omit', cache: 'no-store' })
+.then(async r => { const j = await r.json().catch(() => null); return { ok: r.ok, status: r.status, j: j || {} }; });
+const cmItems = () => {
+const have = new Set((CM.list || []).map(x => x.id));
+return (CM.list || []).concat(Object.values(CM.fresh).filter(x => !have.has(x.id))).filter(x => !CM.gone.has(x.id)).sort((a, b) => b.at - a.at);
+};
+const cmMeta = id => cmItems().find(x => x.id === id) || CM.fresh[id] || null;
+async function cmLoad(force) {
+if (CM.loading || (!force && CM.at && Date.now() - CM.at < 18e4)) return;
+CM.loading = true; CM.err = '';
+if (S.view === 'study' && !CM.list) paintCm();
+try {
+const r = await fetch(CM_API + '?o=list' + (force ? '&f=' + Date.now().toString(36) : ''), { credentials: 'omit', cache: force ? 'no-store' : 'default' });
+const j = await r.json();
+if (!r.ok || !j || !Array.isArray(j.items)) throw new Error('list');
+CM.list = j.items; CM.off = !!j.off; CM.at = Date.now();
+// once the real list has something this browser shared, it no longer needs the copy kept from sharing
+Object.keys(CM.fresh).forEach(id => { if (j.items.some(x => x.id === id)) delete CM.fresh[id]; });
+try { localStorage.setItem('cbcm', JSON.stringify({ at: CM.at, off: CM.off, items: CM.list.slice(0, 400) })); } catch (e) {}
+} catch (e) { CM.err = 'Couldn’t load community resources.'; CM.at = Date.now() - 15e4; }
+CM.loading = false;
+if (S.view === 'study') paintCm();
+}
+function paintCm() {
+const ct = $('.ct'), el = ct && ct.querySelector('.cmp');
+if (!el) return;
+el.outerHTML = cmPanel();
+filterStudy();
+}
+const cmSeg = list => {
+const mine = cmMine();
+if (CM.seg === 'mine' && list.some(x => mine[x.id])) return 'mine';
+if (CM.seg === 'all') return 'all';
+return list.some(x => x.c && myClass(x.c)) ? 'yours' : 'all';
+};
+function cmRow(x, mine, done) {
+const k = x.k === 'f' ? 'f' : 'q', d = done[x.id], fresh = Date.now() - x.at < 3 * DAY;
+return `<div class="rr cmr" tabindex="0" role="button" data-cm="${esc(x.id)}" data-y="${x.c && myClass(x.c) ? 1 : 0}" data-m="${mine[x.id] ? 1 : 0}" data-name="${esc((x.t + ' ' + x.c + ' ' + (k === 'q' ? 'practice quiz test' : 'flashcards cards')).toLowerCase())}" title="Open ${esc(x.t)}">
+<span class="rri" style="--c:${cmColor(x.c)}">${k === 'q' ? I.quiz : I.cards}</span>
+<span class="grow"><span class="t" style="display:block">${esc(x.t)}</span><span class="sub">${fresh ? '<span class="chip new">New</span>' : ''}${esc(x.c || 'Any class')} · ${x.n} ${k === 'q' ? 'questions' : 'cards'} · ${esc(rel(new Date(x.at).toISOString()))}${x.p ? ` · ${x.p} ${k === 'q' ? 'took it' : 'studied it'}` : ''}</span></span>
+${d ? `<span class="chip ${d.b >= 90 ? 'gd' : 'ac'}" title="Your best score">Best ${d.b}%</span>` : ''}${mine[x.id] ? '<span class="chip">Shared by you</span>' : ''}</div>`;
+}
+function cmPanel() {
+const ai = shownNav().some(n => n[0] === 'ai'), list = cmItems(), mine = cmMine(), done = qzDone();
+const seg = cmSeg(list), nY = list.filter(x => x.c && myClass(x.c)).length, nM = list.filter(x => mine[x.id]).length;
+const head = `<div class="fch"><span class="ssi" style="background:var(--ac)">${I.users}</span><div class="grow"><div class="t">Community</div><div class="sub">Practice quizzes and flashcards students made with Classboard AI${list.length ? ' · ' + list.length + ' shared' : ''}</div></div>
+${ai ? `<button class="btn" data-act="aiqznew">${I.ai}Make a quiz with AI</button>` : ''}</div>`;
+let body;
+if (!list.length) body = CM.loading || !CM.at && !CM.err ? '<div class="cmmsg"><span class="aispin"></span>Loading…</div>'
+: CM.err ? `<div class="cmmsg">${esc(CM.err)} <button class="btn sm" data-act="cmretry">Try again</button></div>`
+: `<div class="cmmsg wrap">Nothing shared yet. ${ai ? 'Ask Classboard AI to make a practice quiz, then press <b>Share + add to Study</b> so everyone can take it.' : ''}</div>`;
+else body = `<div class="sbar cmbar">${[['yours', 'Your classes', nY], ['all', 'All', list.length], ['mine', 'Shared by you', nM]].filter(s => s[0] === 'all' || s[2]).map(([k, l, n]) => `<button data-act="cmseg" data-s="${k}" class="${seg === k ? 'on' : ''}">${l}<b>${n}</b></button>`).join('')}</div>
+<div class="cmlist" data-seg="${seg}">${list.map(x => cmRow(x, mine, done)).join('')}</div>
+<div class="cmnone" hidden></div><button class="btn sm cmmore" data-act="cmshowall" hidden></button>`;
+return `<div class="card cmp">${head}${body}</div>`;
+}
+// called by filterStudy: the tab you're on, the search box, and only the first 6 until "Show all"
+function cmFilter(ct, q, Q) {
+const box = ct.querySelector('.cmp');
+if (!box) return;
+const lst = box.querySelector('.cmlist');
+if (!lst) return;
+const seg = lst.dataset.seg;
+let shown = 0, more = 0;
+lst.querySelectorAll('.cmr').forEach(r => {
+const inSeg = seg === 'all' || (seg === 'mine' ? r.dataset.m === '1' : r.dataset.y === '1');
+const hit = inSeg && (!q || !!smScore(Q, r.dataset.name));
+const cut = hit && !q && !CM.all && shown >= 6;
+r.hidden = !hit || cut;
+if (cut) more++; else if (hit) shown++;
+});
+const none = box.querySelector('.cmnone'), btn = box.querySelector('.cmmore');
+if (none) { none.hidden = shown > 0; none.textContent = q ? 'No community quizzes or flashcards match "' + S.sq.trim() + '".' : seg === 'yours' ? 'Nothing shared for your classes yet.' : 'Nothing here yet.'; }
+if (btn) { btn.hidden = !more; btn.textContent = 'Show all (' + more + ' more)'; }
+}
+async function cmGet(id) {
+if (CM.body[id]) return CM.body[id];
+const adm = S.view === 'admin' || (S.qz && S.qz.back === 'admin');
+let b = null;
+if (adm && hasKey()) { const r = await cmPost({ o: 'admget', k: store.get('admintoken', ''), id }); if (r.ok) b = r.j; else throw new Error(r.status === 404 ? 'gone' : 'load'); }
+else {
+const r = await fetch(CM_API + '?o=get&id=' + encodeURIComponent(id), { credentials: 'omit' }).catch(() => null);
+if (!r) throw new Error('offline');
+if (r.status === 404) throw new Error('gone');
+b = await r.json().catch(() => null);
+}
+if (!b || !Array.isArray(b.items) || !b.items.length) throw new Error('load');
+return (CM.body[id] = b);
+}
+const cmPlayed = id => { if (id) cmPost({ o: 'play', v: aiId(), id }).catch(() => {}); };
+// a community quiz or set, or a quiz straight from an AI chat, opens in the 'quiz' view
+function cmOpen(id, back) {
+stat('cm.open');
+S.qz = { id, src: null, back: back || (S.view === 'admin' ? 'admin' : 'study'), err: '' };
+go('quiz');
+cmGet(id).then(b => { if (!S.qz || S.qz.id !== id) return; S.qz.src = b; if (b.k !== 'f') qzStart(); if (S.view === 'quiz') renderMain(); })
+.catch(e => { if (!S.qz || S.qz.id !== id) return; S.qz.err = e.message === 'gone' ? 'This was taken down, so it’s not in Study anymore.' : e.message === 'offline' ? 'You’re offline. Check your internet and try again.' : 'Couldn’t load this just now. Try again in a bit.'; if (e.message === 'gone') CM.gone.add(id); if (S.view === 'quiz') renderMain(); });
+}
+function qzFromChat(src, ref) {
+S.qz = { id: ref.cm || null, src, back: 'ai', ref, err: '' };
+qzStart();
+go('quiz');
+}
+function qzStart(only) {
+const Z = S.qz, n = Z.src.items.length;
+Z.run = only && only.length ? only.slice() : [...Array(n).keys()];
+Z.perm = Z.run.map(i => { const p = [...Z.src.items[i].c.keys()]; for (let j = p.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [p[j], p[r]] = [p[r], p[j]]; } return p; });
+Z.i = 0; Z.pick = []; Z.done = false; Z.full = !only; Z.rep = null; Z.arm = false;
+}
+const qzText = s => esc(s).replace(/\n/g, '<br>');
+function vQuiz() {
+const Z = S.qz;
+const backTo = !Z ? 'Study' : Z.back === 'ai' ? 'Chat' : Z.back === 'admin' ? 'Admin' : 'Study';
+const backBtn = `<button class="btn" data-act="qzback">← ${backTo}</button>`;
+if (!Z) return backBtn + empty('Nothing open.');
+if (Z.err) return `<div class="gbar wide">${backBtn}</div>` + empty(esc(Z.err));
+if (!Z.src) return `<div class="gbar wide">${backBtn}</div><div class="spin"></div>`;
+const src = Z.src, k = src.k === 'f' ? 'f' : 'q', mine = Z.id && cmMine()[Z.id], ai = shownNav().some(n => n[0] === 'ai');
+const meta = Z.id ? cmMeta(Z.id) : null, plays = meta && meta.p;
+const where = Z.id ? 'Shared to Study by a student' + (plays ? ` · ${plays} ${k === 'q' ? 'took it' : 'studied it'}` : '') : 'From your AI chat';
+const reported = Z.id && store.get('cmRep', {})[Z.id];
+const tools = (ai ? `<button class="btn" data-act="qzai">${I.ai}Ask AI</button>` : '') +
+(Z.id && !mine && Z.back !== 'admin' ? `<button class="btn" data-act="qzrep"${reported ? ' disabled' : ''}>${I.flag}${reported ? 'Reported' : 'Report'}</button>` : '') +
+(Z.id && mine ? `<button class="btn${Z.arm ? ' danger' : ''}" data-act="qzdel">${Z.arm ? 'Click again to take it down' : 'Take it down'}</button>` : '');
+const bar = `<div class="gbar wide qzhd">${backBtn}<div class="grow"><div class="t">${esc(src.t)}</div><div class="sub">${esc(src.c || 'Any class')} · ${src.items.length} ${k === 'q' ? 'questions' : 'cards'} · ${esc(where)}</div></div>${tools}</div>`;
+const rep = Z.rep ? `<div class="card qzrep"><div class="t">What’s wrong with it?</div><div class="sub wrap">Reports go to the Classboard team. Anything a few people report is hidden from Study until someone checks it.</div>
+<div class="sbar">${[['wrong', 'Wrong answers'], ['mean', 'Not appropriate'], ['info', 'Someone’s personal info'], ['spam', 'Not a real study resource']].map(([w, l]) => `<button data-act="qzwhy" data-w="${w}" class="${Z.rep.why === w ? 'on' : ''}">${l}</button>`).join('')}</div>
+<div class="sacts"><button class="btn sm pri" data-act="qzrepgo"${Z.rep.why ? '' : ' disabled'}>Send report</button><button class="btn sm" data-act="qzrepx">Cancel</button><span class="amsg ${Z.rep.msg ? Z.rep.msg.cls : ''}">${esc(Z.rep.msg ? Z.rep.msg.text : '')}</span></div></div>` : '';
+if (k === 'f') {
+const have = fcSets().find(x => x.src === Z.id);
+return bar + rep + `<div class="card qzfc"><div class="fch"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><div class="t">${src.items.length} flashcards</div><div class="sub">${have ? 'You already have these in My flashcards.' : 'Add them to My flashcards to study them with flip cards.'}</div></div>
+<button class="btn pri" data-act="qzfcgo">${have ? 'Study these cards' : I.plus + 'Add to My flashcards'}</button></div>
+<div class="aifcl">${src.items.map(c => `<div class="aifcr"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}</div></div>`;
+}
+if (Z.done) {
+const n = Z.run.length, right = Z.run.filter((qi, j) => Z.pick[j] === src.items[qi].a).length, pct = Math.round(right / n * 100);
+const missed = Z.run.map((qi, j) => ({ qi, j })).filter(x => Z.pick[x.j] !== src.items[x.qi].a);
+const say = pct === 100 ? 'Perfect score!' : pct >= 90 ? 'Great job. You know this.' : pct >= 75 ? 'Nice work. Go over the ones you missed.' : pct >= 50 ? 'Getting there. Retry the missed ones.' : 'Keep studying, then try it again.';
+const best = Z.id && qzDone()[Z.id];
+return bar + rep + `<div class="card qzres"><div class="qzpct" style="color:${scoreColor(pct)}">${pct}%</div><h3>${right} of ${n} right</h3><p class="sub">${say}${best && Z.full && best.b > pct ? ' Your best is ' + best.b + '%.' : ''}</p>
+<div class="arow">${missed.length ? `<button class="btn pri" data-act="qzmissed">Retry the ${missed.length} I missed</button>` : ''}<button class="btn${missed.length ? '' : ' pri'}" data-act="qzagain">Start over</button>${ai && missed.length ? `<button class="btn" data-act="qzai">${I.ai}Explain what I missed</button>` : ''}</div></div>
+${missed.length ? `<div class="grp">What you missed</div>${missed.map(({ qi, j }) => { const q = src.items[qi]; return `<div class="card qzmiss"><div class="qzt">${qzText(q.q)}</div>
+<div class="qzans no">${I.x}<span>You picked: ${esc(q.c[Z.pick[j]] || '—')}</span></div><div class="qzans ok">${I.tick}<span>Right answer: ${esc(q.c[q.a])}</span></div>${q.w ? `<div class="sub wrap qzwhy">${qzText(q.w)}</div>` : ''}</div>`; }).join('')}` : ''}`;
+}
+const i = Math.min(Z.i, Z.run.length - 1), q = src.items[Z.run[i]], perm = Z.perm[i], pk = Z.pick[i], answered = pk != null;
+const right = Z.run.slice(0, i + (answered ? 1 : 0)).filter((qi, j) => Z.pick[j] === src.items[qi].a).length;
+const opts = perm.map((ci, n) => {
+const st = !answered ? '' : ci === q.a ? ' ok' : ci === pk ? ' no' : ' dim';
+return `<button class="qzo${st}" data-act="qzpick" data-c="${ci}"${answered ? ' disabled' : ''}><b>${'ABCDEF'[n]}</b><span>${esc(q.c[ci])}</span>${answered && ci === q.a ? I.tick : answered && ci === pk ? I.x : ''}</button>`;
+}).join('');
+const ok = answered && pk === q.a, last = i === Z.run.length - 1;
+return bar + rep + `<div class="card qzq"><div class="qzpro"><span>Question ${i + 1} of ${Z.run.length}</span><span>${right} right</span></div><div class="qzbar"><i style="width:${Math.round((i + (answered ? 1 : 0)) / Z.run.length * 100)}%"></i></div>
+<div class="qzt">${qzText(q.q)}</div><div class="qzopts">${opts}</div>
+${answered ? `<div class="qzfb ${ok ? 'ok' : 'no'}"><b>${ok ? 'Correct!' : 'Not quite.'}</b>${ok ? '' : ' The answer is ' + 'ABCDEF'[perm.indexOf(q.a)] + '.'}${q.w ? ' ' + qzText(q.w) : ''}</div>
+<div class="arow"><button class="btn pri" data-act="qznext">${last ? 'See my score' : 'Next question'} →</button></div>` : ''}</div>
+<p class="note qzkeys">Press ${perm.length > 4 ? '1–' + perm.length : '1–4'} or A–${'ABCDEF'[perm.length - 1]} to answer · Enter for the next question</p>`;
+}
+function qzFinish() {
+const Z = S.qz, src = Z.src, n = Z.run.length, right = Z.run.filter((qi, j) => Z.pick[j] === src.items[qi].a).length, pct = Math.round(right / n * 100);
+Z.done = true;
+stat('cm.done');
+if (Z.id && Z.full) {
+const all = qzDone(), was = all[Z.id];
+all[Z.id] = { b: Math.max(pct, was ? was.b : 0), l: pct, at: Date.now() };
+const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 300);
+store.set('qzDone', Object.fromEntries(keep));
+if (!Z.counted) { Z.counted = true; cmPlayed(Z.id); }
+}
+}
+function qzAsk() {
+const Z = S.qz, src = Z && Z.src;
+if (!src) return;
+const A = aiS(), k = src.k === 'f';
+const text = k ? src.items.map(c => c.t + ' :: ' + c.d).join('\n') : src.items.map((q, i) => (i + 1) + '. ' + q.q + '\n' + q.c.map((c, j) => '  ' + 'ABCD'[j] + ') ' + c).join('\n') + '\n  Answer: ' + 'ABCDEF'[q.a] + (q.w ? '\n  Why: ' + q.w : '')).join('\n');
+let missed = '';
+if (!k && Z.done) {
+const m = Z.run.map((qi, j) => ({ qi, j })).filter(x => Z.pick[x.j] !== src.items[x.qi].a);
+if (m.length) missed = ' I missed these: ' + m.map(x => 'question ' + (x.qi + 1) + ' (I picked "' + src.items[x.qi].c[Z.pick[x.j]] + '")').join(', ') + '.';
+}
+A.cur = null; A.hist = false; A.pic = false; A.attErr = '';
+A.att = [aiDocAtt(src.t + (k ? ' (flashcards)' : ' (practice quiz)'), text, 0, 30000)];
+A.draft = missed ? 'Explain the ideas behind the questions I missed on this quiz, then give me a few new questions like them.' + missed : k ? 'Quiz me on these flashcards one question at a time.' : 'Help me study for this quiz. Explain the main ideas it covers, then quiz me one question at a time.';
+stat('ai.qz');
+S.stack = [];
+go('ai');
+aiFocus();
+}
+async function cmAct(d, t) {
+const Z = S.qz;
+switch (d.act) {
+case 'cmseg': CM.seg = d.s; CM.all = false; return paintCm();
+case 'cmshowall': CM.all = true; return filterStudy();
+case 'cmretry': CM.err = ''; return cmLoad(true);
+}
+}
+async function qzAct(d) {
+const Z = S.qz;
+if (!Z) return;
+switch (d.act) {
+case 'qzback':
+if (Z.back === 'ai') { go('ai'); return; }
+if (Z.back === 'admin') { go('admin'); return; }
+S.stack = []; go('study'); return;
+case 'qzpick': {
+const i = Math.min(Z.i, Z.run.length - 1);
+if (Z.done || Z.pick[i] != null) return;
+Z.pick[i] = Number(d.c);
+return renderMain(true);
+}
+case 'qznext': {
+const i = Math.min(Z.i, Z.run.length - 1);
+if (Z.pick[i] == null) return;
+if (i >= Z.run.length - 1) qzFinish(); else Z.i = i + 1;
+renderMain(true);
+const top = root.querySelector('.qzq,.qzres');
+if (top && top.getBoundingClientRect().top < $('.ct').getBoundingClientRect().top) top.scrollIntoView({ block: 'start', behavior: P.motion ? 'smooth' : 'auto' });
+return;
+}
+case 'qzmissed': { const m = Z.run.filter((qi, j) => Z.pick[j] !== Z.src.items[qi].a); qzStart(m); return renderMain(); }
+case 'qzagain': qzStart(); return renderMain();
+case 'qzai': return qzAsk();
+case 'qzrep': Z.rep = Z.rep ? null : { why: '', msg: null }; return renderMain(true);
+case 'qzrepx': Z.rep = null; return renderMain(true);
+case 'qzwhy': if (Z.rep) { Z.rep.why = d.w; renderMain(true); } return;
+case 'qzrepgo': {
+if (!Z.rep || !Z.rep.why || Z.rep.busy) return;
+Z.rep.busy = true; Z.rep.msg = { text: 'Sending…', cls: '' }; renderMain(true);
+const r = await cmPost({ o: 'report', v: aiId(), id: Z.id, why: Z.rep.why }).catch(() => null);
+if (!r || !r.ok) { Z.rep.busy = false; Z.rep.msg = { text: 'Couldn’t send it. Check your internet and try again.', cls: 'err' }; return renderMain(true); }
+const rp = store.get('cmRep', {}); rp[Z.id] = Date.now(); store.set('cmRep', rp);
+stat('cm.report');
+Z.rep = null;
+sayToast('Thanks for reporting', ' The Classboard team will take a look.');
+return renderMain(true);
+}
+case 'qzdel': {
+if (!Z.arm) { Z.arm = true; return renderMain(true); }
+const mine = cmMine(), m = mine[Z.id];
+if (!m) return;
+const r = await cmPost({ o: 'del', id: Z.id, tok: m.tok }).catch(() => null);
+if (!r || (!r.ok && r.status !== 404)) { Z.arm = false; sayToast('Couldn’t take it down', ' Check your internet and try again.'); return renderMain(true); }
+delete mine[Z.id]; store.set('cmMine', mine);
+CM.gone.add(Z.id); delete CM.fresh[Z.id];
+stat('cm.del');
+sayToast('Taken down', ' It’s not in Study anymore.');
+S.stack = []; go(Z.back === 'ai' ? 'ai' : 'study'); return;
+}
+case 'qzfcgo': {
+const have = fcSets().find(x => x.src === Z.id);
+if (have) return fcGo(have.id, 'study');
+const s = fcNew(Z.src.t, Z.src.items.map(c => ({ t: c.t, d: c.d })));
+fcUpdate(s.id, x => { x.src = Z.id; });
+if (!Z.counted) { Z.counted = true; cmPlayed(Z.id); }
+stat('cm.cards');
+return fcGo(s.id, 'study');
+}
+}
+}
+// Admin > Community: everything shared (hidden ones too), reports, take down, keep, and the switch for sharing
+const cmAdm = body => cmPost(Object.assign({ k: store.get('admintoken', '') }, body));
+async function cmAdmLoad() {
+const C = A.cm || (A.cm = { items: null, busy: false, err: '', off: false, arm: null, f: 'all' });
+if (C.busy) return;
+C.busy = true; C.err = '';
+const r = await cmAdm({ o: 'adm' }).catch(() => null);
+C.busy = false;
+if (!r || !r.ok) C.err = r && r.status === 401 ? 'The GitHub key was turned down.' : 'Couldn’t reach the community server.';
+else { C.items = r.j.items || []; C.off = !!r.j.off; C.at = Date.now(); }
+if (S.view === 'admin' && A.tab === 'community') renderMain(true);
+}
+function aCommunity() {
+const C = A.cm || (A.cm = { items: null, busy: false, err: '', off: false, arm: null, f: 'all' });
+if (!C.items && !C.busy && !C.err) setTimeout(cmAdmLoad, 0);
+const list = C.items || [], rep = list.filter(x => x.r > 0), hid = list.filter(x => x.hidden);
+const shown = C.f === 'rep' ? rep : C.f === 'hid' ? hid : list;
+const WHYL = { wrong: 'wrong answers', mean: 'not appropriate', info: 'personal info', spam: 'not a study resource' };
+const row = x => `<div class="arow2 cmarow"><span class="rri" style="--c:${cmColor(x.c)}">${x.k === 'f' ? I.cards : I.quiz}</span><div class="grow"><div class="t">${esc(x.t)}</div>
+<div class="sub wrap">${esc(x.c)} · ${x.n} ${x.k === 'f' ? 'cards' : 'questions'} · ${esc(rel(new Date(x.at).toISOString()))} · ${x.p || 0} ${x.k === 'f' ? 'studied' : 'took it'}${x.r ? ` · <b style="color:var(--bad)">${x.r} report${x.r === 1 ? '' : 's'}</b> (${Object.keys(x.why || {}).map(w => (WHYL[w] || w) + ' ' + x.why[w]).join(', ')})` : ''}</div></div>
+${x.hidden ? '<span class="chip bad">Hidden</span>' : x.kept ? '<span class="chip gd">Kept</span>' : ''}
+<button class="btn sm" data-act="cmxopen" data-c="${x.id}">Open</button>${x.r && !x.kept ? `<button class="btn sm" data-act="cmxkeep" data-c="${x.id}">Keep</button>` : ''}${!x.hidden ? `<button class="btn sm" data-act="cmxhide" data-c="${x.id}">Hide</button>` : ''}
+<button class="btn sm${C.arm === x.id ? ' danger' : ''}" data-act="cmxdel" data-c="${x.id}">${C.arm === x.id ? 'Click again to remove' : 'Remove'}</button></div>`;
+return `<div class="card adm"><div class="ahd"><span class="logo">${I.users}</span><div class="grow"><div class="t">Community</div><div class="sub wrap">Practice quizzes and flashcards students shared from Classboard AI. AI checks each one before it goes up. Anything 3 people report is hidden until you keep it or remove it.</div></div>
+<button class="btn" data-act="cmxrefresh">${C.busy ? '<span class="aspin"></span>' : I.refresh}Refresh</button></div>
+<div class="arow"><span class="grow"><b>Sharing</b> <span class="sub">${C.off ? 'Off: nobody can share new ones (the ones already up stay).' : 'On: students can share from Classboard AI.'}</span></span><button class="btn${C.off ? ' pri' : ''}" data-act="cmxoff">${C.off ? 'Turn sharing on' : 'Turn sharing off'}</button></div>
+${C.err ? `<p class="amsg err">${esc(C.err)}</p>` : ''}
+${C.items ? `<div class="sbar">${[['all', 'All', list.length], ['rep', 'Reported', rep.length], ['hid', 'Hidden', hid.length]].map(([k, l, n]) => `<button data-act="cmxf" data-f="${k}" class="${C.f === k ? 'on' : ''}">${l}<b>${n}</b></button>`).join('')}</div>
+${shown.length ? shown.map(row).join('') : `<p class="sub">${C.f === 'all' ? 'Nothing shared yet.' : 'Nothing here.'}</p>`}` : C.err ? '' : '<div class="spin"></div>'}</div>`;
+}
+async function cmAdmAct(d) {
+const C = A.cm || (A.cm = { items: null, busy: false, err: '', off: false, arm: null, f: 'all' });
+const id = d.c;
+if (d.act === 'cmxrefresh') return cmAdmLoad();
+if (d.act === 'cmxf') { C.f = d.f; return renderMain(true); }
+if (d.act === 'cmxopen') return cmOpen(id, 'admin');
+if (d.act === 'cmxdel' && C.arm !== id) { C.arm = id; return renderMain(true); }
+C.arm = null;
+const op = { cmxdel: 'admdel', cmxkeep: 'admkeep', cmxhide: 'admhide', cmxoff: 'admoff' }[d.act];
+if (!op) return;
+C.busy = true; renderMain(true);
+const r = await cmAdm({ o: op, id, off: d.act === 'cmxoff' ? !C.off : undefined }).catch(() => null);
+C.busy = false;
+if (!r || !r.ok) { C.err = r && r.status === 401 ? 'The GitHub key was turned down.' : 'That didn’t go through. Try again.'; return renderMain(true); }
+if (d.act === 'cmxdel') { CM.gone.add(id); delete CM.body[id]; }
+CM.at = 0;
+return cmAdmLoad();
 }
 // ---- Study page layout ----
 const STUDY_KINDS = [['all', 'All', null], ['html', 'Practice & quizzes', I.quiz], ['pdf', 'PDFs', I.doc], ['link', 'Links', I.chain], ['image', 'Images', I.pic], ['file', 'Files', I.file]];
@@ -4931,6 +5334,7 @@ ${kindBtns || clsBtns ? `<div class="sbar">${kindBtns}${kindBtns && clsBtns ? '<
 ${S.libError && n ? `<p class="note" style="margin-bottom:10px">${esc(S.libError)} Showing the last list.</p>` : ''}
 ${fcPanel()}${xferRow()}
 ${recent.length ? `<div class="scont"><div class="grp">Continue studying</div><div class="ccards">${recent.map(x => contCard(x.p, x.r.at)).join('')}</div></div>` : ''}
+${cmPanel()}
 ${state}${n ? `<div class="spans">${list.map(g => { const shut = !S.sq.trim() && S.scls === 'All' && foldOf(g.cls, g.mine), fresh = g.docs.filter(isNewDoc).length;
 return `<section class="cpan${shut ? ' shut' : ''}" data-sec="${esc(g.cls)}" data-mine="${g.mine ? 1 : 0}" style="--c:${g.color}"><div class="cph" data-sfold="${esc(g.cls)}" role="button" tabindex="0" aria-expanded="${!shut}" title="Show or hide ${esc(g.cls)}"><span class="ssi">${g.icon}</span>
 <div class="grow"><div class="t">${esc(g.cls)}</div><div class="sub">${g.docs.length} ${g.docs.length === 1 ? 'resource' : 'resources'}</div></div>${fresh ? `<span class="chip new">${fresh} new</span>` : ''}${g.mine ? '<span class="chip ac" title="You take this class">Yours</span>' : ''}<span class="fch">${I.chev}</span></div>
@@ -4964,6 +5368,7 @@ nm.hidden = shown > 0 || !ct.querySelector('.cpan');
 const what = [q && '"' + S.sq.trim() + '"', S.skind !== 'all' && (STUDY_KINDS.find(k => k[0] === S.skind) || [])[1], S.scls !== 'All' && !q && S.scls].filter(Boolean).join(' · ');
 nm.querySelector('.nmtxt').textContent = what ? 'No study resources for ' + what + ' yet. Ask for it and we\'ll most likely add it.' : '';
 }
+cmFilter(ct, q, Q);
 packStudy();
 return shown;
 }
@@ -5464,7 +5869,7 @@ const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
-const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
+const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['community', 'Community', I.users], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
 const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, maintenance mode, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
 function aSay(text, cls) {
 A.msg = { text, cls };
@@ -5563,7 +5968,7 @@ ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pr
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
 const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
-const body = { stats: aStats, study: aStudy, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
+const body = { stats: aStats, study: aStudy, community: aCommunity, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
 }
 const cleanSeg = s => String(s || '').trim().replace(/[\\/:*?"<>|#%[\]\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
@@ -6577,10 +6982,10 @@ if (m.img) return `<figure class="aiimg"><img src="${m.img.url}" alt="${esc(m.im
 let h = '';
 if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : esc(m.st || '')}</div>`;
 else if (m.t) {
-let k = 0, at = 0, i = 0, x;
+let k = 0, at = 0, i = 0, j = 0, x;
 const t = m.t, parts = [];
-AI_FC_RE.lastIndex = 0;
-while ((x = AI_FC_RE.exec(t))) { if (x.index > at) parts.push(`<div class="aimd">${aiMd(t.slice(at, x.index))}</div>`); parts.push(aiFcCard(m, i++, aiFcParse(x[1]))); at = x.index + x[0].length; if (++k > 5) break; }
+AI_BLOCK_RE.lastIndex = 0;
+while ((x = AI_BLOCK_RE.exec(t))) { if (x.index > at) parts.push(`<div class="aimd">${aiMd(t.slice(at, x.index))}</div>`); parts.push(/quiz/i.test(x[1]) ? aiQzCard(m, j++, aiQzParse(x[2])) : aiFcCard(m, i++, aiFcParse(x[2]))); at = x.index + x[0].length; if (++k > 5) break; }
 if (at < t.length && t.slice(at).trim()) parts.push(`<div class="aimd">${aiMd(t.slice(at))}</div>`);
 h = parts.join('');
 }
@@ -7213,8 +7618,9 @@ function aiFcCard(m, i, f) {
 const n = f.cards.length, saved = m.fc && m.fc[i] && fcFind(m.fc[i]), same = !saved && fcSets().find(x => x.title.trim().toLowerCase() === f.title.trim().toLowerCase());
 const btns = m.pending ? `<span class="sub">Writing cards…</span>` : !n ? '' : saved ? `<span class="aifcok">${I.tick} Saved to My flashcards</span><button class="btn sm pri" data-act="aifcgo" data-set="${saved.id}">Study now</button>`
 : `<button class="btn sm pri" data-act="aifcsave" data-id="${m.id}" data-i="${i}">${I.plus}Save to Study</button>${same ? `<button class="btn sm" data-act="aifcadd" data-id="${m.id}" data-i="${i}" data-set="${same.id}">Add to “${esc(same.title)}”</button>` : ''}`;
-return `<div class="aifc"><div class="aifch"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><b>${esc(f.title)}</b><span class="sub">${n} card${n === 1 ? '' : 's'}</span></div>${btns}</div>
-<div class="aifcl">${f.cards.slice(0, 8).map(c => `<div class="aifcr"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}${n > 8 ? `<div class="sub">and ${n - 8} more</div>` : ''}</div></div>`;
+const open = !m.pending && n >= 3 && aiShareOpen(m, 'f', i), share = m.pending || n < 3 ? '' : aiShared(m, 'fs', i) ? `<span class="aifcok">${I.tick} Shared to Study</span>` : open ? '' : aiShareBtn(m, 'f', i);
+return `<div class="aifc"><div class="aifch"><span class="ssi" style="background:var(--ac)">${I.cards}</span><div class="grow"><b>${esc(f.title)}</b><span class="sub">${n} card${n === 1 ? '' : 's'}</span></div>${btns}${share}</div>
+<div class="aifcl">${f.cards.slice(0, 8).map(c => `<div class="aifcr"><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join('')}${n > 8 ? `<div class="sub">and ${n - 8} more</div>` : ''}</div>${open ? aiShareBox() : ''}</div>`;
 }
 function aiFcSave(m, i, into) {
 const ch = aiCur(), b = [...(m.t || '').matchAll(AI_FC_RE)][i];
@@ -7228,6 +7634,116 @@ m.fc = Object.assign({}, m.fc, { [i]: set.id });
 stat(into ? 'ai.cardsadd' : 'ai.cards');
 aiSave(ch); aiPaintMsg(m);
 }
+// practice quizzes the AI writes: a ```quiz block, "Title: …", "Class: …", then for each question "Q: …", choices
+// "A) …" to "D) …", "Answer: B" and "Why: …". Only finished questions count, so a quiz still streaming in shows what's done.
+const AI_QZ_RE = /```(?:practice[-_ ]?)?quiz[^\n]*\n([\s\S]*?)(?:```|$)/gi;
+const AI_BLOCK_RE = /```((?:practice[-_ ]?)?quiz|flashcards?)[^\n]*\n([\s\S]*?)(?:```|$)/gi;
+function aiQzParse(b) {
+let title = '', cls = '', cur = null, last = '', tail = [];
+const qs = [], L = 'ABCDEF';
+const pick = t => { if (/\s*(?:\*|\(correct\)|✓|✔)\s*$/i.test(t)) { t = t.replace(/\s*(?:\*|\(correct\)|✓|✔)\s*$/i, ''); cur.a = cur.c.length; } cur.c.push(t.trim()); last = 'c'; };
+String(b || '').split('\n').forEach(raw => {
+const l = raw.replace(/\*\*|__/g, '').replace(/^#+\s*/, '').trim();
+if (!l) return;
+let m;
+if (!cur && !qs.length && !title && (m = l.match(/^(?:title|quiz|name)\s*:\s*(.+)$/i))) { title = m[1].replace(/[*_`"]/g, '').trim(); return; }
+if (!cur && !qs.length && !cls && (m = l.match(/^(?:class|subject|course)\s*:\s*(.+)$/i))) { cls = m[1].replace(/[*_`"]/g, '').trim(); return; }
+if ((m = l.match(/^(?:q(?:uestion)?\s*\d*\s*[:.)]|\d{1,2}\s*[.)])\s*(.*)$/i))) { if (cur) qs.push(cur); cur = { q: m[1], c: [], a: -1, w: '' }; last = 'q'; return; }
+if (!cur || last === 'x') return;
+if ((m = l.match(/^(?:correct\s+)?(?:answer|ans|key)\s*[:=\-–]\s*\(?([A-Fa-f])\b/i))) { if (cur.n) { last = 'x'; return; } cur.n = 1; const k = L.indexOf(m[1].toUpperCase()); if (k >= 0 && k < cur.c.length) cur.a = k; last = 'a'; return; }
+if ((m = l.match(/^(?:why|explanation|because|reason)\s*[:\-–]\s*(.*)$/i))) { cur.w = m[1]; last = 'w'; tail = []; return; }
+if ((last === 'a' || last === 'w') && cur.n && (m = l.match(/^(?:[-*•]\s*)?\(?([A-Fa-f])\s*[).:\]]\s+(.+)$/))) {
+qs.push(cur);
+if (m[1].toUpperCase() === 'A' && tail.length) { const t = tail.pop(); cur.w = cur.w.slice(0, -(t.length + 1)); cur = { q: t, c: [], a: -1, w: '' }; pick(m[2]); }
+else { cur = { q: m[2], c: [], a: -1, w: '' }; last = 'q'; }
+tail = []; return;
+}
+if (last !== 'a' && last !== 'w' && (m = l.match(/^(?:[-*•]\s*)?\(?([A-Fa-f])\s*[).:\]]\s*(.+)$/)) && m[1].toUpperCase() === L[cur.c.length]) { pick(m[2]); return; }
+if (last === 'q') cur.q += '\n' + l; else if (last === 'w') { cur.w += ' ' + l; tail.push(l); } else if (last === 'c' && cur.c.length) cur.c[cur.c.length - 1] += ' ' + l;
+});
+if (cur) qs.push(cur);
+const ok = qs.filter(x => x.q.trim() && x.c.length >= 2 && x.c.every(c => c) && x.a >= 0 && x.a < x.c.length)
+.map(x => ({ q: x.q.trim().slice(0, 700), c: x.c.map(c => c.slice(0, 300)), a: x.a, w: x.w.trim().slice(0, 700) }));
+return { title: (title || 'Practice quiz').slice(0, 90), cls: cls.slice(0, 60), qs: ok.slice(0, 40) };
+}
+const aiShareBtn = (m, k, i) => `<button class="btn sm" data-act="aishare" data-id="${m.id}" data-k="${k}" data-i="${i}">${I.users}Share + add to Study</button>`;
+const aiShared = (m, key, i) => { const s = m[key] && m[key][i] && m[key][i].cm; return s && !CM.gone.has(s) ? s : null; };
+const aiShareOpen = (m, k, i) => { const s = aiS().share; return !!s && s.id === m.id && s.k === k && s.i === i; };
+function aiQzCard(m, j, f) {
+const n = f.qs.length, sh = aiShared(m, 'qz', j), open = aiShareOpen(m, 'q', j);
+const btns = m.pending ? `<span class="sub">Writing questions…</span>` : !n ? `<span class="sub">No finished questions came through.</span>`
+: `<button class="btn sm pri" data-act="aiqzgo" data-id="${m.id}" data-i="${j}">${I.quiz}Take quiz</button>${sh ? `<span class="aifcok">${I.tick} Shared to Study</span>` : open ? '' : aiShareBtn(m, 'q', j)}`;
+return `<div class="aifc aiqz"><div class="aifch"><span class="ssi" style="background:var(--ac)">${I.quiz}</span><div class="grow"><b>${esc(f.title)}</b><span class="sub">${n} question${n === 1 ? '' : 's'}${f.cls ? ' · ' + esc(f.cls) : ''}</span></div>${btns}</div>
+<div class="aifcl">${f.qs.slice(0, 3).map((q, k) => `<div class="aiqzr"><span>${k + 1}</span><span>${esc(q.q.split('\n')[0])}</span></div>`).join('')}${n > 3 ? `<div class="sub">and ${n - 3} more</div>` : ''}</div>${open && !m.pending ? aiShareBox() : ''}</div>`;
+}
+// the class a chat is about, from a Canvas unit or assignment Classboard attached to it
+function aiChatCls(ch) {
+if (!ch) return '';
+for (const m of [...ch.msgs].reverse()) for (const a of (m.att || [])) {
+const key = a.mod || a.asg, cid = key ? Number(String(key).split(':')[0]) : 0, c = cid && byId(cid);
+if (c) return niceCourse(c.name);
+}
+return '';
+}
+function aiClsSugs() {
+const s = aiS().share, out = [], add = c => { c = String(c || '').trim(); if (c && c.length <= 60 && !out.some(x => x.toLowerCase() === c.toLowerCase())) out.push(c); };
+add(s && s.fCls); add(aiChatCls(aiCur()));
+(S.courses.length ? S.courses.map(c => c.name) : store.get('myCourses', [])).forEach(n => add(niceCourse(n)));
+return out.slice(0, 8);
+}
+function aiShareBox() {
+const s = aiS().share, sugs = aiClsSugs();
+return `<div class="aishare"><div class="t">Share to Study</div><div class="sub wrap">Everyone who uses Classboard will find this in Study under Community. It’s shared without your name, so leave out anyone’s personal info. Classboard AI checks it before it goes up.</div>
+<div class="aishf"><label><span>Name</span><input data-aishn value="${esc(s.t)}" maxlength="90" placeholder="e.g. Unit 4 Genetics Practice Quiz" autocomplete="off"></label><label><span>Class</span><input data-aishc value="${esc(s.c)}" maxlength="60" placeholder="e.g. Biology" autocomplete="off"></label></div>
+${sugs.length ? `<div class="aishs">${sugs.map(c => `<button data-act="aishcls" data-v="${esc(c)}" class="${c === s.c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` : ''}
+<div class="sacts"><button class="btn sm pri" data-act="aishgo"${s.busy ? ' disabled' : ''}>${s.busy ? '<span class="aispin"></span>Checking it…' : I.users + 'Share to Study'}</button><button class="btn sm" data-act="aishx"${s.busy ? ' disabled' : ''}>Cancel</button><span class="amsg ${s.msg ? s.msg.cls : ''}">${esc(s.msg ? s.msg.text : '')}</span></div></div>`;
+}
+function aiShareStart(ch, m, k, i) {
+const A = aiS(), b = [...(m.t || '').matchAll(k === 'q' ? AI_QZ_RE : AI_FC_RE)][i];
+if (!b) return;
+const f = k === 'q' ? aiQzParse(b[1]) : aiFcParse(b[1]);
+const prev = A.share && ch.msgs.find(x => x.id === A.share.id);
+A.share = { id: m.id, k, i, t: f.title, c: (k === 'q' && f.cls) || aiChatCls(ch) || '', fCls: k === 'q' ? f.cls : '', busy: false, msg: null };
+if (prev && prev !== m) aiPaintMsg(prev);
+aiPaintMsg(m);
+stat('cm.shareopen');
+const el = aiEl(`[data-aim="${m.id}"] ${A.share.c ? '.aishare [data-act="aishgo"]' : '[data-aishc]'}`);
+if (el) { el.focus({ preventScroll: true }); el.closest('.aishare').scrollIntoView({ block: 'nearest', behavior: P.motion ? 'smooth' : 'auto' }); }
+}
+async function aiShare() {
+const A = aiS(), s = A.share, ch = aiCur(), m = s && ch && ch.msgs.find(x => x.id === s.id);
+if (!m || s.busy) return;
+const b = [...(m.t || '').matchAll(s.k === 'q' ? AI_QZ_RE : AI_FC_RE)][s.i];
+if (!b) return;
+const f = s.k === 'q' ? aiQzParse(b[1]) : aiFcParse(b[1]);
+const items = s.k === 'q' ? f.qs : f.cards.filter(c => c.t && c.d);
+const say = (text, cls) => { s.msg = { text, cls: cls || 'err' }; aiPaintMsg(m); };
+const t = s.t.replace(/\s+/g, ' ').trim(), c = s.c.replace(/\s+/g, ' ').trim();
+if (t.length < 3) return say('Give it a name first.');
+if (!c) return say('Say which class it’s for.');
+if (items.length < 3) return say(s.k === 'q' ? 'It needs at least 3 finished questions to share.' : 'It needs at least 3 cards to share.');
+const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', tok = [...crypto.getRandomValues(new Uint8Array(32))].map(x => abc[x % 62]).join('');
+s.busy = true; s.msg = null; aiPaintMsg(m);
+const r = await cmPost({ o: 'share', v: aiId(), k: s.k, t, c, tok, items: s.k === 'q' ? items.map(x => ({ q: x.q, c: x.c, a: x.a, w: x.w })) : items.slice(0, 200).map(x => ({ t: x.t, d: x.d })) }).catch(() => null);
+s.busy = false;
+if (A.share !== s) return;
+if (!r) return say('You’re offline. Check your internet and try again.');
+const j = r.j;
+if (!j.id) return say(({ blocked: j.why || 'That can’t be shared to Study.', you: 'You’ve shared as many as you can today. Try again tomorrow.', net: 'Your network has shared as many as it can today. Try again tomorrow.', off: 'Sharing to Study is turned off right now.', out: 'Classboard AI can’t check it right now because today’s free AI is used up. Try again ' + aiBack() + '.', few: 'It needs at least 3 finished questions to share.', setup: 'Sharing isn’t set up yet.' })[j.e] || 'Couldn’t share it just now. Try again in a bit.');
+const mine = cmMine(); mine[j.id] = { tok, at: Date.now() }; store.set('cmMine', mine);
+CM.fresh[j.id] = Object.assign({ p: 0 }, j.meta);
+const key = s.k === 'q' ? 'qz' : 'fs';
+m[key] = Object.assign({}, m[key], { [s.i]: { cm: j.id } });
+if (s.k === 'f') {
+const was = m.fc && m.fc[s.i] && fcFind(m.fc[s.i]);
+if (was) fcUpdate(was.id, x => { x.src = j.id; });
+else { const set = fcNew(t, f.cards); fcUpdate(set.id, x => { x.src = j.id; }); m.fc = Object.assign({}, m.fc, { [s.i]: set.id }); }
+}
+A.share = null;
+stat('cm.share');
+aiSave(ch); aiPaintMsg(m);
+sayToast('Shared to Study', ' Everyone can find it in Study under Community.');
+}
 // Ask AI and Make flashcards on a study resource, and on one of the student's flashcard sets
 async function aiFromDoc(fc) {
 const p = DOCS.find(x => x.id === S.doc);
@@ -7235,8 +7751,8 @@ if (!p) return;
 const A = aiS(), slot = { k: 'wait', name: p.name };
 A.cur = null; A.hist = false; A.pic = false; A.attErr = '';
 A.att = [slot];
-A.draft = fc ? 'Make me flashcards from this.' : 'Help me study this. Start with the most important ideas, then quiz me.';
-stat(fc ? 'ai.docfc' : 'ai.doc');
+A.draft = fc === 'qz' ? 'Make me a 10-question practice quiz from this.' : fc ? 'Make me flashcards from this.' : 'Help me study this. Start with the most important ideas, then quiz me.';
+stat(fc === 'qz' ? 'ai.docqz' : fc ? 'ai.docfc' : 'ai.doc');
 S.stack = [];
 go('ai');
 aiFocus();
@@ -7445,11 +7961,26 @@ $('.win').appendChild(ov);
 return;
 }
 if (act === 'aiasg' || act === 'aigrade') return aiFromAsg(act === 'aigrade');
-if (act === 'aidoc' || act === 'aidocfc') return aiFromDoc(act === 'aidocfc');
+if (act === 'aidoc' || act === 'aidocfc' || act === 'aidocqz') return aiFromDoc(act === 'aidocfc' ? 'fc' : act === 'aidocqz' ? 'qz' : '');
 if (act === 'aiset') return aiFromSet(d.set);
 if (act === 'aifcnew') { A.cur = null; A.hist = false; A.pic = false; A.att = []; A.attErr = ''; A.draft = 'Make me flashcards on '; S.stack = []; go('ai'); return aiFocus(); }
 if (act === 'aifcsave' || act === 'aifcadd') { if (msg) aiFcSave(msg, Number(d.i), act === 'aifcadd' ? d.set : null); return; }
 if (act === 'aifcgo') return fcGo(d.set, 'study');
+if (act === 'aiqzgo' && msg) {
+const b = [...(msg.t || '').matchAll(AI_QZ_RE)][Number(d.i)], f = b && aiQzParse(b[1]);
+if (!f || !f.qs.length) return;
+stat('ai.qzgo');
+return qzFromChat({ k: 'q', t: f.title, c: f.cls, items: f.qs }, { ch: ch.id, m: msg.id, i: Number(d.i), cm: aiShared(msg, 'qz', d.i) });
+}
+if (act === 'aishare' && msg) return aiShareStart(ch, msg, d.k === 'f' ? 'f' : 'q', Number(d.i));
+if (act === 'aishx' || act === 'aishcls') {
+const m2 = A.share && ch && ch.msgs.find(x => x.id === A.share.id);
+if (act === 'aishx') A.share = null; else if (A.share && !A.share.busy) A.share.c = d.v;
+if (m2) aiPaintMsg(m2);
+return;
+}
+if (act === 'aishgo') return aiShare();
+if (act === 'aiqznew') { A.cur = null; A.hist = false; A.pic = false; A.att = []; A.attErr = ''; A.draft = 'Make me a 10-question practice quiz on '; S.stack = []; go('ai'); return aiFocus(); }
 if (act === 'aihgo') return aiHome();
 if (act === 'aiopen') { go('ai'); return aiFocus(); }
 if (act === 'aihclip' || act === 'aicheck' || act === 'aidue' || act === 'aidraw' || act === 'aiquiz') {
@@ -7778,7 +8309,7 @@ if (lk && !lk.hasAttribute('data-ext') && !lk.hasAttribute('data-asg') && !lk.ha
 const r = canvasRoute(lk.getAttribute('href'));
 if (r) { e.preventDefault(); routeTo(r, lk.href); return; }
 }
-const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-asg],[data-cv],[data-ctab],[data-cfold],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-pref],[data-pacc],[data-act]');
+const t = e.target.closest('[data-go],[data-course],[data-done],[data-tddel],[data-asg],[data-cv],[data-ctab],[data-cfold],[data-seg],[data-cat],[data-scls],[data-sfold],[data-skind],[data-reqcls],[data-reqtopic],[data-sched],[data-lunch],[data-pack],[data-docnew],[data-dockey],[data-dockeyview],[data-rstar],[data-doc],[data-cm],[data-pref],[data-pacc],[data-act]');
 if (!t) return;
 const d = t.dataset;
 if (d.act && ST_ACTS[d.act]) stat(ST_ACTS[d.act]);
@@ -7791,6 +8322,7 @@ store.set('recentDocs', [{ id: d.docnew, at: Date.now() }, ...store.get('recentD
 if (p && openBlank(p)) { statDoc(d.docnew); stat('doc.newtab'); } else openDoc(d.docnew);
 }
 else if (d.dockey) openDoc(d.dockey, true);
+else if (d.cm && !d.act) cmOpen(d.cm);
 else if (d.rstar) { S.rate = { id: S.doc, stars: Number(d.rstar), text: S.rate && S.rate.id === S.doc ? S.rate.text : '', focus: !(S.rate && S.rate.stars) }; paintRate(); }
 else if (d.dockeyview != null) { S.docKey = d.dockeyview === '1'; renderMain(true); }
 else if (d.skind) { S.skind = d.skind; renderMain(true); }
@@ -7802,6 +8334,9 @@ else if (d.act === 'settings') go('settings');
 else if (d.act === 'changelog') go('changelog');
 else if (d.act && d.act.startsWith('fc')) fcAct(d);
 else if (d.act && d.act.startsWith('xfer')) xferAct(d);
+else if (d.act && d.act.startsWith('cmx')) cmAdmAct(d);
+else if (d.act && d.act.startsWith('cm')) cmAct(d, t);
+else if (d.act && d.act.startsWith('qz')) qzAct(d);
 else if (d.act && d.act.startsWith('ai')) aiAct(d, t);
 else if (d.act === 'gmore') { const m = root.querySelector('.gmenu'); if (m) m.hidden = !m.hidden; }
 else if (d.act === 'report') { const b = root.querySelector('.rep'); if (b) b.hidden = !b.hidden; const m = root.querySelector('.gmenu'); if (m) m.hidden = true; }
@@ -7876,6 +8411,8 @@ else if (t.matches('[data-tdin]')) S.tdDraft = t.value;
 else if (t.matches('[data-tddate]')) S.tdDate = t.value;
 else if (t.matches('[data-aiin]')) { aiS().draft = t.value; aiGrow(); }
 else if (t.matches('[data-aihome]')) S.aiHome = t.value;
+else if (t.matches('[data-aishn]')) { if (aiS().share) aiS().share.t = t.value; }
+else if (t.matches('[data-aishc]')) { if (aiS().share) aiS().share.c = t.value; }
 });
 root.addEventListener('change', e => {
 const t = e.target;
@@ -7965,6 +8502,12 @@ if (down && S.view === 'cards' && S.fc.mode === 'study' && !(root.activeElement 
 const act = { ' ': 'fcflip', ArrowRight: 'fcnext', ArrowLeft: 'fcprev', '1': 'fcno', '2': 'fcyes' }[e.key];
 if (act) { e.preventDefault(); e.stopPropagation(); fcAct({ act }); return; }
 }
+if (down && S.view === 'quiz' && S.qz && S.qz.src && S.qz.src.k !== 'f' && !S.qz.done && !S.qz.rep && !e.ctrlKey && !e.metaKey && !e.altKey && !(root.activeElement && root.activeElement.matches('input,textarea,select'))) {
+const Z = S.qz, i = Math.min(Z.i, Z.run.length - 1), perm = Z.perm[i], n = /^[1-6]$/.test(e.key) ? Number(e.key) - 1 : /^[a-fA-F]$/.test(e.key) ? e.key.toUpperCase().charCodeAt(0) - 65 : -1;
+if (n >= 0 && n < perm.length && Z.pick[i] == null) { e.preventDefault(); e.stopPropagation(); qzAct({ act: 'qzpick', c: String(perm[n]) }); return; }
+if ((e.key === 'Enter' || e.key === 'ArrowRight') && Z.pick[i] != null) { e.preventDefault(); e.stopPropagation(); qzAct({ act: 'qznext' }); return; }
+}
+if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-aishn],[data-aishc]')) { e.preventDefault(); e.stopPropagation(); aiShare(); return; }
 if (root.activeElement === omniBox) { omniKey(e); e.stopPropagation(); return; }
 if (down && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); e.stopPropagation(); spotOpen(); return; }
 if (down && e.key === 'Enter' && root.activeElement && root.activeElement.matches('[data-rtext]')) { e.preventDefault(); e.stopPropagation(); sendRating(); return; }
@@ -7994,7 +8537,7 @@ return;
 }
 if (down && e.key === 'Escape') {
 e.preventDefault(); e.stopPropagation();
-if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (PAGEV.includes(S.view)) pageBack(); else if (!LIB) close();
+if (S.view === 'play') go('games'); else if (S.view === 'read' || S.view === 'cards') go('study'); else if (S.view === 'quiz') qzAct({ act: 'qzback' }); else if (PAGEV.includes(S.view)) pageBack(); else if (!LIB) close();
 return;
 }
 e.stopPropagation();
