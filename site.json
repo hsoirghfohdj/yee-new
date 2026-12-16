@@ -4,6 +4,18 @@
   "accent": "#b48cff",
   "banners": [
     {
+      "id": "bmxpgio4b",
+      "title": "Biology | ",
+      "text": "Biology practice test has been poasted (you can close this message whenever).",
+      "button": "",
+      "link": "",
+      "color": "#3ecf8e",
+      "icon": "news",
+      "where": "both",
+      "start": "",
+      "end": "2026-12-17T17:35"
+    },
+    {
       "id": "bmxo85m3p",
       "title": "Testing Season |",
       "text": "Since there are lots of tests now and after break, a reminder you can request study resources and now use ai to see your assignments to make flashcards and practice resources. The Biology practice test will be posted tomorrow (Dec. 14)",
@@ -13,7 +25,7 @@
       "icon": "cap",
       "where": "both",
       "start": "",
-      "end": ""
+      "end": "2027-01-25T17:35"
     }
   ],
   "hidden": [],
