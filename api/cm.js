@@ -11,9 +11,10 @@
 //   cm:d:<UTC day>  hash  shares per browser (s|id) and per network (n|hash), reports per network (r|hash)
 //   cm:off  "1" while Admin has sharing switched off
 // A share is a browser's random Classboard id (only for limits and reports) plus what it shares, and, if the student
-// typed one, the name they want shown with it (meta.a: a first name or nickname). Before anything is stored, Gemma on
-// Cloudflare (the same account as api/ai.js) checks all of it, the name too: a real, school-appropriate study resource
-// with nobody's personal info in it, under a name that is fine to show everyone.
+// picked Yes to show their name, the first name from their Canvas account (meta.a). Before anything is stored, Gemma on
+// Cloudflare (the same account as api/ai.js) checks all of it, the name too (in case someone edits the page to send
+// something else): a real, school-appropriate study resource with nobody's personal info in it. A name it won't show
+// comes back as e:'name', so the page can say to share it without a name.
 // GET ?o=list and ?o=get&id= can be cached by Vercel's CDN for a little while; everything else is a text/plain POST.
 const crypto = require('crypto');
 const KV = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
@@ -82,12 +83,12 @@ async function review(text) {
   const sys = 'You review study resources (practice quizzes and flashcard sets) that a student wants to share with every student on a school study website. Most people there are 11 to 18 years old.\n' +
     'Say ok=false if ANY of these is true:\n' +
     '- sexual or suggestive content, profanity, slurs, hate, harassment or bullying, graphic violence or gore, self-harm, or instructions for weapons, drugs, hacking or anything dangerous or illegal\n' +
-    '- it names, describes or jokes about a real student, teacher or other private person, or has personal info (names of private people, phone numbers, emails, addresses, usernames, social media, school passwords). The "Shared by" line is the exception: it is the name the student chose to show with it, and the next rule decides it\n' +
-    '- the "Shared by" name (if there is one) is not a plain first name, a first name with a last initial, or a clean nickname: say no if it is rude, crude, sexual, an insult or a joke about someone, pretends to be a teacher, staff, Classboard, an admin or a famous person, is a username, gamertag or social media handle, or looks like a full first and last name (then ask them to use just a first name or nickname)\n' +
+    '- it names, describes or jokes about a real student, teacher or other private person, or has personal info (names of private people, phone numbers, emails, addresses, usernames, social media, school passwords). The "Shared by" line is the exception: it is the student\'s own first name, and the next rule decides it\n' +
+    '- the "Shared by" name (if there is one) is clearly not a real first name. It comes from the student\'s school account, so any real first name is fine, including uncommon names and names from any language or culture. Only say no (with name_ok=false) if it is a rude, crude or sexual word, an insult, a title or role (Mr., Ms., Teacher, Admin, Classboard), a username or gamertag, or more than one name\n' +
     '- it is not really a study resource: spam, ads, links, gibberish, inside jokes, a message to other students, or questions that are not about a school subject\n' +
     '- the title or class is offensive or misleading\n' +
     'Normal school topics are fine even when they cover wars, genocide, diseases, crime, reproduction, drugs in health class, and so on. Famous and historical people are fine. A few weak or wrong answers are not a reason to say no.\n' +
-    'Reply with only JSON: {"ok": true or false, "why": "if not ok, one short friendly sentence telling the student what to change (say so when it is their name)"}';
+    'Reply with only JSON: {"ok": true or false, "name_ok": false only when the "Shared by" name is a problem, otherwise true, "why": "if not ok, one short friendly sentence telling the student what to change"}';
   const r = await fetch(CF_BASE + '/accounts/' + CF_ID + '/ai/run/' + CHECK, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + CF_KEY, 'Content-Type': 'application/json' },
@@ -104,7 +105,7 @@ async function review(text) {
   let o = null;
   try { const m = /\{[\s\S]*\}/.exec(out); o = m && JSON.parse(m[0]); } catch (e) {}
   if (!o || typeof o.ok !== 'boolean') { const m = /"ok"\s*:\s*(true|false)/i.exec(out); if (!m) { const e = new Error('check'); e.w = 'down'; throw e; } o = { ok: m[1].toLowerCase() === 'true' }; }
-  return { ok: o.ok, why: typeof o.why === 'string' ? o.why.trim().slice(0, 240) : '' };
+  return { ok: o.ok, name: o.name_ok !== false, why: typeof o.why === 'string' ? o.why.trim().slice(0, 240) : '' };
 }
 
 const newId = () => { const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', r = crypto.randomBytes(10); return [...r].map(b => abc[b % 36]).join(''); };
@@ -122,7 +123,7 @@ async function share(q, v, net) {
   const k = q.k === 'q' || q.k === 'f' ? q.k : '';
   const t = line(q.t, 90), c = line(q.c, 60), a = line(q.a, 24);
   if (!k || t.length < 3 || !c || typeof q.tok !== 'string' || !TOK.test(q.tok)) return [400, { e: 'bad' }];
-  if (a && (!NAME_OK.test(a) || !/\p{L}/u.test(a) || (a.match(/\p{N}/gu) || []).length > 4)) return [200, { e: 'blocked', why: 'Your name can only have letters, spaces, periods, apostrophes, dashes and a few numbers.' }];
+  if (a && (!NAME_OK.test(a) || !/\p{L}/u.test(a) || (a.match(/\p{N}/gu) || []).length > 4)) return [200, { e: 'name', why: 'Classboard can’t show that name. Share it without your name.' }];
   const items = k === 'q' ? quizOf(q.items) : cardsOf(q.items);
   if (!items) return [400, { e: 'few' }];
   const text = asText(k, t, c, items, a);
@@ -135,6 +136,7 @@ async function share(q, v, net) {
   if (mine > LIMIT.s || theirs > LIMIT.n) { undo(); return [429, { e: mine > LIMIT.s ? 'you' : 'net' }]; }
   let ok;
   try { ok = await review(text); } catch (e) { undo(); return [e.w === 'out' ? 429 : 502, { e: e.w || 'down' }]; }
+  if (!ok.ok && a && !ok.name) { undo(); return [200, { e: 'name', why: 'Classboard can’t show your name with this one. Share it without your name.' }]; }
   if (!ok.ok) { undo(); return [200, { e: 'blocked', why: ok.why || 'That can’t be shared to Study. Make sure it’s a real study resource with nobody’s personal info.' }]; }
   const id = newId(), at = Date.now();
   const meta = Object.assign({ id, k, t, c, n: items.length, at }, a ? { a } : {});
