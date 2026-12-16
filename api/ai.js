@@ -71,7 +71,7 @@ function cfWhy(status, j) {
 }
 const why = (code, extra) => Object.assign({ e: code }, extra || {});
 
-function system(ctx, think, lib) {
+function system(ctx, think, lib, cb) {
   const now = new Date();
   const day = now.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   return [
@@ -94,7 +94,7 @@ function system(ctx, think, lib) {
     '- Their own classes: you only know what Classboard attached or included. When they ask about a unit, module, chapter, notes or slides from their class and none of it is here, do not guess what it covers. If there is no Canvas info at all, tell them to turn on "Use my Canvas" (the button under the message box) and ask again, naming the class and the unit; otherwise ask them which module they mean, or to attach the notes.',
     '- You cannot browse the internet. Classboard can make pictures: if someone asks you to draw or make an image, tell them to tap the picture button next to the message box or start their message with "Draw".',
     think ? '- Think the problem through carefully before you answer.' : ''
-  ].filter(Boolean).join('\n') + (lib ? '\n\nFrom Classboard\'s Study tab: study guides, worksheets and practice tests made for the student\'s classes, and their own flashcard sets. When it helps, point them to a resource by its name (they open it from Study). A resource whose text is attached to a message is the real thing, so use it and stay consistent with it. If they ask about one that is not attached, ask them to name it and Classboard will attach it to their next message.\n' + lib : '') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now. Use it when it helps, and never invent assignments, instructions, rubrics or grades. When you help with an assignment that has a rubric, go by the rubric: point out what earns full points on each part, and if it was graded, explain where the points were lost and how to do better.\n' + ctx : '');
+  ].filter(Boolean).join('\n') + (cb ? '\n\nFrom Classboard itself (this computer\'s clock, the school\'s bell schedule, the student\'s periods and study progress, and how Classboard works). Use it for questions about the time, their day, their schedule and periods, what they have been studying, and how to use Classboard. Give schedule answers exactly from it (times, which class, how long is left) and say the schedule does not know about holidays or special days when that matters. Never invent pages, buttons or features Classboard does not have.\n' + cb : '') + (lib ? '\n\nFrom Classboard\'s Study tab: study guides, worksheets and practice tests made for the student\'s classes, and their own flashcard sets. When it helps, point them to a resource by its name (they open it from Study). A resource whose text is attached to a message is the real thing, so use it and stay consistent with it. If they ask about one that is not attached, ask them to name it and Classboard will attach it to their next message.\n' + lib : '') + (ctx ? '\n\nThe student turned on "Use my Canvas", so here is their Canvas info right now. Use it when it helps, and never invent assignments, instructions, rubrics or grades. When you help with an assignment that has a rubric, go by the rubric: point out what earns full points on each part, and if it was graded, explain where the points were lost and how to do better.\n' + ctx : '');
 }
 
 // the browser's conversation, checked and trimmed: newest messages win when it's too long, and only the newest
@@ -138,6 +138,7 @@ async function chat(q, res, v, net) {
   const think = q.think === true;
   const ctx = typeof q.ctx === 'string' ? q.ctx.slice(0, 24000) : '';
   const lib = typeof q.lib === 'string' ? q.lib.slice(0, 16000) : '';
+  const cb = typeof q.cb === 'string' ? q.cb.slice(0, 9000) : '';
   const s = await spend('c', v, net);
   if (!s.ok) return send(res, 429, why(s.why === 'net' ? 'net' : 'you', { left: { c: 0 } }));
   // when the student presses Stop (or leaves), stop Cloudflare too, so it stops using up today's allowance
@@ -148,7 +149,7 @@ async function chat(q, res, v, net) {
     r = await fetch(run(CHAT), {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + CF_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'system', content: system(ctx, think, lib) }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
+      body: JSON.stringify({ messages: [{ role: 'system', content: system(ctx, think, lib, cb) }].concat(msgs), stream: true, max_completion_tokens: think ? 8000 : 3000, temperature: 0.6, chat_template_kwargs: { enable_thinking: think } }),
       signal: AbortSignal.any([AbortSignal.timeout(55000), stop.signal])
     });
   } catch (e) { refund('c', v, net); return send(res, 502, why('down')); }
