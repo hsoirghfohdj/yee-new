@@ -10,9 +10,10 @@
 //   cm:k   hash  id -> 1 once Admin kept it (reports no longer hide it)
 //   cm:d:<UTC day>  hash  shares per browser (s|id) and per network (n|hash), reports per network (r|hash)
 //   cm:off  "1" while Admin has sharing switched off
-// No names: a share is a browser's random Classboard id (only for limits and reports) plus what it shares. Before
-// anything is stored, Gemma on Cloudflare (the same account as api/ai.js) checks that it is a real, school-appropriate
-// study resource with nobody's personal info in it.
+// A share is a browser's random Classboard id (only for limits and reports) plus what it shares, and, if the student
+// typed one, the name they want shown with it (meta.a: a first name or nickname). Before anything is stored, Gemma on
+// Cloudflare (the same account as api/ai.js) checks all of it, the name too: a real, school-appropriate study resource
+// with nobody's personal info in it, under a name that is fine to show everyone.
 // GET ?o=list and ?o=get&id= can be cached by Vercel's CDN for a little while; everything else is a text/plain POST.
 const crypto = require('crypto');
 const KV = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
@@ -25,6 +26,7 @@ const MAX = 1500, HIDE_AT = 3;
 const LIMIT = { s: 12, n: 40, r: 40 };
 const VID = /^[A-Za-z0-9]{16,24}$/, ID = /^[a-z0-9]{10}$/, TOK = /^[A-Za-z0-9]{24,48}$/;
 const WHY = ['wrong', 'mean', 'info', 'spam'];
+const NAME_OK = /^[\p{L}\p{M}\p{N} .'’-]+$/u;
 const utcDay = () => new Date().toISOString().slice(0, 10);
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
@@ -68,7 +70,7 @@ function cardsOf(list) {
   }
   return out.length >= 3 ? out : null;
 }
-const asText = (k, t, c, items) => 'Title: ' + t + '\nClass: ' + c + '\n' + (k === 'q'
+const asText = (k, t, c, items, a) => (a ? 'Shared by: ' + a + '\n' : '') + 'Title: ' + t + '\nClass: ' + c + '\n' + (k === 'q'
   ? items.map((x, i) => (i + 1) + '. ' + x.q + '\n' + x.c.map((s, j) => '  ' + 'ABCDEF'[j] + ') ' + s).join('\n') + '\n  Answer: ' + 'ABCDEF'[x.a] + (x.w ? '\n  Why: ' + x.w : '')).join('\n')
   : items.map(x => x.t + ' :: ' + x.d).join('\n'));
 
@@ -80,11 +82,12 @@ async function review(text) {
   const sys = 'You review study resources (practice quizzes and flashcard sets) that a student wants to share with every student on a school study website. Most people there are 11 to 18 years old.\n' +
     'Say ok=false if ANY of these is true:\n' +
     '- sexual or suggestive content, profanity, slurs, hate, harassment or bullying, graphic violence or gore, self-harm, or instructions for weapons, drugs, hacking or anything dangerous or illegal\n' +
-    '- it names, describes or jokes about a real student, teacher or other private person, or has personal info (names of private people, phone numbers, emails, addresses, usernames, social media, school passwords)\n' +
+    '- it names, describes or jokes about a real student, teacher or other private person, or has personal info (names of private people, phone numbers, emails, addresses, usernames, social media, school passwords). The "Shared by" line is the exception: it is the name the student chose to show with it, and the next rule decides it\n' +
+    '- the "Shared by" name (if there is one) is not a plain first name, a first name with a last initial, or a clean nickname: say no if it is rude, crude, sexual, an insult or a joke about someone, pretends to be a teacher, staff, Classboard, an admin or a famous person, is a username, gamertag or social media handle, or looks like a full first and last name (then ask them to use just a first name or nickname)\n' +
     '- it is not really a study resource: spam, ads, links, gibberish, inside jokes, a message to other students, or questions that are not about a school subject\n' +
     '- the title or class is offensive or misleading\n' +
     'Normal school topics are fine even when they cover wars, genocide, diseases, crime, reproduction, drugs in health class, and so on. Famous and historical people are fine. A few weak or wrong answers are not a reason to say no.\n' +
-    'Reply with only JSON: {"ok": true or false, "why": "if not ok, one short friendly sentence telling the student what to change"}';
+    'Reply with only JSON: {"ok": true or false, "why": "if not ok, one short friendly sentence telling the student what to change (say so when it is their name)"}';
   const r = await fetch(CF_BASE + '/accounts/' + CF_ID + '/ai/run/' + CHECK, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + CF_KEY, 'Content-Type': 'application/json' },
@@ -117,11 +120,12 @@ async function drop(ids) {
 
 async function share(q, v, net) {
   const k = q.k === 'q' || q.k === 'f' ? q.k : '';
-  const t = line(q.t, 90), c = line(q.c, 60);
+  const t = line(q.t, 90), c = line(q.c, 60), a = line(q.a, 24);
   if (!k || t.length < 3 || !c || typeof q.tok !== 'string' || !TOK.test(q.tok)) return [400, { e: 'bad' }];
+  if (a && (!NAME_OK.test(a) || !/\p{L}/u.test(a) || (a.match(/\p{N}/gu) || []).length > 4)) return [200, { e: 'blocked', why: 'Your name can only have letters, spaces, periods, apostrophes, dashes and a few numbers.' }];
   const items = k === 'q' ? quizOf(q.items) : cardsOf(q.items);
   if (!items) return [400, { e: 'few' }];
-  const text = asText(k, t, c, items);
+  const text = asText(k, t, c, items, a);
   if (BLOCK.test(text)) return [200, { e: 'blocked', why: 'Some of the words in it can’t go in Study. Take them out and try again.' }];
   if (PERSONAL.test(text)) return [200, { e: 'blocked', why: 'Take out any email addresses, phone numbers and links first.' }];
   const day = 'cm:d:' + utcDay();
@@ -133,7 +137,7 @@ async function share(q, v, net) {
   try { ok = await review(text); } catch (e) { undo(); return [e.w === 'out' ? 429 : 502, { e: e.w || 'down' }]; }
   if (!ok.ok) { undo(); return [200, { e: 'blocked', why: ok.why || 'That can’t be shared to Study. Make sure it’s a real study resource with nobody’s personal info.' }]; }
   const id = newId(), at = Date.now();
-  const meta = { id, k, t, c, n: items.length, at };
+  const meta = Object.assign({ id, k, t, c, n: items.length, at }, a ? { a } : {});
   const out = await redis([['HSET', 'cm:m', id, JSON.stringify(meta)], ['HSET', 'cm:b', id, JSON.stringify(Object.assign({}, meta, { items }))], ['ZADD', 'cm:z', at, id], ['HSET', 'cm:o', id, sha(q.tok)], ['ZCARD', 'cm:z']]);
   const over = Number(out[4]) - MAX;
   if (over > 0) {
