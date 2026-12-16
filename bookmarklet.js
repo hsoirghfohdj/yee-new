@@ -34,13 +34,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'When you share a practice quiz or flashcards to Study, pick Yes to show your first name from Canvas with it, or No to share it without a name.';
+const WHATSNEW = 'Classboard AI now uses much less of the free daily AI, so it should run out less often. Long messages with a file or study guide count as more than one.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 78;
+const RELEASE = 79;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[79, '2026-12-15', 'Classboard AI uses much less of the free daily AI, so it runs out less often: it only sends your schedule when you ask about your day, and a file or study guide only with the message it came with and the next one (ask about that topic again and the guide comes back). Long messages now count as more than one of your 60 a day. When the AI is used up for everyone, it now says it comes back a little at a time instead of giving a wrong time.', 3],
 [78, '2026-12-15', 'Sharing to Study: instead of typing a name, pick Yes or No to show your first name from Canvas with it.', 3],
 [77, '2026-12-15', 'Sharing a practice quiz or flashcards to Study now has an optional Your name box, so your first name or nickname can show with it in Community. Classboard AI checks the name too, so nothing inappropriate goes up.', 3],
 [76, '2026-12-15', 'Classboard AI has usage limits like a meter now: the ring next to the send button fills up as you use today’s messages. Tap it to see how many messages and pictures you have left today, what percent you’ve used and when they reset (every day).', 1],
@@ -1456,6 +1457,7 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .aiul b{font-weight:500;color:var(--tx);margin-left:12px;display:inline-block;min-width:36px;text-align:right}
 .aiub{height:7px;border-radius:99px;background:var(--p3);margin-top:8px;overflow:hidden}
 .aiub i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+.aiun{font-size:11.5px;line-height:1.45;color:var(--mu);margin:0 0 12px}
 .aihist{position:absolute;top:50px;left:16px;z-index:5;width:min(340px,calc(100% - 32px));max-height:min(460px,72%);overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:6px;box-shadow:0 22px 50px -14px rgba(0,0,0,.6);animation:pop .2s ease}
 .aihr{display:flex;align-items:center;gap:2px;border-radius:11px}
 .aihr:hover,.aihr.on{background:var(--p2)}
@@ -6961,7 +6963,7 @@ return 'at ' + t + (d.toDateString() !== new Date().toDateString() ? ' tomorrow'
 function aiErrText(m) {
 const pic = !!m.pic;
 return ({
-out: `Classboard AI has used up today’s free AI for everyone. It’s back ${aiBack()}.`,
+out: 'Classboard AI has used up the free AI it shares with everyone for now. It comes back a little at a time over the next few hours, so try again later.',
 you: pic ? `You’ve made all ${AI_LIMIT.p} of today’s pictures. You can make more ${aiBack()}.` : `You’ve used all ${AI_LIMIT.c} of today’s messages. You get more ${aiBack()}.`,
 net: `Your network has used up today’s AI. It’s back ${aiBack()}.`,
 busy: 'The AI is really busy right now. Try again in a minute.',
@@ -6995,7 +6997,7 @@ return `<button class="aiuse${A.use ? ' on' : ''}" data-act="aiuse" data-tip="Us
 function aiUsePanel() {
 const u = aiUse();
 const row = (name, k) => { const n = aiLeftOf(k); return `<div class="aiur"><div class="aiul"><span>${name}</span><span class="sub">${n == null ? `${AI_LIMIT[k]} a day` : `${n} of ${AI_LIMIT[k]} left`}<b>${n == null ? '—' : u[k] + '%'}</b></span></div><div class="aiub"><i style="width:${u[k]}%;background:${aiUseCol(u[k])}"></i></div></div>`; };
-return `<div class="aiusep" role="dialog" aria-label="Usage limits"><div class="aiuh"><span>Usage limits</span><span>${aiResetAt()}</span></div>${row('Messages', 'c')}${row('Pictures', 'p')}</div>`;
+return `<div class="aiusep" role="dialog" aria-label="Usage limits"><div class="aiuh"><span>Usage limits</span><span>${aiResetAt()}</span></div>${row('Messages', 'c')}${row('Pictures', 'p')}<p class="aiun">Long messages, like ones with a file, a study guide or Think harder, count as more than one.</p></div>`;
 }
 function aiPaintUse() {
 const r = aiEl('.aiuse'), p = aiEl('.aiusep');
@@ -7297,17 +7299,21 @@ const td = Object.entries(t.games || {}).sort((a, b) => b[1] - a[1]).slice(0, 5)
 return 'Games: ' + (t.ms ? mins(t.ms) + ' played today (' + td.map(([id, ms]) => name(id) + ' ' + mins(ms)).join(', ') + ')' : 'none played today')
 + (all.length ? '; most played overall: ' + all.map(([id, ms]) => name(id) + ' ' + mins(ms)).join(', ') : '') + '. Classboard keeps this only on this computer.';
 }
+// The bell schedule, study progress and how-to guide only go with questions that need them (or the one right after),
+// since they'd otherwise be sent with every message. The time, Canvas status and version line always go: they're short.
+const AI_DAY_RE = /\b(class(?:es)?|periods?|\d(?:st|nd|rd|th) (?:period|hour|block)|lunch|passing|advisory|today|tonight|right now|next (?:class|period|block|bell)|what time|time is it|time left|how long|how much time|minutes? left|when (?:does|do|is)|school (?:starts?|ends?|over|out|day)|day off|early release|dismissal|weekend|bus)\b/i;
 function aiBoard(ch, um, cv) {
-const text = um.t || '', now = new Date(), L = [];
+const now = new Date(), L = [], prev = ch.msgs.filter(m => m.r === 'u' && m !== um).slice(-1)[0];
+const text = um.t || '', cue = text + '\n' + (prev && prev.t || '');
 L.push('It is ' + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + ampm(Math.floor(nowMin(now))) + ' on the student’s computer.');
-L.push(aiSchedText(AI_WEEK_RE.test(text)));
-const st = aiBoardStudy();
+if (AI_DAY_RE.test(cue) || AI_WEEK_RE.test(cue)) L.push(aiSchedText(AI_WEEK_RE.test(text)));
+const st = (AI_STUDY_RE.test(cue) || AI_HOW_RE.test(cue)) && aiBoardStudy();
 if (st) L.push(st);
 if (AI_GAME_RE.test(text)) L.push(aiGamesText());
 L.push(cv ? 'Use my Canvas is on, so their Canvas info is below too.'
 : LIB || !isCanvas ? 'Classboard is open on its own website (not on Canvas), so it can’t see their to-dos, grades, calendar or announcements. If they ask about those, tell them to open Classboard from Canvas and turn on Use my Canvas.'
 : 'Use my Canvas is off, so you can’t see their to-dos, grades, calendar or announcements. If they ask about those, tell them to turn on “Use my Canvas” (the button under the message box) and ask again.');
-if (AI_HOW_RE.test(text)) {
+if (AI_HOW_RE.test(cue)) {
 const pages = shownNav().map(n => AI_GUIDE[n[0]]).filter(Boolean);
 L.push('How Classboard works. The sidebar pages:\n' + pages.map(p => '- ' + p).join('\n') + '\n- At the bottom of the sidebar: Settings (theme: Light, Midnight or Liquid Glass; accent colour; text size; fill the whole screen; animations; start page; 12- or 24-hour clock; hide grades; game options; reset), the Changelog and Check for updates. Classboard updates itself when a new version comes out.\nOnly describe what is listed here; if they ask about something Classboard doesn’t have, say so; they can ask for study material with the request box at the bottom of Study, or for a game at the bottom of Games.');
 }
@@ -7630,8 +7636,9 @@ const AI_KEY_RE = /\b(answers?|answer key|key|check|checking|right|correct|wrong
 // what goes with a message about studying: the Study tab's list, the student's flashcard sets, the set they named,
 // and (attached to the message itself, so it shows) the study resource they named
 async function aiStudyFor(ch, um, noDoc) {
-const text = um.t || '', asked = AI_STUDY_RE.test(text);
-if (!asked && !ch.st) return '';
+const text = um.t || '', asked = AI_STUDY_RE.test(text), nU = ch.msgs.filter(m => m.r === 'u').length;
+if (asked) ch.stN = nU;
+if (!asked && !(ch.stN && nU - ch.stN < AI_DOC_TURNS)) return '';
 if (!DOCS.length) await Promise.race([loadLib(), new Promise(r => setTimeout(r, 5000))]).catch(() => {});
 const sets = fcSets(), L = [];
 if (DOCS.length) {
@@ -7640,7 +7647,7 @@ DOCS.forEach(d => { (by[d.cls] = by[d.cls] || []).push(d.name + (d.kind === 'htm
 L.push('Study resources in Classboard’s Study tab, by class:\n' + Object.keys(by).sort().map(c => '- ' + c + (myClass(c) ? ' (one of the student’s classes)' : '') + ': ' + by[c].join('; ')).join('\n'));
 }
 L.push(sets.length ? 'The student’s own flashcard sets (Study → My flashcards): ' + sets.slice(0, 40).map(x => '"' + x.title + '" (' + x.cards.filter(c => c.t || c.d).length + ' cards)').join(', ') : 'The student has no flashcard sets yet.');
-const o = { cue: ch.st ? true : AI_STUDY_RE, scored: 1 };
+const o = { cue: asked ? AI_STUDY_RE : true, scored: 1 };
 const fs = aiPickAsg(text, sets.map(x => ({ key: x.id, a: { name: x.title }, c: { id: 0 } })), Object.assign({ classes: [] }, o));
 if (fs.length && (fs.length < 2 || fs[1].sc < fs[0].sc * .75)) {
 const set = sets.find(x => x.id === fs[0].key), cs = set.cards.filter(c => c.t || c.d);
@@ -7648,7 +7655,7 @@ let t = cs.map(c => '- ' + c.t + ' :: ' + c.d + (c.k ? ' (known)' : '')).join('\
 if (t.length > 8000) t = t.slice(0, 8000) + '…';
 L.push('Cards in "' + set.title + '":\n' + t);
 }
-const shown = new Set(ch.msgs.flatMap(m => (m.att || []).filter(a => a.doc).map(a => a.doc)));
+const shown = new Set(ch.msgs.filter(m => m.r === 'u' && m !== um).slice(1 - AI_DOC_TURNS).flatMap(m => (m.att || []).filter(a => a.doc).map(a => a.doc)));
 if (DOCS.length && !noDoc && !ch.msgs.some(m => (m.att || []).some(a => a.mod)) && !(um.att || []).some(a => a.doc)) {
 let ds = aiPickAsg(text, DOCS.map(d => ({ key: d.id, a: { name: d.cls + ' ' + d.name }, c: { id: d.cls } })), Object.assign({ classes: [...new Set(DOCS.map(d => d.cls))].map(c => ({ id: c, n: c })) }, o));
 // a study guide and its worksheet tie on the topic; unless the worksheet is asked for, the guide is the one to study from
@@ -7659,7 +7666,6 @@ const got = await Promise.race([aiStudyAtt(d, AI_KEY_RE.test(text)), new Promise
 if (got && got.length) { um.att = (um.att || []).concat(got); aiPaintList(); }
 }
 }
-ch.st = 1;
 return L.join('\n\n');
 }
 // ---- Canvas modules for Classboard AI: when a message names a unit, module or chapter ("unit 4 in bio"), the
@@ -7940,15 +7946,20 @@ go('ai');
 aiFocus();
 }
 // the conversation as the server wants it; photos only from the newest messages, and never more than fits in one request
+// What goes to the AI each time, kept small because every word sent comes out of the free daily allowance: only the
+// last AI_HIST messages, and a file or study guide only with the message it came with and the one after it (older
+// ones become a one-line note; a study guide is added again when the student asks about that topic again).
+const AI_HIST = 8, AI_DOC_TURNS = 2;
 function aiPayload(ch) {
-const msgs = ch.msgs.filter(m => !m.pending && !(m.r === 'a' && !m.t && !m.img));
-let photos = 0, size = 0;
+const msgs = ch.msgs.filter(m => !m.pending && !(m.r === 'a' && !m.t && !m.img)).slice(-AI_HIST);
+let photos = 0, size = 0, users = 0;
 const out = [];
 for (let k = msgs.length - 1; k >= 0; k--) {
 const m = msgs[k];
 if (m.r === 'a') { const t = m.img ? '[Classboard made a picture for the student from this prompt: ' + m.img.prompt + ']' : m.t; size += t.length; out.unshift({ r: 'a', t }); continue; }
+const fresh = users++ < AI_DOC_TURNS;
 let t = m.t || '';
-(m.att || []).filter(a => a.k === 'doc').forEach(a => { t += `\n\n<file name="${a.name}">\n${a.text}\n</file>`; });
+(m.att || []).filter(a => a.k === 'doc').forEach(a => { t += fresh ? `\n\n<file name="${a.name}">\n${a.text}\n</file>` : `\n[“${a.name}” was attached here earlier. Its text isn’t sent anymore${a.doc ? '; Classboard adds it again when the student asks about that topic' : ', so if they ask about it, ask them to attach it again'}.]`; });
 const ims = [];
 (m.att || []).filter(a => a.k === 'img').forEach(a => {
 if (photos < 6 && k >= msgs.length - 4 && size + a.url.length < AI_BODY_MAX - 3e5) { ims.push(a.url); photos++; size += a.url.length; }
