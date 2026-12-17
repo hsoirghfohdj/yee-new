@@ -21,7 +21,7 @@ get(k, d) { try { const v = localStorage.getItem('classdash_' + k); return v == 
 set(k, v) { try { localStorage.setItem('classdash_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 // Personal settings (the Settings page). Saved in this browser as classdash_prefs, so updates never reset them.
-const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, glass: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
+const PREF_DEFAULT = { theme: 'dark', accent: '', size: 'normal', full: false, motion: true, start: 'home', clock24: false, seconds: false, outside: true, blurGrades: false, gameOpen: 'here', recent: true, tiles: 'medium', gameMute: true, gpaW: false, glass: true, snow: true, qsKey: { code: 'KeyQ', alt: true, ctrl: false, shift: false, meta: false } };
 let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'ai', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
@@ -34,13 +34,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Requesting study help now asks for the unit or topic, so we add exactly what you need.';
+const WHATSNEW = 'It’s snowing on Classboard! Snow falls softly, sits on the sidebar and cards, and drifts along the bottom. Turn it off in Settings.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 80;
+const RELEASE = 81;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[81, '2026-12-16', 'It’s snowing on Classboard this winter: light snow falls, snow sits on top of the sidebar and the big cards, a little drift lines the bottom and ice sparkles on the page you’re on. It stays off games, study guides and the AI chat, and Settings > Snow turns it off.', 4],
 [80, '2026-12-16', 'Requesting study help on the Study page now asks for the unit or topic too, so what gets added is what you need.', 3],
 [79, '2026-12-15', 'Classboard AI uses much less of the free daily AI, so it runs out less often: it only sends your schedule when you ask about your day, and a file or study guide only with the message it came with and the next one (ask about that topic again and the guide comes back). Long messages now count as more than one of your 60 a day. When the AI is used up for everyone, it now says it comes back a little at a time instead of giving a wrong time.', 3],
 [78, '2026-12-15', 'Sharing to Study: instead of typing a name, pick Yes or No to show your first name from Canvas with it.', 3],
@@ -1604,6 +1605,17 @@ background:radial-gradient(50% 45% at 20% 15%,color-mix(in srgb,var(--ac) 12%,tr
 .cmarow .grow{min-width:200px;flex:1}
 .cmarow .sub{white-space:normal}
 .bd.glass .cmp .rr:hover,.bd.glass .cmp .rr:focus-visible{background:var(--sel)}
+.bd{--sn1:#f4fcff;--sn2:#c6ecf8}
+.bd.th-light{--sn1:#d2eef9;--sn2:#93cde5}
+.snowfx{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.snowfx.on{opacity:1}
+.bd.snow .sb{position:relative;z-index:2}
+.bd.snow :is(.tiles>.card,.ghero,.card.schnow){position:relative}
+.bd.snow :where(.sb,.tiles>.card,.ghero,.card.schnow)::before{content:'';position:absolute;top:-5px;left:-3px;right:-3px;height:20px;z-index:3;pointer-events:none;background:linear-gradient(180deg,var(--sn1) 30%,var(--sn2));-webkit-mask:var(--cap) 0 0/100% 100% no-repeat;mask:var(--cap) 0 0/100% 100% no-repeat}
+.bd.snow .sb::before{top:0;left:0;right:0}
+.bd.snow.snow-v .win::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--sn1),var(--sn2));-webkit-mask:var(--drift) 0 100%/100% 100% no-repeat;mask:var(--drift) 0 100%/100% 100% no-repeat}
+.bd.snow.snow-v .ct{padding-bottom:44px}
+@media (max-width:780px){.bd.snow .sb::before{display:none}}
 `;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = html => { try { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
@@ -1908,6 +1920,158 @@ $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['ai', 'AI', I.ai], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
 const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v === 'quiz' ? (S.qz && S.qz.back === 'ai' ? 'ai' : 'study') : v;
 const usesLib = v => v === 'games' || v === 'study';
+// Snow, December to February: flakes drift down over Classboard, snow sits on the sidebar and the big cards, a drift lies
+// along the bottom and ice crackles on the sidebar tab you're on now and then. Settings > Snow turns it all off; with
+// Animations off only the still snow stays. Games, study guides, the AI chat and the browser never get any.
+const WINTER = (m => m === 11 || m < 2)(new Date().getMonth());
+const SNOW_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'games', 'links', 'settings', 'changelog', 'asg', 'cpage', 'course'];
+const snowOn = () => WINTER && P.snow !== false;
+const SN = { cv: null, ro: null, raf: 0, last: 0, offAt: 0, w: 0, h: 0, k: 0, flakes: [], sprites: null, light: null, spark: null, nextSpark: 0, shapes: new Map() };
+function snowRand(seed) { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+function snowSvg(w, h, d) { return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}"/></svg>`)}")`; }
+// the snow on top of a card: a soft pile with rounded ends that slide over the corners and drips hanging down the front
+function snowCapPath(w) {
+const r = snowRand(w * 7919 + 17), f = n => n.toFixed(1), e = 12 + r() * 3, base = 8.6;
+let d = `M0 ${f(e)}C0 ${f(e - 7)} 3 2 10 2`, x = 10;
+while (x < w - 10) { const nx = Math.min(w - 10, x + 34 + r() * 60); d += `Q${f((x + nx) / 2)} ${f(r() * 1.4)} ${f(nx)} ${f(1.5 + r() * 1.1)}`; x = nx; }
+const e2 = 12 + r() * 3;
+d += `C${w - 3} 2 ${w} ${f(e2 - 7)} ${w} ${f(e2)}C${w} ${f(e2 + 3)} ${w - 4} ${f(base + 1)} ${w - 12} ${f(base)}`;
+x = w - 12;
+while (x > 26) {
+x -= 10 + r() * 34;
+if (x < 26) break;
+d += `L${f(x)} ${f(base + (r() - 0.5) * 1.2)}`;
+if (r() < 0.62) { const dw = Math.min(x - 14, 7 + r() * 16), dd = 3 + r() * (r() < 0.25 ? 8 : 4); d += `C${f(x - dw * 0.05)} ${f(base + dd * 1.25)} ${f(x - dw * 0.95)} ${f(base + dd * 1.25)} ${f(x - dw)} ${f(base)}`; x -= dw; }
+}
+return d + `L12 ${f(base)}C4 ${f(base + 1)} 0 ${f(e + 3)} 0 ${f(e)}Z`;
+}
+// the drift along the bottom: a few low, wide hills
+function snowDriftPath(w, h) {
+const r = snowRand(w * 104729 + 5), f = n => n.toFixed(1), pts = [[0, 9 + r() * 6]];
+for (let x = 0; x < w;) { x = Math.min(w, x + 150 + r() * 210); pts.push([x, 4 + r() * 15]); }
+let d = `M0 ${h}L${f(pts[0][0])} ${f(pts[0][1])}`;
+for (let i = 1; i < pts.length - 1; i++) d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + pts[i + 1][0]) / 2)} ${f((pts[i][1] + pts[i + 1][1]) / 2)}`;
+const L = pts[pts.length - 1];
+return d + `L${f(L[0])} ${f(L[1])}L${w} ${h}Z`;
+}
+function snowShape(t) {
+const isWin = t.classList.contains('win'), w = Math.round(t.offsetWidth) + (isWin || t.classList.contains('sb') ? 0 : 6);
+if (!w || t._snw === w) return;
+t._snw = w;
+const key = (isWin ? 'd' : 'c') + w;
+let v = SN.shapes.get(key);
+if (!v) { if (SN.shapes.size > 80) SN.shapes.clear(); v = isWin ? snowSvg(w, 30, snowDriftPath(w, 30)) : snowSvg(w, 20, snowCapPath(w)); SN.shapes.set(key, v); }
+t.style.setProperty(isWin ? '--drift' : '--cap', v);
+}
+function snowScan() {
+if (!SN.ro) return;
+SN.ro.disconnect();
+if (snowOn()) root.querySelectorAll('.win,.sb,.tiles>.card,.ghero,.card.schnow').forEach(t => SN.ro.observe(t));
+}
+function snowSprites(light) {
+const col = light ? '110,178,214' : '216,246,255', mk = draw => { const c = document.createElement('canvas'); c.width = c.height = 32; draw(c.getContext('2d')); return c; };
+return {
+dot: mk(g => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, `rgba(${col},1)`); gr.addColorStop(0.5, `rgba(${col},.9)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }),
+star: mk(g => { g.translate(16, 16); g.strokeStyle = `rgb(${col})`; g.lineCap = 'round'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13); g.moveTo(0, -8); g.lineTo(-3.6, -11.5); g.moveTo(0, -8); g.lineTo(3.6, -11.5); g.stroke(); } })
+};
+}
+function snowFill() {
+const n = Math.max(16, Math.min(85, Math.round(SN.w * SN.h / 15000)));
+while (SN.flakes.length < n) {
+const z = 0.4 + Math.random() * 0.8, star = Math.random() < 0.15;
+SN.flakes.push({ x: Math.random() * SN.w, y: Math.random() * SN.h, z, star, r: star ? 3 + z * 2.6 : 0.9 + z * 1.8, vy: 11 + z * 24, sw: 4 + Math.random() * 12, fq: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.3, o: star ? 0.5 + z * 0.3 : 0.3 + z * 0.45, a: Math.random() * 6.3, spin: (Math.random() - 0.5) * 1.2 });
+}
+SN.flakes.length = n;
+}
+// now and then a little ice spark crackles across the sidebar tab you're on
+function snowSpark(g, now) {
+if (!SN.nextSpark) SN.nextSpark = now + 2500;
+if (!SN.spark && now >= SN.nextSpark) {
+SN.nextSpark = now + 4000 + Math.random() * 4000;
+const b = root.querySelector('.nav > button.on'), cr = SN.cv.getBoundingClientRect(), r = b && b.getBoundingClientRect();
+if (r && r.width > 24 && cr.width) {
+const sx = SN.w / cr.width, sy = SN.h / cr.height, x0 = (r.left - cr.left) * sx, y0 = (r.top - cr.top) * sy, bw = r.width * sx, bh = r.height * sy;
+const n = 4 + Math.floor(Math.random() * 3), span = bw * (0.3 + Math.random() * 0.3), step = span / (n - 1), sx0 = x0 + bw * 0.1 + Math.random() * (bw * 0.8 - span), up = Math.random() < 0.5;
+const pts = [];
+for (let i = 0; i < n; i++) pts.push([sx0 + i * step + (Math.random() - 0.5) * step * 0.5, y0 + bh * ((i % 2) === (up ? 1 : 0) ? 0.3 + Math.random() * 0.12 : 0.62 + Math.random() * 0.12)]);
+SN.spark = { pts, t0: now };
+}
+}
+const s = SN.spark;
+if (!s) return;
+const p = (now - s.t0) / 700;
+if (p >= 1) { SN.spark = null; return; }
+const lens = s.pts.slice(1).map((q, i) => Math.hypot(q[0] - s.pts[i][0], q[1] - s.pts[i][1])), total = lens.reduce((a, b) => a + b, 0);
+let left = total * Math.min(1, p / 0.35);
+g.save();
+g.globalAlpha = (p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45) * 0.85;
+g.strokeStyle = SN.light ? '#4fb0d8' : '#bdf4ff'; g.lineWidth = 1.75; g.lineCap = g.lineJoin = 'round';
+g.shadowColor = SN.light ? 'rgba(79,176,216,.6)' : 'rgba(150,235,255,.85)'; g.shadowBlur = 6;
+g.beginPath(); g.moveTo(s.pts[0][0], s.pts[0][1]);
+for (let i = 0; i < lens.length && left > 0; i++) {
+const a = s.pts[i], b = s.pts[i + 1], u = Math.min(1, left / (lens[i] || 1));
+g.lineTo(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u);
+left -= lens[i];
+}
+g.stroke();
+g.restore();
+}
+function snowTick(now) {
+SN.raf = 0;
+const cv = SN.cv;
+if (!cv || !host.isConnected) return;
+const g = cv.getContext('2d');
+if (!cv.classList.contains('on')) {
+if (!SN.offAt) SN.offAt = now;
+if (now - SN.offAt > 900) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); SN.offAt = 0; SN.last = 0; SN.spark = null; return; }
+} else SN.offAt = 0;
+const dt = SN.last ? Math.min(0.05, (now - SN.last) / 1000) : 0;
+SN.last = now;
+const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(2, window.devicePixelRatio || 1);
+if (w && h) {
+if (w !== SN.w || h !== SN.h || k !== SN.k) { SN.w = w; SN.h = h; SN.k = k; cv.width = Math.round(w * k); cv.height = Math.round(h * k); snowFill(); }
+const light = $('.bd').classList.contains('th-light');
+if (light !== SN.light || !SN.sprites) { SN.light = light; SN.sprites = snowSprites(light); }
+g.setTransform(k, 0, 0, k, 0, 0);
+g.clearRect(0, 0, w, h);
+const t = now / 1000, wind = Math.sin(t * 0.11) * 7 + Math.sin(t * 0.037) * 5;
+for (const f of SN.flakes) {
+f.y += f.vy * dt; f.x += (wind * f.z + Math.cos(t * f.fq + f.ph) * f.sw) * dt; f.a += f.spin * dt;
+if (f.y > h + 8) { f.y = -8 - Math.random() * 40; f.x = Math.random() * w; }
+if (f.x < -12) f.x += w + 24; else if (f.x > w + 12) f.x -= w + 24;
+const fade = Math.min(1, (h - f.y) / 44);
+if (fade <= 0) continue;
+g.globalAlpha = f.o * fade;
+const d = f.r * 2;
+if (f.star) { g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.drawImage(SN.sprites.star, -f.r, -f.r, d, d); g.restore(); }
+else g.drawImage(SN.sprites.dot, f.x - f.r, f.y - f.r, d, d);
+}
+g.globalAlpha = 1;
+snowSpark(g, now);
+}
+SN.raf = requestAnimationFrame(snowTick);
+}
+function snowSync() {
+const bd = $('.bd');
+if (!bd || !SN.cv) return;
+const on = snowOn(), here = on && SNOW_VIEWS.includes(S.view);
+if (bd.classList.contains('snow') !== on) { bd.classList.toggle('snow', on); snowScan(); }
+bd.classList.toggle('snow-v', here);
+const move = here && !!P.motion && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+SN.cv.classList.toggle('on', move);
+if (move && !SN.raf) SN.raf = requestAnimationFrame(snowTick);
+}
+function snowInit() {
+const cv = document.createElement('canvas');
+cv.className = 'snowfx';
+cv.setAttribute('aria-hidden', 'true');
+$('.win').appendChild(cv);
+SN.cv = cv;
+SN.ro = new ResizeObserver(es => es.forEach(en => snowShape(en.target)));
+new MutationObserver(() => { if (snowOn()) snowScan(); }).observe($('.ct'), { childList: true });
+snowSync();
+snowScan();
+}
 // Liquid Glass motion: a glass pill slides on a spring to whatever you hover or pick in the sidebar, tab bars and lists,
 // stretches as it moves, follows the pointer when you drag across a tab bar, and buttons squish and lean toward the pointer.
 function glassKick() { if (glassKick.fn) glassKick.fn(); }
@@ -2120,6 +2284,7 @@ if (!bg) { bg = document.createElement('span'); bg.className = 'badge'; b.append
 if (bg.textContent !== String(overdue)) bg.textContent = overdue;
 });
 glassKick();
+snowSync();
 const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])) || (S.view === 'cpage' && (byId(cvParts(S.cv)[1]) || ((S.work.find(w => S.cv === 'note::' + w.pid) || {}).course))), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
 $('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'quiz' ? ((S.qz && S.qz.src && S.qz.src.t) || 'Practice quiz') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
@@ -8234,6 +8399,7 @@ bd.classList.toggle('tl-s', P.tiles === 'small');
 bd.classList.toggle('tl-l', P.tiles === 'large');
 bd.style.setProperty('--z', SIZES[P.size] || 1);
 applySite();
+snowSync();
 }
 function setPref(k, v) {
 P[k] = v;
@@ -8272,7 +8438,8 @@ ${row('Accent colour', 'Buttons, highlights and links', `<div class="sws"><butto
 ${row('Text size', 'Makes everything in Classboard bigger or smaller', seg('size', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
 ${tog('full', 'Fill the whole screen', 'Use the full browser window instead of a floating box')}
 ${tog('glass', 'Liquid Glass', 'See-through glass panels over a soft colour background. Turn off for the classic look, or if Classboard feels slow.')}
-${tog('motion', 'Animations', 'Turn off to stop things sliding and fading')}</div>
+${tog('motion', 'Animations', 'Turn off to stop things sliding and fading')}
+${WINTER ? tog('snow', 'Snow', 'Gentle snow over Classboard this winter. It stays off games, study guides and the AI chat.') : ''}</div>
 <div class="card adm sset-c"><h2>General</h2>
 ${row('Start page', 'What opens when you click the bookmark' + (isCanvas ? '' : '. Canvas pages only work on Canvas.'), `<select data-pstart>${starts.map(([v, l]) => `<option value="${v}"${P.start === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`)}
 ${row('Quick switch shortcut', 'Jumps to one of your current Canvas assignments, even from inside a game. The briefcase button at the top does the same.', `<div class="sacts"><button type="button" class="btn${S.qsRec ? ' pri' : ''}" data-act="qsrec">${S.qsRec ? 'Press your keys now…' : esc(keyLabel(P.qsKey))}</button>${P.qsKey && !S.qsRec ? '<button type="button" class="btn" data-act="qsclear">Turn off</button>' : ''}</div>`)}
@@ -9083,6 +9250,7 @@ statOpen(S.view);
 tick();
 applyPrefs();
 glassFx();
+snowInit();
 paintAdminLink();
 loadSite().then(maybeAlert);
 siteT = setInterval(siteTick, 30000);
