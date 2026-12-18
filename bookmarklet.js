@@ -12,9 +12,9 @@ if (window.__classDashMode === 'library' && /\/library\.html$/.test(location.pat
 const ID = 'class-dash-root';
 const previous = document.getElementById(ID);
 if (previous) { if (previous.__close) previous.__close(); else previous.remove(); return; }
-const finalKey = 'classboard_bookmarklet_final_v5';
+const finalKey = 'classboard_bookmarklet_final_v6';
 const done = () => {
-  if (window.__classboardFinalRetirementV5) return true;
+  if (window.__classboardFinalRetirementV6) return true;
   try { return localStorage.getItem(finalKey) === '1'; } catch (e) { return false; }
 };
 if (done()) return;
@@ -70,13 +70,14 @@ const exportData = () => {
 };
 setTimeout(() => {
   if (done()) { host.remove(); return; }
+  window.__classboardFinalRetirementV6 = true;
   window.__classboardFinalRetirementV5 = true;
   window.__classboardFinalRetirementV4 = true;
   window.__classboardFinalRetirementV3 = true;
   window.__classboardBookmarkletRetired = true;
   window.__classboardRetirementNoticeShown = true;
   try {
-    [finalKey,'classboard_bookmarklet_final_v4','classboard_bookmarklet_final_v3','classboard_bookmarklet_retired_v1','classboard_bookmarklet_notice_v2'].forEach(key => localStorage.setItem(key,'1'));
+    [finalKey,'classboard_bookmarklet_final_v5','classboard_bookmarklet_final_v4','classboard_bookmarklet_final_v3','classboard_bookmarklet_retired_v1','classboard_bookmarklet_notice_v2'].forEach(key => localStorage.setItem(key,'1'));
   } catch (e) {}
   transfer.textContent = '';
   transfer.appendChild(el('p','Downloading data...','margin:0 0 10px;color:#c5bdd7'));
