@@ -84,7 +84,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 // Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
 // progress is kept on the sync store, the same on all the LINKS (see "Same progress on every link").
 (function () {
-  var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
+  var RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/library-app.js';
   // HOME = the sync window: it hands out each browser's id, and isn't one of the links people are given
   var HOME = 'https://cb-sync-x5rru.web.app';
   var LINKS = [HOME, 'https://educationalcanvas.vercel.app', 'https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
@@ -94,7 +94,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
   };
   var code = null;
-  var loadCode = function () { return code || (code = get(RAW).catch(function () { return get('bookmarklet.js'); })); };
+  var loadCode = function () { return code || (code = get(RAW).catch(function () { return get('library-app.js'); })); };
 
   // never brought over: cached code, the admin key and other things that only belong to Classboard on Canvas
   var DENY = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool'];
