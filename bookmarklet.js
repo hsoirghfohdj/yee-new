@@ -40,7 +40,7 @@ const WHATSNEW = 'It’s snowing on Classboard! Snow falls softly, sits on the s
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 82;
+const RELEASE = 83;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[83, '2026-12-18', 'Admin banner messages can now be up to 400 characters.', 4],
 [82, '2026-12-18', 'Admin banners now show character counts and enforce the title, message and button text limits before publishing.', 4],
 [81, '2026-12-16', 'It’s snowing on Classboard this winter: light snow falls, snow sits on top of the sidebar and the big cards, a little drift lines the bottom and ice sparkles on the page you’re on. It stays off games, study guides and the AI chat, and Settings > Snow turns it off.', 4],
 [80, '2026-12-16', 'Requesting study help on the Study page now asks for the unit or topic too, so what gets added is what you need.', 3],
@@ -6068,7 +6069,7 @@ const hasKey = () => !!store.get('admintoken', '');
 const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE);
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
-const BANNER_LIMITS = Object.freeze({ title: 60, text: 240, button: 40 });
+const BANNER_LIMITS = Object.freeze({ title: 60, text: 400, button: 40 });
 const BANNER_FIELD_NAMES = { title: 'Title', text: 'Message', button: 'Button text' };
 function validateBannerLengths(banners) {
   for (const [i, banner] of banners.entries()) {
