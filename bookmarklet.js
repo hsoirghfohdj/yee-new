@@ -23,6 +23,9 @@ shadow.innerHTML = `<style>
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,7,13,.76);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1eef8}
 .card{width:min(100%,370px);padding:30px;border:1px solid #302b3e;border-radius:18px;background:#15121e;box-shadow:0 20px 70px #0008;text-align:center}
 h1{margin:0 0 18px;font-size:22px;font-weight:650;line-height:1.3;color:#fff}
+p{margin:0 0 22px;color:#c5bdd7}
+.site{display:flex;align-items:center;justify-content:center;min-height:46px;padding:12px 16px;border:1px solid #a78bfa;border-radius:11px;background:#a78bfa;color:#191129;font:650 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.site:hover{background:#bba6ff}.site:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .track{height:6px;border-radius:999px;background:#312943;overflow:hidden}
 .fill{height:100%;width:0;background:#a78bfa;border-radius:inherit;animation:download 4s linear forwards}
 @keyframes download{to{width:100%}}
@@ -30,7 +33,15 @@ h1{margin:0 0 18px;font-size:22px;font-weight:650;line-height:1.3;color:#fff}
 </style><div class="overlay"><section class="card" role="status" aria-live="polite"><h1>Downloading data...</h1><div class="track" aria-hidden="true"><div class="fill"></div></div></section></div>`;
 host.__close = () => {}; // a second click must not reopen or restart the final screen
 (document.body || document.documentElement).appendChild(host);
-setTimeout(() => host.remove(), 4000);
+setTimeout(() => {
+const card = shadow.querySelector('.card');
+card.setAttribute('role', 'dialog');
+card.setAttribute('aria-label', 'Classboard is now website-only');
+card.removeAttribute('aria-live');
+card.innerHTML = '<h1>Classboard is now website-only.</h1><p>The bookmarklet has been retired due to people using Classboard for malicious reasons.</p><a class="site" href="https://educationalcanvas.vercel.app/library.html#import" target="_blank" rel="noopener noreferrer">Open website</a>';
+try { card.querySelector('.site').focus(); } catch (e) {}
+setTimeout(() => host.remove(), 10000);
+}, 4000);
 
 // Export only the user's Classboard data to a local file, never upload or erase it.
 try {
@@ -92,7 +103,7 @@ const WHATSNEW = 'Classboard is now a study-only website. The Games library is r
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 84;
+const RELEASE = 85;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -101,6 +112,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[85, '2026-12-17', 'After the final backup download, the retired bookmarklet shows a ten-second notice linking to the study website.', 3],
 [84, '2026-12-17', 'The retired bookmarklet now attempts one final data download and closes after four seconds. The study website remains available.', 2],
 [83, '2026-12-17', 'Classboard is now study-only: the Games library is retired. Study resources, flashcards, practice quizzes and AI study help remain available.', 1],
 [82, '2026-12-17', 'The Classboard bookmarklet is deprecated: download your data and import it on the website. The website library remains available.', 1],
