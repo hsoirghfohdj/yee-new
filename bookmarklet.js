@@ -10,16 +10,10 @@ const LIB = window.__classDashMode === 'library';
 if (!LIB) {
 const retiredKey = 'classboard_bookmarklet_retired_v1';
 const noticeKey = 'classboard_bookmarklet_notice_v2';
-// A prior retirement marker means the backup was already attempted, not that the notice was seen.
-let alreadyRetired = !!window.__classboardBookmarkletRetired;
-if (window.__classboardRetirementNoticeShown) return;
-try {
-if (localStorage.getItem(noticeKey) === '1') return;
-alreadyRetired = alreadyRetired || localStorage.getItem(retiredKey) === '1';
-} catch (e) {}
-window.__classboardBookmarkletRetired = true;
-try { localStorage.setItem(retiredKey, '1'); } catch (e) {}
-
+const finalKey = 'classboard_bookmarklet_final_v3';
+// Show this revised retirement flow once, even if an earlier retirement version was already shown.
+if (window.__classboardFinalRetirementV3) return;
+try { if (localStorage.getItem(finalKey) === '1') return; } catch (e) {}
 const host = document.createElement('div');
 host.id = ID;
 host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block;';
@@ -36,25 +30,27 @@ p{margin:0 0 22px;color:#c5bdd7}
 .fill{height:100%;width:0;background:#a78bfa;border-radius:inherit;animation:download 4s linear forwards}
 @keyframes download{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.fill{animation:none;width:100%}}
-</style><div class="overlay"><section class="card" role="status" aria-live="polite"><h1>Downloading data...</h1><div class="track" aria-hidden="true"><div class="fill"></div></div></section></div>`;
-host.__close = () => {}; // a second click must not reopen or restart the final screen
+</style><div class="overlay"><section class="card" role="dialog" aria-label="Classboard is now website-only"><h1>Classboard is now website-only.</h1><p>The bookmarklet has been retired due to people using Classboard for malicious reasons.</p><p>Your data will download automatically in 15 seconds so you can import it into the website.</p><a class="site" href="https://educationalcanvas.vercel.app/library.html#import" target="_blank" rel="noopener noreferrer">Open website</a></section></div>`;
+host.__close = () => {}; // a second click must not reopen or restart the retirement screen
 (document.body || document.documentElement).appendChild(host);
-const showNotice = () => {
-const card = shadow.querySelector('.card');
-card.setAttribute('role', 'dialog');
-card.setAttribute('aria-label', 'Classboard is now website-only');
-card.removeAttribute('aria-live');
-card.innerHTML = '<h1>Classboard is now website-only.</h1><p>The bookmarklet has been retired due to people using Classboard for malicious reasons.</p><a class="site" href="https://educationalcanvas.vercel.app/library.html#import" target="_blank" rel="noopener noreferrer">Open website</a>';
+try { shadow.querySelector('.site').focus(); } catch (e) {}
+const startDownload = () => {
+if (window.__classboardFinalRetirementV3) { host.remove(); return; }
+try { if (localStorage.getItem(finalKey) === '1') { host.remove(); return; } } catch (e) {}
+window.__classboardFinalRetirementV3 = true;
+window.__classboardBookmarkletRetired = true;
 window.__classboardRetirementNoticeShown = true;
-try { localStorage.setItem(noticeKey, '1'); } catch (e) {}
-try { card.querySelector('.site').focus(); } catch (e) {}
-setTimeout(() => host.remove(), 10000);
-};
-if (alreadyRetired) {
-showNotice();
-return;
-}
-setTimeout(showNotice, 4000);
+try {
+localStorage.setItem(finalKey, '1');
+localStorage.setItem(retiredKey, '1');
+localStorage.setItem(noticeKey, '1');
+} catch (e) {}
+const card = shadow.querySelector('.card');
+card.setAttribute('role', 'status');
+card.removeAttribute('aria-label');
+card.setAttribute('aria-live', 'polite');
+card.innerHTML = '<h1>Downloading data...</h1><div class="track" aria-hidden="true"><div class="fill"></div></div>';
+setTimeout(() => host.remove(), 4000);
 
 // Export only the user's Classboard data to a local file, never upload or erase it.
 try {
@@ -76,6 +72,8 @@ link.style.display = 'none';
 shadow.appendChild(link);
 try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 } catch (e) { /* Keep the original data untouched even when downloads or storage are blocked. */ }
+};
+setTimeout(startDownload, 15000);
 return;
 }
 
@@ -116,7 +114,7 @@ const WHATSNEW = 'Classboard is now a study-only website. The Games library is r
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 86;
+const RELEASE = 87;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -125,6 +123,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[87, '2026-12-17', 'The final retirement notice now appears for fifteen seconds before the one-time four-second data download.', 3],
 [86, '2026-12-17', 'Fixed the website-only notice for users whose bookmarklet was already retired.', 3],
 [85, '2026-12-17', 'After the final backup download, the retired bookmarklet shows a ten-second notice linking to the study website.', 3],
 [84, '2026-12-17', 'The retired bookmarklet now attempts one final data download and closes after four seconds. The study website remains available.', 2],
