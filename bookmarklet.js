@@ -40,7 +40,7 @@ const WHATSNEW = 'It’s snowing on Classboard! Snow falls softly, sits on the s
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 81;
+const RELEASE = 82;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +49,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[82, '2026-12-18', 'Admin banners now show character counts and enforce the title, message and button text limits before publishing.', 4],
 [81, '2026-12-16', 'It’s snowing on Classboard this winter: light snow falls, snow sits on top of the sidebar and the big cards, a little drift lines the bottom and ice sparkles on the page you’re on. It stays off games, study guides and the AI chat, and Settings > Snow turns it off.', 4],
 [80, '2026-12-16', 'Requesting study help on the Study page now asks for the unit or topic too, so what gets added is what you need.', 3],
 [79, '2026-12-15', 'Classboard AI uses much less of the free daily AI, so it runs out less often: it only sends your schedule when you ask about your day, and a file or study guide only with the message it came with and the next one (ask about that topic again and the guide comes back). Long messages now count as more than one of your 60 a day. When the AI is used up for everyone, it now says it comes back a little at a time instead of giving a wrong time.', 3],
@@ -933,6 +934,15 @@ background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ac) 20%,tr
 .adm .ares input.grow:not([type=checkbox]):not([type=color]):not([type=file]),.adm .acath input.grow:not([type=checkbox]):not([type=color]):not([type=file]){flex:1 1 200px;height:30px}
 .adm .arow>input:not([type=checkbox]):not([type=color]):not([type=file]):not([type=datetime-local]){flex:1 1 180px}
 .adm .arow>input.wide:not([type=checkbox]):not([type=color]):not([type=file]){flex:3 1 280px}
+.adm .arow>.abfield{display:flex;flex-direction:column;gap:5px;flex:1 1 180px;min-width:0}
+.adm .arow>.abfield.wide{flex:3 1 280px}
+.adm .abfield-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mu);font-size:12px}
+.adm .abfield input{width:100%;flex:0 0 auto}
+.adm .abcount{font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm .abcount[data-limit-state="full"]{color:var(--wn)}
+.adm .abcount[data-limit-state="over"]{color:var(--bad)}
+.adm .abfield input[aria-invalid="true"]{border-color:var(--bad)}
+
 .ares.dim .t{opacity:.55}
 .ares .grow .chip{flex:none}
 a.ares:hover .t{color:var(--act)}
@@ -6058,6 +6068,19 @@ const hasKey = () => !!store.get('admintoken', '');
 const dirty = () => !!S.draft && JSON.stringify(S.draft) !== JSON.stringify(SITE);
 function paintAdminLink() { const b = $('.sbl [data-act="admin"]'); if (b) b.hidden = !store.get('admin', false); }
 function openAdmin() { store.set('admin', true); paintAdminLink(); S.draft = clone(SITE); A.msg = null; A.arm = null; A.edit = null; go('admin'); applySite(); loadLib(); }
+const BANNER_LIMITS = Object.freeze({ title: 60, text: 240, button: 40 });
+const BANNER_FIELD_NAMES = { title: 'Title', text: 'Message', button: 'Button text' };
+function validateBannerLengths(banners) {
+  for (const [i, banner] of banners.entries()) {
+    for (const [field, limit] of Object.entries(BANNER_LIMITS)) {
+      if (String(banner[field] || '').length > limit) throw new Error('Banner ' + (i + 1) + ': ' + BANNER_FIELD_NAMES[field] + ' must be ' + limit + ' characters or fewer.');
+    }
+  }
+}
+function bannerField(b, i, field, label, placeholder, wide = false) {
+  const value = String(b[field] || ''), max = BANNER_LIMITS[field], count = value.length, id = 'banner-count-' + i + '-' + field;
+  return `<label class="abfield${wide ? ' wide' : ''}"><span class="abfield-head"><span>${esc(label)}</span><span id="${id}" class="abcount" data-bcount data-limit-state="${count > max ? 'over' : count === max ? 'full' : ''}">${count}/${max}</span></span><input data-bf="${i}:${field}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="${max}" aria-describedby="${id}" aria-invalid="${count > max}"></label>`;
+}
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
 const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['community', 'Community', I.users], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
 const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, maintenance mode, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
@@ -6142,6 +6165,7 @@ applySite();
 const alertSig = a => JSON.stringify([a.on, a.level, a.title, a.text, a.button, a.link, a.where]);
 async function publishSite() {
 const draft = clone(S.draft);
+validateBannerLengths(draft.banners);
 if (draft.alert.on && (!draft.alert.id || alertSig(draft.alert) !== alertSig(SITE.alert))) draft.alert.id = 'a' + Date.now().toString(36);
 await ghChange('Update site settings', async () => [{ path: 'site.json', b64: b64enc(JSON.stringify(draft, null, 2) + '\n') }]);
 SITE = fixSite(draft); store.set('site', SITE);
@@ -6253,8 +6277,8 @@ const icons = (cur, attr) => ICON_CHOICES.map(k => `<button class="icn${cur === 
 const when = b => { const now = Date.now(); if (b.end && new Date(b.end) <= now) return '<span class="chip">Ended</span>'; if (b.start && new Date(b.start) > now) return '<span class="chip wn">Scheduled</span>'; return '<span class="chip gd">Showing now</span>'; };
 return `<div class="card adm"><h2>Banners<span>shown at the top of the dashboard and/or the website</span></h2>
 ${s.banners.map((b, i) => `<div class="abn"><div class="arow" style="margin-top:0">${when(b)}<span class="grow"></span>${i ? `<button class="btn sm" data-act="adm-bup" data-i="${i}" title="Move up">↑</button>` : ''}<button class="btn sm" data-act="adm-bdup" data-i="${i}">Duplicate</button>${delBtn('ban:' + b.id, 'adm-rmb', `data-i="${i}"`, 'Delete', 'Click again to delete')}</div>
-<div class="arow"><input data-bf="${i}:title" value="${esc(b.title)}" placeholder="Bold start (e.g. Taking Bio?)" maxlength="60"><input class="wide" data-bf="${i}:text" value="${esc(b.text)}" placeholder="Message" maxlength="240"></div>
-<div class="arow"><input data-bf="${i}:button" value="${esc(b.button)}" placeholder="Button text (optional)" maxlength="40"><input class="wide" data-bf="${i}:link" value="${esc(b.link)}" placeholder="Button link: https://…, study/Biology/file.html, or study.biology"></div>
+<div class="arow">${bannerField(b, i, 'title', 'Title', 'Bold start (e.g. Taking Bio?)')}${bannerField(b, i, 'text', 'Message', 'Message', true)}</div>
+<div class="arow">${bannerField(b, i, 'button', 'Button text (optional)', 'Button text')}<label class="abfield wide"><span class="abfield-head">Button link</span><input data-bf="${i}:link" value="${esc(b.link)}" placeholder="https://…, study/Biology/file.html, or study.biology"></label></div>
 <div class="arow"><span class="alab">Show on</span><div class="seg mini">${[['dashboard', 'Dashboard'], ['website', 'Website'], ['both', 'Both']].map(([k, l]) => `<button data-bwhere="${i}:${k}" class="${b.where === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <span class="alab">From</span><input type="datetime-local" data-bf="${i}:start" value="${esc(b.start)}"><span class="alab">Until</span><input type="datetime-local" data-bf="${i}:end" value="${esc(b.end)}"></div>
 <div class="arow"><span class="alab">Colour</span><div class="sws">${sw(b.color, c => `data-bcolor="${i}:${c}"`)}</div></div>
@@ -6816,7 +6840,19 @@ if (!on.length) { t.checked = true; return aSay('Keep at least one page ticked, 
 s.down.pages = all.every(x => on.includes(x)) ? [] : all.filter(x => on.includes(x));
 paintDraftBar();
 }
-else if (t.matches('[data-bf]')) { const [i, f] = t.dataset.bf.split(':'); if (s.banners[i]) s.banners[i][f] = t.value; paintBanners(); paintDraftBar(); }
+else if (t.matches('[data-bf]')) {
+const [i, f] = t.dataset.bf.split(':');
+if (s.banners[i]) {
+  const limit = BANNER_LIMITS[f];
+  if (limit) {
+    const count = t.value.length, counter = t.closest('.abfield')?.querySelector('[data-bcount]');
+    if (counter) { counter.textContent = count + '/' + limit; counter.dataset.limitState = count > limit ? 'over' : count === limit ? 'full' : ''; }
+    t.setAttribute('aria-invalid', String(count > limit));
+  }
+  s.banners[i][f] = t.value;
+}
+paintBanners(); paintDraftBar();
+}
 else if (t.matches('[data-shide]')) { const v = t.dataset.shide; s.hidden = s.hidden.filter(x => x !== v); if (!t.checked) s.hidden.push(v); paintChrome(); paintDraftBar(); }
 else if (t.matches('[data-upcat]')) { A.up.cat = t.value; renderMain(true); }
 else if (t.matches('[data-up]')) A.up[t.dataset.up] = t.value;
