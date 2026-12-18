@@ -1,84 +1,38 @@
 (() => {
-const ID = 'class-dash-root';
-const previous = document.getElementById(ID);
-if (previous) { if (previous.__close) previous.__close(); else previous.remove(); return; }
-const finalKey = 'classboard_bookmarklet_final_v6';
-const done = () => {
-  if (window.__classboardFinalRetirementV6) return true;
-  try { return localStorage.getItem(finalKey) === '1'; } catch (e) { return false; }
+if (window.__classDashBusy) return;
+const prev = document.getElementById('class-dash-root');
+if (prev) { if (prev.__close) prev.__close(); else prev.remove(); return; }
+const RAW = 'https://raw.githubusercontent.com/hsoirghfohdj/yee-new/main/bookmarklet.js';
+const PAGES = 'https://hsoirghfohdj.github.io/yee-new/bookmarklet.js';
+const KEY = 'classdash_code', bust = '?t=' + Date.now();
+const toast = msg => {
+const d = document.createElement('div');
+d.textContent = msg;
+d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;max-width:90vw;background:#121018;color:#f1eef5;border:1px solid #24202d;border-radius:12px;padding:12px 18px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+document.body.appendChild(d);
+setTimeout(() => d.remove(), 6000);
 };
-if (done()) return;
-const host = document.createElement('div');
-host.id = ID;
-host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block;';
-const root = typeof host.attachShadow === 'function' ? host.attachShadow({mode:'open'}) : host;
-const el = (tag, text, css) => {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (css) node.style.cssText = css;
-  return node;
+const get = url => fetch(url + bust, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+const compile = code => { try { return new Function(code); } catch (e) { return e; } };
+const cached = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+const viaTag = () => {
+const s = document.createElement('script');
+s.src = PAGES + bust;
+s.onerror = () => toast("Classboard couldn't load on this page.");
+document.head.appendChild(s);
 };
-const overlay = el('div', '', 'position:absolute;inset:0;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:rgba(8,7,13,.76);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1eef8');
-const card = el('section', '', 'width:min(100%,400px);max-height:100%;overflow:auto;box-sizing:border-box;padding:30px;border:1px solid #302b3e;border-radius:18px;background:#15121e;box-shadow:0 20px 70px #0008;text-align:center');
-card.setAttribute('role','dialog');
-card.setAttribute('aria-label','Classboard bookmarklet is retired');
-const h = el('h1','Classboard bookmarklet is retired.','margin:0 0 18px;font:650 22px/1.3 system-ui,sans-serif;color:#fff');
-const transfer = el('div','','margin-bottom:22px');
-transfer.setAttribute('role','status');
-transfer.setAttribute('aria-live','polite');
-transfer.appendChild(el('p','Your data will download automatically in 15 seconds so you can import it into the website.','margin:0;color:#c5bdd7'));
-const button = el('a','Open website','display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:12px 16px;border:1px solid #a78bfa;border-radius:11px;background:#a78bfa;color:#191129;font:650 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer');
-button.href = 'https://educationalcanvas.vercel.app/library.html#import';
-button.target = '_blank';
-button.rel = 'noopener noreferrer';
-card.appendChild(h);
-card.appendChild(transfer);
-card.appendChild(button);
-overlay.appendChild(card);
-root.appendChild(overlay);
-host.__close = () => {};
-(document.body || document.documentElement).appendChild(host);
-const exportData = () => {
-  try {
-    const deny = new Set(['code','installed','admintoken','admin','lib','site','newGames','justUpdated','assignPool']);
-    const data = Object.create(null);
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || key.length >= 500 || !/^classdash_[A-Za-z]+(:.+)?$/.test(key) || deny.has(key.slice(10).split(':')[0])) continue;
-      const value = localStorage.getItem(key);
-      if (typeof value === 'string') data[key] = value;
-    }
-    const at = new Date().toISOString();
-    const blob = new Blob([JSON.stringify({type:'classboard-data',at,data},null,2)],{type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = el('a','','display:none');
-    a.href = url;
-    a.download = 'classboard-data-' + at.slice(0,10) + '.json';
-    root.appendChild(a);
-    try { a.click(); } finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
-  } catch (e) { /* Never erase or send original data elsewhere. */ }
-};
-setTimeout(() => {
-  if (done()) { host.remove(); return; }
-  window.__classboardFinalRetirementV6 = true;
-  window.__classboardFinalRetirementV5 = true;
-  window.__classboardFinalRetirementV4 = true;
-  window.__classboardFinalRetirementV3 = true;
-  window.__classboardBookmarkletRetired = true;
-  window.__classboardRetirementNoticeShown = true;
-  try {
-    [finalKey,'classboard_bookmarklet_final_v5','classboard_bookmarklet_final_v4','classboard_bookmarklet_final_v3','classboard_bookmarklet_retired_v1','classboard_bookmarklet_notice_v2'].forEach(key => localStorage.setItem(key,'1'));
-  } catch (e) {}
-  transfer.textContent = '';
-  transfer.appendChild(el('p','Downloading data...','margin:0 0 10px;color:#c5bdd7'));
-  const track = el('div','','height:6px;border-radius:999px;background:#312943;overflow:hidden');
-  const fill = el('div','','height:100%;width:0;background:#a78bfa;border-radius:inherit;transition:width 4s linear');
-  track.setAttribute('aria-hidden','true');
-  track.appendChild(fill);
-  transfer.appendChild(track);
-  if (window.requestAnimationFrame) window.requestAnimationFrame(() => window.requestAnimationFrame(() => fill.style.width = '100%'));
-  else fill.style.width = '100%';
-  setTimeout(() => host.remove(),4000);
-  exportData();
-},15000);
+window.__classDashBusy = true;
+get(RAW).catch(() => get(PAGES)).catch(() => null).then(code => {
+window.__classDashBusy = false;
+let run = code ? compile(code) : null;
+if (typeof run === 'function') { try { localStorage.setItem(KEY, code); } catch (e) {} }
+else if (!(run instanceof EvalError)) {
+const old = cached();
+if (old) { if (code) toast('bookmarklet.js on GitHub has an error, so the last working version was used.'); run = compile(old); }
+}
+if (!run) return toast("Classboard couldn't reach GitHub. Check your connection and try again.");
+if (run instanceof EvalError) return viaTag();
+if (run instanceof Error) return toast('bookmarklet.js on GitHub has an error: ' + run.message);
+run();
+});
 })();
