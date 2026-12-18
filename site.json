@@ -10,13 +10,13 @@
   ],
   "hiddenGames": [],
   "alert": {
-    "id": "amwpnebpk",
-    "on": false,
-    "level": "critical",
+    "id": "amxt4hzqo",
+    "on": true,
+    "level": "normal",
     "title": "NEW LINK!",
-    "text": "The old Classboard link no longer works. Click the button \"New Site\" to see the new link. Sorry for any inconveniences!",
-    "button": "New Site",
-    "link": "https://educationalcanvas.vercel.app",
+    "text": "Over this weekend the Classboard team is going to make Classboard an all study resource, no more games. Our team will also make Classboard easily blockable by teachers if they do not want Classboard in their class. We are also making Classboard tamper-protected. \n- The Classboard Team",
+    "button": "",
+    "link": "",
     "where": "both"
   },
   "links": [
