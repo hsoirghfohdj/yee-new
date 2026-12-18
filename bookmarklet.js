@@ -6,40 +6,35 @@ const ENV = window.ENV || {};
 const isCanvas = !!(ENV.current_user_id || ENV.current_user) || /(^|\.)instructure\.com$/.test(location.hostname);
 const LIB = window.__classDashMode === 'library';
 
-// The library website runs this same file with __classDashMode = 'library'.
-// Retire only the bookmarklet, leaving the website and existing saves intact.
+// The website still uses library mode; the bookmarklet runs its final migration once per origin.
 if (!LIB) {
+const retiredKey = 'classboard_bookmarklet_retired_v1';
+if (window.__classboardBookmarkletRetired) return;
+try { if (localStorage.getItem(retiredKey) === '1') return; } catch (e) {}
+window.__classboardBookmarkletRetired = true;
+try { localStorage.setItem(retiredKey, '1'); } catch (e) {}
+
 const host = document.createElement('div');
 host.id = ID;
 host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block;';
 const shadow = host.attachShadow({ mode: 'open' });
 shadow.innerHTML = `<style>
-*,*::before,*::after{box-sizing:border-box}
-.backdrop{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,7,13,.76);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1eef8}
-.card{width:min(100%,440px);max-height:100%;overflow:auto;padding:30px;border:1px solid #302b3e;border-radius:20px;background:#15121e;box-shadow:0 20px 70px #0008}
-h1{margin:0 0 10px;font-size:24px;line-height:1.2;letter-spacing:-.6px;color:#fff}
-p{margin:0 0 22px;color:#bdb6cc}
-.actions{display:flex;flex-direction:column;gap:10px}
-button,a{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:11px 14px;border-radius:11px;font:600 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
-button{border:1px solid #a78bfa;background:#a78bfa;color:#1a102e}
-a{border:1px solid #454056;background:#211d2d;color:#f1eef8}
-button:hover{background:#bba6ff}a:hover{background:#302a40}
-button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.status{margin:14px 0 0;color:#c5bdd7;font-size:13px}
-.status:empty{display:none}
-</style><div class="backdrop"><section class="card" role="dialog" aria-label="Classboard is now deprecated">
-<h1>Classboard is now deprecated.</h1>
-<p>Download your data to import it into the website.</p>
-<div class="actions">
-<button type="button" id="download">Download your data</button>
-<a id="website" href="https://educationalcanvas.vercel.app/library.html" target="_blank" rel="noopener noreferrer">Open website</a>
-</div><p class="status" role="status" aria-live="polite"></p></section></div>`;
-const status = shadow.querySelector('.status');
-const website = shadow.getElementById('website');
-const deny = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool']);
-// Match library.html's importer: only Classboard keys, stored as their original strings.
-shadow.getElementById('download').addEventListener('click', () => {
+*{box-sizing:border-box}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,7,13,.76);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1eef8}
+.card{width:min(100%,370px);padding:30px;border:1px solid #302b3e;border-radius:18px;background:#15121e;box-shadow:0 20px 70px #0008;text-align:center}
+h1{margin:0 0 18px;font-size:22px;font-weight:650;line-height:1.3;color:#fff}
+.track{height:6px;border-radius:999px;background:#312943;overflow:hidden}
+.fill{height:100%;width:0;background:#a78bfa;border-radius:inherit;animation:download 4s linear forwards}
+@keyframes download{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.fill{animation:none;width:100%}}
+</style><div class="overlay"><section class="card" role="status" aria-live="polite"><h1>Downloading data...</h1><div class="track" aria-hidden="true"><div class="fill"></div></div></section></div>`;
+host.__close = () => {}; // a second click must not reopen or restart the final screen
+(document.body || document.documentElement).appendChild(host);
+setTimeout(() => host.remove(), 4000);
+
+// Export only the user's Classboard data to a local file, never upload or erase it.
 try {
+const deny = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool']);
 const data = Object.create(null);
 for (let i = 0; i < localStorage.length; i++) {
 const key = localStorage.key(i);
@@ -56,26 +51,10 @@ link.download = 'classboard-data-' + at.slice(0, 10) + '.json';
 link.style.display = 'none';
 shadow.appendChild(link);
 try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
-website.href = 'https://educationalcanvas.vercel.app/library.html#import';
-status.textContent = Object.keys(data).length ? 'Your backup is ready. Open the website to import it.' : 'No saved Classboard data was found on this page. If you have saves, try the bookmarklet on the original site.';
-} catch (err) {
-status.textContent = 'Could not download your data. Make sure browser storage and downloads are allowed and try again.';
-}
-});
-const lastFocus = document.activeElement;
-const onKey = event => { if (event.key === 'Escape') { event.preventDefault(); close(); } };
-function close() {
-document.removeEventListener('keydown', onKey, true);
-host.remove();
-try { if (lastFocus && lastFocus.isConnected) lastFocus.focus(); } catch (e) {}
-}
-host.__close = close;
-shadow.querySelector('.backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) close(); });
-(document.body || document.documentElement).appendChild(host);
-document.addEventListener('keydown', onKey, true);
-shadow.getElementById('download').focus();
+} catch (e) { /* Keep the original data untouched even when downloads or storage are blocked. */ }
 return;
 }
+
 
 const DAY = 864e5;
 const REPO = 'hsoirghfohdj/yee-new', BRANCH = 'main', DIR = 'offline/', STUDY = 'study/';
@@ -113,7 +92,7 @@ const WHATSNEW = 'Classboard is now a study-only website. The Games library is r
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 83;
+const RELEASE = 84;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -122,6 +101,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[84, '2026-12-17', 'The retired bookmarklet now attempts one final data download and closes after four seconds. The study website remains available.', 2],
 [83, '2026-12-17', 'Classboard is now study-only: the Games library is retired. Study resources, flashcards, practice quizzes and AI study help remain available.', 1],
 [82, '2026-12-17', 'The Classboard bookmarklet is deprecated: download your data and import it on the website. The website library remains available.', 1],
 [81, '2026-12-16', 'It’s snowing on Classboard this winter: light snow falls, snow sits on top of the sidebar and the big cards, a little drift lines the bottom and ice sparkles on the page you’re on. It stays off games, study guides and the AI chat, and Settings > Snow turns it off.', 4],
