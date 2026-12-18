@@ -30,7 +30,7 @@ p{margin:0 0 22px;color:#c5bdd7}
 .fill{height:100%;width:0;background:#a78bfa;border-radius:inherit;animation:download 4s linear forwards}
 @keyframes download{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.fill{animation:none;width:100%}}
-</style><div class="overlay"><section class="card" role="dialog" aria-label="Classboard is now website-only"><h1>Classboard is now website-only.</h1><p>The bookmarklet has been retired due to people using Classboard for malicious reasons.</p><p>Your data will download automatically in 15 seconds so you can import it into the website.</p><a class="site" href="https://educationalcanvas.vercel.app/library.html#import" target="_blank" rel="noopener noreferrer">Open website</a></section></div>`;
+</style><div class="overlay"><section class="card" role="dialog" aria-label="Classboard is now website-only"><h1>Classboard is now website-only.</h1><p>The bookmarklet has been retired due to people using Classboard for malicious reasons.</p><div class="transfer" role="status" aria-live="polite"><p>Your data will download automatically in 15 seconds so you can import it into the website.</p></div><a class="site" href="https://educationalcanvas.vercel.app/library.html#import" target="_blank" rel="noopener noreferrer">Open website</a></section></div>`;
 host.__close = () => {}; // a second click must not reopen or restart the retirement screen
 (document.body || document.documentElement).appendChild(host);
 try { shadow.querySelector('.site').focus(); } catch (e) {}
@@ -45,11 +45,9 @@ localStorage.setItem(finalKey, '1');
 localStorage.setItem(retiredKey, '1');
 localStorage.setItem(noticeKey, '1');
 } catch (e) {}
-const card = shadow.querySelector('.card');
-card.setAttribute('role', 'status');
-card.removeAttribute('aria-label');
-card.setAttribute('aria-live', 'polite');
-card.innerHTML = '<h1>Downloading data...</h1><div class="track" aria-hidden="true"><div class="fill"></div></div>';
+const transfer = shadow.querySelector('.transfer');
+transfer.innerHTML = '<p>Downloading data...</p><div class="track" aria-hidden="true"><div class="fill"></div></div>';
+transfer.style.marginBottom = '22px';
 setTimeout(() => host.remove(), 4000);
 
 // Export only the user's Classboard data to a local file, never upload or erase it.
@@ -99,22 +97,22 @@ let P = Object.assign({}, PREF_DEFAULT, store.get('prefs', {}));
 const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hallpass', 'study', 'ai', 'games', 'links', 'browser'];
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
 const LINKS_DEFAULT = ['https://educationalcanvas.vercel.app', 'https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
-const STUDY_VIEWS = new Set(['study', 'ai', 'links', 'read', 'cards', 'quiz', 'settings', 'changelog', 'admin']);
+const STUDY_VIEWS = new Set(['study', 'ai', 'games', 'play', 'links', 'read', 'cards', 'quiz', 'settings', 'changelog', 'admin']);
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
 function startView() {
-if (LIB) return 'study';
+if (LIB) return window.__classDashStart === 'games' ? 'games' : 'study';
 let v = P.start === 'last' ? store.get('lastView', 'home') : P.start;
 if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'Classboard is now a study-only website. The Games library is retired.';
+const WHATSNEW = 'The Games library is available on the website again. The Classboard bookmarklet remains retired.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 87;
+const RELEASE = 88;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -123,6 +121,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[88, '2026-12-17', 'The website Games library is back. The retired bookmarklet keeps its final data download on the same screen as its notice.', 1],
 [87, '2026-12-17', 'The final retirement notice now appears for fifteen seconds before the one-time four-second data download.', 3],
 [86, '2026-12-17', 'Fixed the website-only notice for users whose bookmarklet was already retired.', 3],
 [85, '2026-12-17', 'After the final backup download, the retired bookmarklet shows a ten-second notice linking to the study website.', 3],
@@ -3538,23 +3537,20 @@ if (changed) store.set('seenDocs', map);
 const isNewDoc = p => !!SEEN && SEEN[p.id] > Date.now() - 7 * DAY;
 let PACK = [], DOCS = [];
 const setPack = () => {
-if (LIB) { PACK = []; DOCS = pairKeys((S.lib && S.lib.study || []).map(toDoc)).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())); return; }
 const hiddenG = new Set(((S.draft || SITE || {}).hiddenGames) || []);
 const gamePaths = S.lib && Array.isArray(S.lib.paths) ? S.lib.paths.slice() : [];
 // Web Dashers is a multi-file Phaser game; keep it visible even with an older saved game list.
 if (!gamePaths.includes(WEB_DASHERS_GAME)) gamePaths.push(WEB_DASHERS_GAME);
-if (!gamePaths.includes(INTERSTELLAR_GAME)) gamePaths.push(INTERSTELLAR_GAME);
-PACK = gamePaths.filter(p => !hiddenG.has(p)).map(toPack).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+PACK = gamePaths.filter(p => !hiddenG.has(p) && p !== INTERSTELLAR_GAME && !/^offline\/(?:interstellar|invisiproxy|ultraviolet|proxy|browser)(?:\/|\.html?$)/i.test(p)).map(toPack).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 DOCS = pairKeys((S.lib && S.lib.study || []).map(toDoc)).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 };
 setPack();
 function libFrom(files) {
-files = files.filter(p => p.startsWith(STUDY) || (!LIB && p.startsWith(DIR)));
+files = files.filter(p => p.startsWith(DIR) || p.startsWith(STUDY));
 const imgs = {}, pics = {};
 files.filter(p => IMG.test(p)).forEach(p => { imgs[p.replace(IMG, '').toLowerCase()] = p; });
-const paths = LIB ? [] : files.filter(isGame);
-if (!LIB && !paths.includes(WEB_DASHERS_GAME)) paths.push(WEB_DASHERS_GAME);
-if (!LIB && !paths.includes(INTERSTELLAR_GAME)) paths.push(INTERSTELLAR_GAME);
+const paths = files.filter(p => isGame(p) && p !== INTERSTELLAR_GAME && !/^offline\/(?:interstellar|invisiproxy|ultraviolet|proxy|browser)(?:\/|\.html?$)/i.test(p));
+if (!paths.includes(WEB_DASHERS_GAME)) paths.push(WEB_DASHERS_GAME);
 paths.forEach(p => { const a = artFor(p, imgs); if (a) pics[p] = a; });
 const dirs = [...new Set(files.filter(p => p.startsWith(STUDY)).map(p => p.slice(STUDY.length).split('/')).filter(a => a.length > 1).map(a => a[0]))];
 const fromPages = paths.filter(p => p === WEB_DASHERS_GAME || p === INTERSTELLAR_GAME || files.includes(pagesMarker(p)));
@@ -3605,7 +3601,7 @@ if (added) S.lib.added = added;
 store.set('lib', S.lib);
 noteSeen(S.lib.study);
 setPack();
-if (!LIB && !added) loadNewGames(force);
+if (!added) loadNewGames(force);
 } catch (e) {
 S.libError = e.message === 'Failed to fetch' ? "Couldn't reach GitHub. Check you're online, then refresh." : e.message || String(e);
 }
@@ -5831,13 +5827,13 @@ var a = JSON.parse(localStorage.getItem('classdash_playAll') || '{}'); a[c.id] =
 }
 // Opens a game inside Classboard, or in a new about:blank tab if that's picked in Settings
 function playGame(id) {
-if (LIB) return;
+const p = PACK.find(x => x.id === id);
+if (!p) return;
 S.soundOn = !P.gameMute;
 S.rep = { open: false, why: '' };
 addRecent('pack:' + id);
 S.game = id;
 statGame(id, 1, 0);
-const p = PACK.find(x => x.id === id);
 if (P.gameOpen === 'tab' && !LIB && p && openBlank(p)) { if (S.view === 'games') renderMain(true); return; }
 go('play');
 }
@@ -5985,7 +5981,7 @@ return s;
 }
 var SITE = fixSite(store.get('site', null));
 const curSite = () => S.draft || SITE;
-function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || ['study', 'ai', 'links'].includes(n[0]))); }
+function shownNav() { const h = curSite().hidden || []; return NAV.filter(n => n[0] !== 'browser' && !h.includes(n[0]) && (!LIB || ['study', 'ai', 'games', 'links'].includes(n[0]))); }
 const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).getTime() : -Infinity, z = b.end ? new Date(b.end).getTime() : Infinity; return now >= a && now < z; };
 // ---- Maintenance mode (Admin > Maintenance) ----
 function downPages() { return NAV.filter(n => n[0] !== 'browser').map(n => [n[0], n[1]]).concat([['settings', 'Settings & Changelog']]); }
@@ -6055,7 +6051,7 @@ $('.bd').style.setProperty('--ac', !S.draft && hexOk(P.accent) ? P.accent : hexO
 const nm = !s.name || /^class dash$/i.test(s.name) ? 'Classboard' : s.name;
 $('.brand .logo').innerHTML = I[s.icon] || I.board;
 $('.bname').textContent = nm;
-$('[data-omni]').placeholder = LIB ? 'Search study resources' : 'Search Classboard';
+$('[data-omni]').placeholder = LIB ? 'Search games and study' : 'Search Classboard';
 paintBanners();
 }
 function loadSite() {
@@ -6233,13 +6229,12 @@ return 'Published! Everyone gets it within about 5 minutes.';
 // ---- Admin page ----
 function vAdmin() {
 if (!hasKey()) return vLock();
-if (LIB && A.tab === 'games') A.tab = 'study';
 const m = A.msg || { text: '', cls: '' }, key = hasKey();
 const head = `<div class="card adm atop"><div class="ahd"><span class="logo">${I.gear}</span><div class="grow"><div class="t" style="font-size:17px">Admin</div>
-<div class="sub wrap">Changes here are for everyone. Study changes save to GitHub as soon as you make them.</div></div>
+<div class="sub wrap">Changes here are for everyone. Study and Games changes save to GitHub as soon as you make them.</div></div>
 ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pri" data-act="adm-tab" data-t="key">Add GitHub key</button>'}</div>
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
-const tabs = `<div class="atabs">${ATABS.filter(([k]) => !LIB || k !== 'games').map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
+const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
 const body = { stats: aStats, study: aStudy, community: aCommunity, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
@@ -6402,7 +6397,7 @@ ${d.updates.length ? downUpdates(d.updates, u => delBtn('dnu:' + u.id, 'adm-dude
 function aPages() {
 const s = S.draft;
 return `<div class="card adm"><h2>Pages<span>untick to hide a page from the sidebar</span></h2>
-${NAV.filter(([v]) => !LIB || ['study', 'ai', 'links'].includes(v)).map(([v, label]) => `<label class="chk"><input type="checkbox" data-shide="${v}"${(s.hidden || []).includes(v) ? '' : ' checked'}>${esc(label)}</label>`).join('')}</div>
+${NAV.filter(([v]) => !LIB || ['study', 'ai', 'games', 'links'].includes(v)).map(([v, label]) => `<label class="chk"><input type="checkbox" data-shide="${v}"${(s.hidden || []).includes(v) ? '' : ' checked'}>${esc(label)}</label>`).join('')}</div>
 <div class="card adm" style="margin-top:16px"><h2>Links</h2><label class="alab" style="margin-top:0">Hall pass link</label><input data-site="hallpass" value="${esc(s.hallpass)}" style="width:100%;max-width:460px"></div>`;
 }
 // ---- Stats: what api/hx.js has counted. Past days are kept on this computer (localStorage "cbst") so only today
@@ -7560,14 +7555,13 @@ L.push('It is ' + now.toLocaleDateString('en-US', { weekday: 'long', month: 'lon
 if (AI_DAY_RE.test(cue) || AI_WEEK_RE.test(cue)) L.push(aiSchedText(AI_WEEK_RE.test(text)));
 const st = (AI_STUDY_RE.test(cue) || AI_HOW_RE.test(cue)) && aiBoardStudy();
 if (st) L.push(st);
-if (!LIB && AI_GAME_RE.test(text)) L.push(aiGamesText());
-if (LIB && AI_GAME_RE.test(text)) L.push('The Games library is retired; Classboard is a study-only website.');
+if (AI_GAME_RE.test(text)) L.push(aiGamesText());
 L.push(cv ? 'Use my Canvas is on, so their Canvas info is below too.'
-: LIB || !isCanvas ? 'Classboard is a study-only website. The Canvas bookmarklet is retired, so it can’t see their to-dos, grades, calendar or announcements.'
+: LIB || !isCanvas ? 'Classboard is website-only. The Canvas bookmarklet is retired, so it can’t see their to-dos, grades, calendar or announcements.'
 : 'Use my Canvas is off, so you can’t see their to-dos, grades, calendar or announcements. If they ask about those, tell them to turn on “Use my Canvas” (the button under the message box) and ask again.');
 if (AI_HOW_RE.test(cue)) {
 const pages = shownNav().map(n => AI_GUIDE[n[0]]).filter(Boolean);
-L.push('How Classboard works. The sidebar pages:\n' + pages.map(p => '- ' + p).join('\n') + '\n- At the bottom of the sidebar: Settings (theme, accent colour, text size, animations, 12- or 24-hour clock, reset) and the Changelog. Classboard updates itself when a new version comes out.\nOnly describe what is listed here; if they ask about something Classboard doesn’t have, say so; they can request study material with the request box at the bottom of Study. The Games library is retired.');
+L.push('How Classboard works. The sidebar pages:\n' + pages.map(p => '- ' + p).join('\n') + '\n- At the bottom of the sidebar: Settings (theme, accent colour, text size, animations, 12- or 24-hour clock, reset) and the Changelog. Classboard updates itself when a new version comes out.\nOnly describe what is listed here; if they ask about something Classboard doesn’t have, say so; they can request study material with the request box at the bottom of Study, or a game at the bottom of Games.');
 }
 L.push('Classboard version: v' + VERSION + '.' + (AI_NEWS_RE.test(text) ? ' Latest updates, newest first:\n' + CHANGELOG.slice(0, 4).map(([n, d, t]) => '- v' + verOf(n) + ' (' + d + '): ' + t).join('\n') : ''));
 return L.join('\n\n');
@@ -8455,7 +8449,7 @@ aiSend();
 function vLinks() {
 const here = LIB ? location.origin : '', list = curSite().links;
 return `<div class="card lks-card"><h2>Classboard links<span>${list.length} ${list.length === 1 ? 'link' : 'links'}</span></h2>
-<p class="sub wrap">These are links to the Classboard study website. Your study progress comes with you.</p>
+<p class="sub wrap">These are links to the Classboard website. Your games and study progress come with you.</p>
 <div class="lks">${list.map(u => `<div class="lk"><span class="lkic">${I.link}</span><div class="grow"><b>${esc(u.replace(/^https?:\/\//, ''))}</b><div class="sub">${u === here ? 'You’re on this one' : u === list[0] ? 'Main link' : 'Same Classboard'}</div></div>
 <button class="btn sm" data-lcopy="${esc(u)}/library.html">Copy</button><a class="btn sm pri" href="${esc(u)}/library.html" target="_blank" rel="noopener">${I.ext}Open</a></div>`).join('')}</div></div>`;
 }
@@ -8523,12 +8517,17 @@ ${row('Text size', 'Makes everything in Classboard bigger or smaller', seg('size
 ${tog('full', 'Fill the whole screen', 'Use the full browser window instead of a floating box')}
 ${tog('glass', 'Liquid Glass', 'See-through glass panels over a soft colour background. Turn off for the classic look, or if Classboard feels slow.')}
 ${tog('motion', 'Animations', 'Turn off to stop things sliding and fading')}
-${WINTER ? tog('snow', 'Snow', 'Gentle snow over Classboard this winter. It stays off study guides and the AI chat.') : ''}</div>
+${WINTER ? tog('snow', 'Snow', 'Gentle snow over Classboard this winter. It stays off games, study guides and the AI chat.') : ''}</div>
 <div class="card adm sset-c"><h2>General</h2>
 ${row('Clock', '', seg('clock24', [[false, '12-hour'], [true, '24-hour']]))}
 ${tog('seconds', 'Show seconds on the clock')}
 </div>
+<div class="card adm sset-c"><h2>Games</h2>
+${row('Game tile size', '', seg('tiles', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]))}
+${tog('gameMute', 'Start games with the sound off', 'Use the Sound button above a game to turn it on')}
+${tog('recent', 'Show "Jump back in"', 'Your recently played games at the top of the library')}</div>
 <div class="card adm sset-c"><h2>Reset</h2><div class="sacts">
+<button type="button" class="btn" data-act="pclear">Clear recently played</button>
 <button type="button" class="btn" data-act="preset">${S.resetArm ? 'Click again to reset everything' : 'Reset all settings'}</button>
 <span class="amsg ${m ? m.cls : ''}">${m ? esc(m.text) : ''}</span></div></div>`;
 }
@@ -8615,7 +8614,7 @@ Object.keys(classes).forEach(cls => out.push({ kind: 'Study class', name: cls, a
 open: () => { S.scls = cls; S.sq = ''; go('study'); } }));
 DOCS.forEach(p => out.push({ kind: 'Study · ' + p.cls, name: p.name, addr: 'study.' + slug(p.cls) + '.' + slug(p.name), alt: 'study.' + slug(p.name), icon: p.icon, color: p.color, w: 25,
 open: () => openDoc(p.id) }));
-if (!LIB) PACK.forEach(p => out.push({ kind: 'Game', name: p.name, addr: 'games.' + slug(p.name), icon: (p.theme && p.theme[2] ? svg(p.theme[2]) : I.game), w: 20,
+PACK.forEach(p => out.push({ kind: 'Game', name: p.name, addr: 'games.' + slug(p.name), icon: (p.theme && p.theme[2] ? svg(p.theme[2]) : I.game), w: 20,
 open: () => playGame(p.id) }));
 if (isCanvas && !LIB) {
 S.courses.forEach(c => out.push({ kind: 'Class', name: c.name, addr: 'classes.' + slug(c.name), icon: I.book, color: c.color, w: 25,
@@ -9320,7 +9319,7 @@ zqSync.ui = zqBar; zqSync.onChange = refreshFromStore; zqSync.opened();
 // opening the bookmark counts as a click, so the Connect window can open by itself on Canvas
 if (isCanvas && zqSync.canAsk() && (!navigator.userActivation || navigator.userActivation.isActive)) zqConnect(true);
 }
-if (LIB) S.view = 'study';
+if (LIB) S.view = startView();
 else if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCanvas ? 'home' : 'games';
 statOpen(S.view);
 tick();
