@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Classboard</title>
-<meta name="description" content="The Classboard game library: hundreds of games and every Classboard study guide, right in your browser.">
+<meta name="description" content="The Classboard study library: study guides, practice tests, flashcards and AI study help.">
 <meta name="theme-color" content="#0b0a10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b39bff'/%3E%3Cstop offset='1' stop-color='%23e2559b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%2307060a'/%3E%3Crect x='6' y='6' width='20' height='20' rx='6' fill='none' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6h4a6 6 0 0 1 6 6v4H16z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" media="print" onload="this.media='all'">
@@ -69,7 +69,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 <body>
 <div class="boot" id="boot" role="status">
   <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b2ff"/><stop offset="1" stop-color="#e2559b"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v19M2.5 12h19" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5h3.5a6 6 0 0 1 6 6V12H12z" fill="url(#mg)"/></svg>
-  <p id="msg">Opening the game library…</p>
+  <p id="msg">Opening the study library…</p>
 </div>
 
 <main class="imp" id="imp" hidden>
@@ -78,7 +78,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
 <input id="file" type="file" accept=".json,application/json" hidden>
 
 <script>
-// The study + game library: runs the Classboard app in library mode (#study opens on Study) inside an about:blank#n
+// The study library: runs the Classboard app in study-only library mode inside an about:blank#n
 // tab, and keeps progress the same on every link in LINKS. #import first shows "Import data from Classboard", which
 // reads a classboard-data-*.json file from the old "Classboard is deprecated" screen. The site is index.html.
 // Opened directly, the page puts all of that in a new about:blank#<number> tab (see "about:blank#<number>"), and
@@ -97,8 +97,8 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   var loadCode = function () { return code || (code = get(RAW).catch(function () { return get('bookmarklet.js'); })); };
 
   // never brought over: cached code, the admin key and other things that only belong to Classboard on Canvas
-  var DENY = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool'];
-  var SAVE = /^classdash_(save|docsave):/;
+  var DENY = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'save', 'recent', 'playAll', 'playtime', 'gameSrc', 'streak'];
+  var SAVE = /^classdash_docsave:/;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
   var parse = function (s) { try { return JSON.parse(s); } catch (e) { return undefined; } };
@@ -391,13 +391,13 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
     boot.hidden = false;
     loadCode().then(function (src) {
       window.__classDashMode = 'library';
-      window.__classDashStart = /^#study\b/i.test(location.hash) ? 'study' : 'games';
+      window.__classDashStart = 'study';
       new Function(src)();
       boot.remove();
     }).catch(function () {
       code = null;
       boot.className = 'boot err';
-      boot.innerHTML = boot.querySelector('svg').outerHTML + '<p>Couldn’t open the game library. Check you’re online and try again.</p><button type="button" onclick="location.reload()">Try again</button>';
+      boot.innerHTML = boot.querySelector('svg').outerHTML + '<p>Couldn’t open the study library. Check you’re online and try again.</p><button type="button" onclick="location.reload()">Try again</button>';
     });
   }
 
@@ -417,23 +417,23 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       var j = parse(txt);
       if (!isObj(j) || j.type !== 'classboard-data' || !isObj(j.data)) throw new Error('not ours');
       var keys = Object.keys(j.data).filter(function (k) { return okKey(k) && typeof j.data[k] === 'string'; });
-      var clash = { games: 0, pages: 0 };
+      var clash = 0;
       keys.forEach(function (k) {
         if (!SAVE.test(k)) return;
         var c = cur(k);
-        if (c != null && c !== j.data[k]) clash[nameOf(k) === 'save' ? 'games' : 'pages']++;
+        if (c != null && c !== j.data[k]) clash++;
       });
       pending = { file: j, keys: keys, name: f.name };
-      if (clash.games || clash.pages) ask(clash); else apply(true);
+      if (clash) ask(clash); else apply(true);
     }).catch(function () {
       pick('That file isn’t from Classboard. Pick the <b>classboard-data</b> file it downloaded (it’s usually in your Downloads).');
     });
   }
 
   function ask(clash) {
-    var what = [clash.games ? plural(clash.games, 'game') : '', clash.pages ? plural(clash.pages, 'study page') : ''].filter(Boolean).join(' and ');
+    var what = plural(clash, 'study page');
     card.innerHTML = LOGO + '<h1>Some of this is already here</h1>'
-      + '<p class="lead">' + what + ' already ' + (clash.games + clash.pages === 1 ? 'has' : 'have') + ' progress on this site. Which progress do you want to keep for ' + (clash.games + clash.pages === 1 ? 'it' : 'those') + '?</p>'
+      + '<p class="lead">' + what + ' already ' + (clash === 1 ? 'has' : 'have') + ' progress on this site. Which progress do you want to keep for ' + (clash === 1 ? 'it' : 'those') + '?</p>'
       + '<div class="stack"><button class="btn go wide" data-use="file">Use my Classboard file</button><button class="btn alt wide" data-use="site">Keep this site’s progress</button></div>'
       + '<div class="foot"><button class="lnk" data-act="pick">Pick a different file</button></div>';
     card.querySelector('[data-use=file]').focus();
@@ -467,38 +467,33 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   function done(j, kept, failed) {
     var data = j.data, keys = pending.keys;
     var count = function (re) { return keys.filter(function (k) { return re.test(k); }).length; };
-    var games = count(/^classdash_save:/), pages = count(/^classdash_docsave:/);
+    var pages = count(/^classdash_docsave:/);
     var cards = parse(data.classdash_cards), sets = Array.isArray(cards) ? cards.length : 0;
-    var stk = parse(data.classdash_streak) || {}, all = parse(data.classdash_playAll) || {};
-    var mins = Math.round(Object.keys(all).reduce(function (s, k) { return s + (Number(all[k]) || 0); }, 0) / 6e4);
-    var main = ['save', 'docsave', 'cards', 'playAll', 'playtime', 'streak', 'prefs'];
+    var main = ['docsave', 'cards', 'prefs'];
     var others = keys.filter(function (k) { return main.indexOf(nameOf(k)) < 0; }).length;
-    var time = [mins ? (mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' m' : mins + ' m') + ' played' : '', stk.best ? 'best streak ' + stk.best : ''].filter(Boolean).join(' · ');
     var rows = [
       ['Study progress', pages && plural(pages, 'study page')],
-      ['Game saves', games && plural(games, 'game')],
       ['Flashcards', sets && plural(sets, 'set')],
-      ['Play time and streak', time],
       ['Settings', data.classdash_prefs && 'Your settings'],
-      ['Everything else', others && 'Recent games, ratings and more']
+      ['Everything else', others && 'Recent study, ratings and more']
     ];
     var any = keys.length > 0;
     card.innerHTML = LOGO + '<div class="ok">' + TICK + '</div>'
       + '<h1>' + (any ? 'Your Classboard data is here' : 'Nothing to bring over') + '</h1>'
-      + '<p class="lead">' + (any ? 'Your progress from Classboard is saved now, on every library link.' : 'That file didn’t have any saved progress in it.') + '</p>'
+      + '<p class="lead">' + (any ? 'Your progress from Classboard is saved now, on every library link.' : 'That file didn’t have any transferable study progress in it.') + '</p>'
       + (any ? '<ul class="list">' + rows.map(function (r) { return '<li class="' + (r[1] ? '' : 'no') + '"><span class="dot">' + TICK + '</span><span>' + r[0] + '</span><span class="dt">' + esc(r[1] || 'Nothing saved') + '</span></li>'; }).join('') + '</ul>' : '')
-      + (kept ? '<p class="note">Kept this site’s progress for ' + kept + (kept === 1 ? ' game or study page' : ' games and study pages') + '.</p>' : '')
+      + (kept ? '<p class="note">Kept this site’s progress for ' + kept + (kept === 1 ? ' study page' : ' study pages') + '.</p>' : '')
       + (failed ? '<p class="note">' + plural(failed, 'save') + ' didn’t fit in this browser’s storage.</p>' : '')
-      + '<button class="btn go wide" data-act="open">Open the game library ' + ARROW + '</button>';
+      + '<button class="btn go wide" data-act="open">Open the study library ' + ARROW + '</button>';
     card.querySelector('[data-act=open]').focus();
   }
 
   function pick(error) {
     card.innerHTML = LOGO + '<h1>Import data from Classboard</h1>'
-      + '<p class="lead">Choose the file Classboard downloaded for you. It’s called <b>classboard-data-</b>(date)<b>.json</b> and it’s usually in your Downloads folder.</p>'
+      + '<p class="lead">Choose your Classboard backup to import your study progress, flashcards and settings. The file is called <b>classboard-data-</b>(date)<b>.json</b> and it’s usually in your Downloads folder.</p>'
       + '<label class="drop" id="drop" for="file"><span class="di">' + FILE + '</span><span class="btn go" role="button" tabindex="0" data-act="choose">Choose file</span><span class="dh">or drag the file here</span></label>'
       + (error ? '<div class="err" role="alert">' + error + '</div>' : '')
-      + '<div class="foot"><button class="lnk" data-act="skip">Skip and open the game library</button></div>';
+      + '<div class="foot"><button class="lnk" data-act="skip">Skip and open the study library</button></div>';
     var drop = card.querySelector('#drop');
     ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
     ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
@@ -547,7 +542,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       var d = w.document, st = d.createElement('style'), f = d.createElement('iframe');
       st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0b0a10}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
       f.src = src;
-      f.setAttribute('allow', 'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write');
+      f.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write');
       f.setAttribute('allowfullscreen', '');
       f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) {} });
       d.head.appendChild(st);
@@ -653,7 +648,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
       });
     };
     if (/\.instructure\.com$/i.test(host)) return send();
-    card.innerHTML = LOGO + '<h1>Sync Classboard?</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> wants the same games and study progress as this website.</p>'
+    card.innerHTML = LOGO + '<h1>Sync Classboard?</h1><p class="lead">Classboard on <b>' + esc(host) + '</b> wants the same study progress as this website.</p>'
       + '<button class="btn go wide" data-zc="yes">Sync ' + ARROW + '</button><div class="foot"><button class="lnk" data-zc="no">Cancel</button></div>';
     card.onclick = function (e) {
       var b = e.target.closest('[data-zc]');
