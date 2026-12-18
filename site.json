@@ -54,14 +54,14 @@
   "down": {
     "on": false,
     "title": "Couldn't load {page}",
-    "text": "Classboard returned an error (503). ",
+    "text": "Classboard is deprecated.",
     "button": "Try again",
-    "icon": "x",
+    "icon": "board",
     "color": "",
-    "where": "both",
+    "where": "dashboard",
     "pages": [],
     "start": "",
-    "end": "2026-12-14T20:15",
+    "end": "2028-06-06T20:15",
     "back": false,
     "admin": false,
     "updates": []
