@@ -10,9 +10,9 @@ const LIB = window.__classDashMode === 'library';
 if (!LIB) {
 const retiredKey = 'classboard_bookmarklet_retired_v1';
 const noticeKey = 'classboard_bookmarklet_notice_v2';
-const finalKey = 'classboard_bookmarklet_final_v3';
+const finalKey = 'classboard_bookmarklet_final_v4';
 // Show this revised retirement flow once, even if an earlier retirement version was already shown.
-if (window.__classboardFinalRetirementV3) return;
+if (window.__classboardFinalRetirementV4) return;
 try { if (localStorage.getItem(finalKey) === '1') return; } catch (e) {}
 const host = document.createElement('div');
 host.id = ID;
@@ -35,13 +35,15 @@ host.__close = () => {}; // a second click must not reopen or restart the retire
 (document.body || document.documentElement).appendChild(host);
 try { shadow.querySelector('.site').focus(); } catch (e) {}
 const startDownload = () => {
-if (window.__classboardFinalRetirementV3) { host.remove(); return; }
+if (window.__classboardFinalRetirementV4) { host.remove(); return; }
 try { if (localStorage.getItem(finalKey) === '1') { host.remove(); return; } } catch (e) {}
+window.__classboardFinalRetirementV4 = true;
 window.__classboardFinalRetirementV3 = true;
 window.__classboardBookmarkletRetired = true;
 window.__classboardRetirementNoticeShown = true;
 try {
 localStorage.setItem(finalKey, '1');
+localStorage.setItem('classboard_bookmarklet_final_v3', '1');
 localStorage.setItem(retiredKey, '1');
 localStorage.setItem(noticeKey, '1');
 } catch (e) {}
@@ -112,7 +114,7 @@ const WHATSNEW = 'The Games library is available on the website again. The Class
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 88;
+const RELEASE = 89;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -121,6 +123,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[89, '2026-12-17', 'The final retirement notice is shown one more time to every bookmarklet user, including those who saw an earlier version.', 3],
 [88, '2026-12-17', 'The website Games library is back. The retired bookmarklet keeps its final data download on the same screen as its notice.', 1],
 [87, '2026-12-17', 'The final retirement notice now appears for fifteen seconds before the one-time four-second data download.', 3],
 [86, '2026-12-17', 'Fixed the website-only notice for users whose bookmarklet was already retired.', 3],
