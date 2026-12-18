@@ -5,6 +5,78 @@ if (prev) { if (prev.__close) prev.__close(); else prev.remove(); return; }
 const ENV = window.ENV || {};
 const isCanvas = !!(ENV.current_user_id || ENV.current_user) || /(^|\.)instructure\.com$/.test(location.hostname);
 const LIB = window.__classDashMode === 'library';
+
+// The library website runs this same file with __classDashMode = 'library'.
+// Retire only the bookmarklet, leaving the website and existing saves intact.
+if (!LIB) {
+const host = document.createElement('div');
+host.id = ID;
+host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block;';
+const shadow = host.attachShadow({ mode: 'open' });
+shadow.innerHTML = `<style>
+*,*::before,*::after{box-sizing:border-box}
+.backdrop{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,7,13,.76);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1eef8}
+.card{width:min(100%,440px);max-height:100%;overflow:auto;padding:30px;border:1px solid #302b3e;border-radius:20px;background:#15121e;box-shadow:0 20px 70px #0008}
+h1{margin:0 0 10px;font-size:24px;line-height:1.2;letter-spacing:-.6px;color:#fff}
+p{margin:0 0 22px;color:#bdb6cc}
+.actions{display:flex;flex-direction:column;gap:10px}
+button,a{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:11px 14px;border-radius:11px;font:600 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+button{border:1px solid #a78bfa;background:#a78bfa;color:#1a102e}
+a{border:1px solid #454056;background:#211d2d;color:#f1eef8}
+button:hover{background:#bba6ff}a:hover{background:#302a40}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.status{margin:14px 0 0;color:#c5bdd7;font-size:13px}
+.status:empty{display:none}
+</style><div class="backdrop"><section class="card" role="dialog" aria-label="Classboard is now deprecated">
+<h1>Classboard is now deprecated.</h1>
+<p>Download your data to import it into the website.</p>
+<div class="actions">
+<button type="button" id="download">Download your data</button>
+<a id="website" href="https://educationalcanvas.vercel.app/library.html" target="_blank" rel="noopener noreferrer">Open website</a>
+</div><p class="status" role="status" aria-live="polite"></p></section></div>`;
+const status = shadow.querySelector('.status');
+const website = shadow.getElementById('website');
+const deny = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool']);
+// Match library.html's importer: only Classboard keys, stored as their original strings.
+shadow.getElementById('download').addEventListener('click', () => {
+try {
+const data = Object.create(null);
+for (let i = 0; i < localStorage.length; i++) {
+const key = localStorage.key(i);
+if (!key || key.length >= 500 || !/^classdash_[A-Za-z]+(:.+)?$/.test(key) || deny.has(key.slice(10).split(':')[0])) continue;
+const value = localStorage.getItem(key);
+if (typeof value === 'string') data[key] = value;
+}
+const at = new Date().toISOString();
+const blob = new Blob([JSON.stringify({ type: 'classboard-data', at, data }, null, 2)], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const link = document.createElement('a');
+link.href = url;
+link.download = 'classboard-data-' + at.slice(0, 10) + '.json';
+link.style.display = 'none';
+shadow.appendChild(link);
+try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+website.href = 'https://educationalcanvas.vercel.app/library.html#import';
+status.textContent = Object.keys(data).length ? 'Your backup is ready. Open the website to import it.' : 'No saved Classboard data was found on this page. If you have saves, try the bookmarklet on the original site.';
+} catch (err) {
+status.textContent = 'Could not download your data. Make sure browser storage and downloads are allowed and try again.';
+}
+});
+const lastFocus = document.activeElement;
+const onKey = event => { if (event.key === 'Escape') { event.preventDefault(); close(); } };
+function close() {
+document.removeEventListener('keydown', onKey, true);
+host.remove();
+try { if (lastFocus && lastFocus.isConnected) lastFocus.focus(); } catch (e) {}
+}
+host.__close = close;
+shadow.querySelector('.backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) close(); });
+(document.body || document.documentElement).appendChild(host);
+document.addEventListener('keydown', onKey, true);
+shadow.getElementById('download').focus();
+return;
+}
+
 const DAY = 864e5;
 const REPO = 'hsoirghfohdj/yee-new', BRANCH = 'main', DIR = 'offline/', STUDY = 'study/';
 const PAGES = 'https://hsoirghfohdj.github.io/yee-new/';
@@ -34,13 +106,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'It’s snowing on Classboard! Snow falls softly, sits on the sidebar and cards, and drifts along the bottom. Turn it off in Settings.';
+const WHATSNEW = 'Classboard is now deprecated. Download your data and move to the website.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 81;
+const RELEASE = 82;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +121,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[82, '2026-12-17', 'The Classboard bookmarklet is deprecated: download your data and import it on the website. The website library remains available.', 1],
 [81, '2026-12-16', 'It’s snowing on Classboard this winter: light snow falls, snow sits on top of the sidebar and the big cards, a little drift lines the bottom and ice sparkles on the page you’re on. It stays off games, study guides and the AI chat, and Settings > Snow turns it off.', 4],
 [80, '2026-12-16', 'Requesting study help on the Study page now asks for the unit or topic too, so what gets added is what you need.', 3],
 [79, '2026-12-15', 'Classboard AI uses much less of the free daily AI, so it runs out less often: it only sends your schedule when you ask about your day, and a file or study guide only with the message it came with and the next one (ask about that topic again and the guide comes back). Long messages now count as more than one of your 60 a day. When the AI is used up for everyone, it now says it comes back a little at a time instead of giving a wrong time.', 3],
