@@ -66,12 +66,6 @@
     "admin": false,
     "updates": [
       {
-        "id": "umxnxy5k9",
-        "at": "2026-12-15T00:06:10.089Z",
-        "kind": "fixed",
-        "text": "Classboard should be fixed"
-      },
-      {
         "id": "umxmrykc9",
         "at": "2026-12-14T04:30:45.369Z",
         "kind": "update",
