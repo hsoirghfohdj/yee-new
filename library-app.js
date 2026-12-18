@@ -43,7 +43,7 @@ const WHATSNEW = 'The Games library is available on the website again. The Class
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 92;
+const RELEASE = 93;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -52,6 +52,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[93, '2026-12-18', 'Published alerts now appear on already-open Classboard instances when the announcement settings refresh.', 4],
 [92, '2026-12-18', 'Admin banner messages can now be up to 400 characters.', 4],
 [91, '2026-12-18', 'Admin banners now show character counts and enforce the title, message and button text limits before publishing.', 4],
 [90, '2026-12-17', 'Separated the retired bookmarklet from the website app so the final notice is smaller and more reliable.', 2],
@@ -5971,22 +5972,29 @@ if (nb) { nb.disabled = true; nb.textContent = 'Still down'; setTimeout(() => { 
 // maintenance mode on or off reaches people who already have it open; start and end times are checked every 30 s
 let siteAt = Date.now(), siteT = 0;
 function downSync() { if (S.view !== 'admin' && !S.updating && !!downFor(S.view) !== !!S.downShown) renderMain(true); }
-function siteTick() {
-if (document.hidden || S.updating) return;
-if (Date.now() - siteAt >= (S.downShown ? 60000 : 120000)) { siteAt = Date.now(); loadSite().then(downSync); }
-else downSync();
+function siteSync() {
+if (!host.isConnected || document.hidden || S.updating) return;
+downSync();
+paintBanners();
+maybeAlert();
 }
-function siteShown() { if (!document.hidden && Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(downSync); } }
+function siteTick() {
+if (document.hidden || S.updating || !host.isConnected) return;
+if (Date.now() - siteAt >= (S.downShown ? 60000 : 120000)) { siteAt = Date.now(); loadSite().then(siteSync); }
+else siteSync();
+}
+function siteShown() { if (!document.hidden) { if (Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(siteSync); } else siteSync(); } }
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
 const list = LIB ? [] : s.banners.filter(b => (b.title || b.text) && b.where !== 'website' && inWindow(b) && (S.draft || !gone.includes(b.id)));
 const shown = S.bnrAll ? list : list.slice(0, 1);
 const dn = SITE.down, dnBar = !S.downPv && downLive(dn) && dn.admin && downAdmin()
 ? `<div class="bnr dnbar" style="--bc:#f2637a"><span class="bic">${I.warn}</span><div class="grow wrap"><b>Maintenance mode is on.</b> Everyone else sees “Couldn’t load” on ${dn.pages.length ? 'some pages' : 'every page'}. Only you can still use Classboard.</div><button class="btn" data-act="admin">Admin</button></div>` : '';
-$('.bnrs').innerHTML = dnBar + shown.map(b => `<div class="bnr" style="--bc:${hexOk(b.color) ? b.color : '#3ecf8e'}"><span class="bic">${I[b.icon] || I.news}</span>
+const bnrs = $('.bnrs'), html = dnBar + shown.map(b => `<div class="bnr" style="--bc:${hexOk(b.color) ? b.color : '#3ecf8e'}"><span class="bic">${I[b.icon] || I.news}</span>
 <div class="grow wrap">${b.title ? `<b>${esc(b.title)}</b> ` : ''}${esc(b.text)}</div>
 ${b.button && b.link ? `<button class="btn" data-banner="${esc(b.id)}">${esc(b.button)}</button>` : ''}<button class="ib bx" data-bclose="${esc(b.id)}" title="Hide this">${I.x}</button></div>`).join('')
 + (list.length > shown.length ? `<button class="bmore" data-act="bnrall">Show ${list.length - shown.length} more ${list.length - shown.length === 1 ? 'message' : 'messages'}</button>` : '');
+if (bnrs._bannerHtml !== html) { bnrs.innerHTML = html; bnrs._bannerHtml = html; }
 }
 function applySite() {
 const s = curSite();
@@ -6000,7 +6008,7 @@ paintBanners();
 }
 function loadSite() {
 return fetch(RAW + 'site.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-if (!j) return;
+if (!j || !host.isConnected) return;
 const s = fixSite(j);
 if (JSON.stringify(s) === JSON.stringify(SITE)) return;
 SITE = s; store.set('site', j);
@@ -6020,13 +6028,13 @@ if (/\//.test(link) || /\.html?$/i.test(link)) return void window.open(PAGES + l
 const hit = omniSearch(link).find(x => x.s >= 1000);
 if (hit) hit.open(); else if (NAV.some(n => n[0] === link)) go(link);
 }
-// ---- Alert box: one message from Admin that pops up the next time people open Classboard ----
+// ---- Alert box: one message from Admin that pops up at opening or when published settings refresh ----
 // "normal" can be closed any way; "critical" is red and only closes with "I understand" (or its button).
 // Each person sees an alert once (classdash_alertSeen = its id); publishing a changed alert gives it a new id.
 const alertLive = a => !!(a && a.on && a.id && (a.title || a.text) && (a.where === 'both' || a.where === (LIB ? 'library' : 'dashboard')));
 function maybeAlert() {
 const a = SITE.alert;
-if (S.updating || !alertLive(a) || store.get('alertSeen', '') === a.id || (S.alr && S.alr.a.id === a.id)) return;
+if (!host.isConnected || document.hidden || S.updating || S.alr || !alertLive(a) || store.get('alertSeen', '') === a.id) return;
 showAlert(a);
 }
 function showAlert(a, preview) {
@@ -6318,7 +6326,7 @@ return `<div class="card adm"><h2>Alert box<span>pops up the next time people op
 <label class="alab">Message</label><textarea class="amsgbox" data-af="text" placeholder="What do you want people to know?" maxlength="600">${esc(a.text)}</textarea>
 <div class="arow"><input data-af="button" value="${esc(a.button)}" placeholder="Button text (optional)" maxlength="40"><input class="wide" data-af="link" value="${esc(a.link)}" placeholder="Button link: https://…, study/Biology/file.html, or study.biology"></div>
 <div class="arow"><span class="alab">Show on</span><div class="seg mini">${[['dashboard', 'Dashboard'], ['library', 'Library site'], ['both', 'Both']].map(([k, l]) => `<button data-awhere="${k}" class="${a.where === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-<p class="sub wrap" style="margin-top:14px">Each person sees it once, the next time they open Classboard. If you change it and publish again, everyone sees the new one, even people who closed the old one.</p>
+<p class="sub wrap" style="margin-top:14px">Each person sees it once, when they open Classboard or when their open session refreshes its settings. If you change it and publish again, everyone sees the new one, even people who closed the old one.</p>
 ${live && a.on ? `<div class="arow"><button class="btn sm" data-act="adm-aagain">Show it again to everyone</button></div>` : ''}</div>`;
 }
 function aDown() {
@@ -9297,7 +9305,7 @@ applyPrefs();
 glassFx();
 snowInit();
 paintAdminLink();
-loadSite().then(maybeAlert);
+loadSite().then(siteSync);
 siteT = setInterval(siteTick, 30000);
 document.addEventListener('visibilitychange', siteShown);
 renderMain();
