@@ -2,32 +2,7 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [
-    {
-      "id": "bmxr3vtlx",
-      "title": "tree |",
-      "text": "fill out the classboard tree? ---------------->",
-      "button": "tree",
-      "link": "https://www.decomytree.org/t/eSyGKy",
-      "color": "#7c9cff",
-      "icon": "cal",
-      "where": "dashboard",
-      "start": "",
-      "end": "2026-12-24T21:16"
-    },
-    {
-      "id": "bmxo85m3p",
-      "title": "Testing Season |",
-      "text": "Since there are lots of tests now and after break, a reminder you can request study resources and now use ai to see your assignments to make flashcards and practice resources. The Biology practice test will be posted tomorrow (Dec. 14)",
-      "button": "",
-      "link": "",
-      "color": "#e46fd0",
-      "icon": "cap",
-      "where": "both",
-      "start": "",
-      "end": "2027-01-25T17:35"
-    }
-  ],
+  "banners": [],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
