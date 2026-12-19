@@ -5,12 +5,15 @@
 //           plus ">" = the id this one was merged into
 //   d:<id>  one field per key: the value
 // The newest change wins. Pulls hand back everything written after the time the browser asks from.
+const crypto = require('crypto');
 const BASE = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const TTL = 400 * 86400;
 const ID = /^[A-Za-z0-9]{24}$/;
 // per-computer things that stay where they are (same list as the export on Canvas, plus where games load from)
-const LOCAL = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc']);
+const LOCAL = new Set(['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lk', 'akf']);
+// Classboard never sends these. A copy that does was changed to (its own code, the Admin key), so the browser gets locked (see api/gt.js)
+const DANGER = /^classdash_(?:code|installed|admintoken|admin)(?::|$)/;
 const MAX_KEYS = 400, MAX_VAL = 3.5e6, PULL_BUDGET = 3e6;
 // links that don't sync any more: their copies still run an older page that tries to
 const RETIRED = new Set(['https://newcnvctr.netlify.app', 'https://cvsnewrd-ctr.netlify.app']);
@@ -61,6 +64,15 @@ async function pull(id, since) {
   }
   const vals = keep.length ? (await redis([['HMGET', 'd:' + id, ...keep.map(r => r[0])]]))[0] : [];
   return { top, more, k: keep.map((r, i) => [r[0], r[1].t, vals[i]]) };
+}
+
+async function lockId(id, ip) {
+  const day = new Date().toISOString().slice(0, 10), rk = 'lk:r:' + crypto.createHash('sha256').update(ip).digest('hex').slice(0, 16) + ':' + day;
+  const [n, had] = await redis([['INCR', rk], ['GET', 'lk:i:' + id], ['EXPIRE', rk, 90000]]);
+  if (had || n > 20) return;
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.randomBytes(8), s = [...b].map(x => abc[x % abc.length]).join('');
+  const c = s.slice(0, 4) + '-' + s.slice(4), at = Date.now();
+  await redis([['SET', 'lk:c:' + c, JSON.stringify({ c, at, why: 'sync', m: 's', i: id, v: '', on: 1 }), 'EX', TTL, 'NX'], ['ZADD', 'lk:all', at, c], ['SET', 'lk:i:' + id, c, 'EX', TTL]]);
 }
 
 async function push(id, items, fresh) {
@@ -131,6 +143,10 @@ module.exports = async (req, res) => {
     if (q.o === 'l' && ID.test(q.a) && ID.test(q.b)) return send(res, 200, await link(q.a, q.b));
     if (q.o === 'p' && ID.test(q.id) && Array.isArray(q.k) && q.k.length && q.k.length <= MAX_KEYS) {
       const soon = Date.now() + 86400000, seen = new Set(), items = [];
+      if (q.k.some(x => Array.isArray(x) && typeof x[0] === 'string' && DANGER.test(x[0]))) {
+        await lockId(q.id, String(req.headers['x-forwarded-for'] || req.socket && req.socket.remoteAddress || '').split(',')[0].trim()).catch(() => {});
+        return send(res, 403, { error: 'locked' });
+      }
       for (const x of q.k) {
         if (!Array.isArray(x) || !okKey(x[0]) || seen.has(x[0])) return send(res, 400, { error: 'bad key' });
         const t = Number(x[1]);
