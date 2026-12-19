@@ -2,7 +2,20 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [],
+  "banners": [
+    {
+      "id": "bmxtxtppb",
+      "title": "For Teachers |",
+      "text": "You can now block just the games or the entirety of Classboard, but that gets rid of study resources. Classboard also is tamper-protected. Click the button for further instructions.",
+      "button": "Instructions",
+      "link": "https://educationalcanvas.vercel.app/teachers.html",
+      "color": "#e46fd0",
+      "icon": "board",
+      "where": "both",
+      "start": "",
+      "end": "2027-01-08T20:53"
+    }
+  ],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
@@ -40,5 +53,8 @@
     "back": false,
     "admin": false,
     "updates": []
+  },
+  "gate": {
+    "on": true
   }
 }
