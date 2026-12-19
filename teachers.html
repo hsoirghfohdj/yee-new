@@ -88,8 +88,14 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-copy]');
   if (!b) return;
   var t = document.getElementById(b.dataset.copy).textContent;
-  var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {}); else done();
+  var say = function (ok) { b.textContent = ok ? 'Copied' : 'Couldn’t copy'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+  var box = document.createElement('textarea'), ok = false;
+  box.value = t; box.setAttribute('readonly', ''); box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(box); box.select();
+  try { ok = document.execCommand('copy'); } catch (x) {}
+  box.remove(); b.focus();
+  if (ok || !navigator.clipboard) return say(ok);
+  navigator.clipboard.writeText(t).then(function () { say(true); }, function () { say(false); });
 });
 </script>
 </body>
