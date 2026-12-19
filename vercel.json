@@ -1,6 +1,7 @@
 {
   "functions": {
     "api/ai.js": { "maxDuration": 60 },
-    "api/cm.js": { "maxDuration": 30 }
+    "api/cm.js": { "maxDuration": 30 },
+    "api/gt.js": { "maxDuration": 15 }
   }
 }

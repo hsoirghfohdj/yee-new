@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classboard · For teachers</title>
+<meta name="description" content="How to turn off Classboard in your class or district with Securly or any school web filter.">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b39bff'/%3E%3Cstop offset='1' stop-color='%23e2559b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%2307060a'/%3E%3Crect x='6' y='6' width='20' height='20' rx='6' fill='none' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23f3f0f6' stroke-width='2'/%3E%3Cpath d='M16 6h4a6 6 0 0 1 6 6v4H16z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root { --bg: #0b0a10; --card: #121018; --tx: #f3f0f6; --mu: #a49eb0; --dim: #8f889c; --ln: #27232f; --ac: #a78bfa; --ac2: #c4b2ff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--tx); color-scheme: dark; }
+body { font: 16px/1.6 Geist, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 680px; margin: 0 auto; padding: 56px 22px 72px; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; color: var(--tx); text-decoration: none; font-weight: 650; }
+.top svg { width: 30px; height: 30px; }
+h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+.lead { color: var(--mu); font-size: 17px; margin-bottom: 36px; }
+h2 { font-size: 19px; letter-spacing: -.01em; margin: 40px 0 12px; }
+p, li { color: color-mix(in srgb, var(--tx) 84%, var(--mu)); }
+p + p { margin-top: 12px; }
+ol { padding-left: 22px; display: grid; gap: 8px; }
+.addr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; padding: 16px 18px; border: 1px solid var(--ln); border-radius: 14px; background: var(--card); }
+.addr code { font: 600 17px/1.3 "Geist Mono", ui-monospace, Menlo, monospace; color: var(--ac2); overflow-wrap: anywhere; flex: 1 1 220px; }
+.addr button { font: inherit; font-size: 14px; color: var(--tx); background: rgba(255,255,255,.07); border: 1px solid var(--ln); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.addr button:hover { background: rgba(255,255,255,.12); }
+.note { color: var(--dim); font-size: 14px; }
+.shot { margin: 18px 0 4px; padding: 20px 22px; border-radius: 16px; background: #15121d; border: 1px solid var(--ln); }
+.shot b { display: block; font-size: 17px; line-height: 1.35; margin-bottom: 4px; }
+.shot span { color: var(--mu); font-size: 14.5px; }
+ul.list { list-style: none; display: grid; gap: 6px; margin-top: 10px; }
+ul.list code { font: 14.5px "Geist Mono", ui-monospace, Menlo, monospace; color: var(--ac2); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--ln); color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<a class="top" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b39bff"/><stop offset="1" stop-color="#e2559b"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#1d1a26"/><rect x="6" y="6" width="20" height="20" rx="6" fill="none" stroke="#f3f0f6" stroke-width="2"/><path d="M16 6v20M6 16h20" stroke="#f3f0f6" stroke-width="2"/><path d="M16 6h4a6 6 0 0 1 6 6v4H16z" fill="url(#g)"/></svg>Classboard</a>
+
+<h1>Turn off Classboard in your class</h1>
+<p class="lead">Classboard is a free study helper that students open from a bookmark. It works on Canvas and other pages, and it shows their own assignments and grades, plus study guides, flashcards and an AI study helper. If you don’t want it in your class, you can turn it off with your school’s web filter.</p>
+
+<h2>Turn off only the games</h2>
+<ol>
+<li>In Securly Classroom, add this address to the blocking plan you use for your class:</li>
+</ol>
+<div class="addr"><code id="g">classboard-games-check.vercel.app</code><button type="button" data-copy="g">Copy</button></div>
+<ol start="2">
+<li>Start your class session as usual.</li>
+</ol>
+<p style="margin-top:14px">While the session is on, students can still use their assignments, grades and study tools. The games page shows this instead:</p>
+<div class="shot"><b>Games have been turned off by your current class or the district</b><span>Refresh to check again.</span></div>
+<p class="note">When your session ends, the games work again. If a student already had a game open, it closes within 5 minutes.</p>
+
+<h2>Turn off all of Classboard</h2>
+<ol>
+<li>Add this address to the blocking plan you use for your class, or start a session with Site Lock on:</li>
+</ol>
+<div class="addr"><code id="a">classboard-check.vercel.app</code><button type="button" data-copy="a">Copy</button></div>
+<ol start="2">
+<li>Start your class session as usual.</li>
+</ol>
+<p style="margin-top:14px">While the session is on, Classboard won’t open on any tab, on Canvas or anywhere else. Students see this instead:</p>
+<div class="shot"><b>Classboard has been turned off by your current class or the district</b><span>Refresh to check again.</span></div>
+<p class="note">When your session ends, Classboard works again. If a student already had it open, it closes within 5 minutes.</p>
+
+<h2>For the whole district</h2>
+<p>Add <b>classboard-games-check.vercel.app</b> to the block list in Securly Filter, or any other school web filter, to turn off the games for every student on that filter, all day. To turn off all of Classboard, add <b>classboard-check.vercel.app</b> instead.</p>
+
+<h2>How it works</h2>
+<p>Every time Classboard opens, it checks in with its web addresses before it shows anything, and again every 5 minutes while it’s open. If your filter blocks one of them, the check-in can’t get through, and Classboard stays closed. Blocking any of these addresses turns off all of Classboard:</p>
+<ul class="list">
+<li><code>classboard-check.vercel.app</code> (only used for this, so blocking it doesn’t block anything else)</li>
+<li><code>educationalcanvas.vercel.app</code></li>
+<li><code>clsbrdlibrary.vercel.app</code></li>
+<li><code>clssbrdlbry.vercel.app</code></li>
+<li><code>ap-nap-time.vercel.app</code></li>
+<li><code>ap-lunch-studying.vercel.app</code></li>
+</ul>
+<p>Blocking <code>classboard-games-check.vercel.app</code> only turns off the games. Classboard also locks itself on a computer where someone tries to get around a block, so it can’t just be switched back on from the browser.</p>
+
+<footer>Classboard runs in the student’s own browser with their own Canvas account, so it can only see and do what that student can already see and do in Canvas.</footer>
+</main>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]');
+  if (!b) return;
+  var t = document.getElementById(b.dataset.copy).textContent;
+  var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {}); else done();
+});
+</script>
+</body>
+</html>

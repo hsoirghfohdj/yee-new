@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Classboard check-in</title>
+<!-- cbc-ok: Classboard loads this page in a hidden frame every time it opens. It answers back, and if a school filter blocks it, Classboard stays closed. -->
+<script>
+try { var n = location.hash.slice(1); if (parent !== window && /^[a-z0-9]{8,40}$/.test(n)) parent.postMessage({ cbc: n }, '*'); } catch (e) {}
+</script>
+<style>
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #0b0a10; color: #f3f0f6; font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+main { max-width: 420px; }
+p { color: #a49eb0; }
+a { color: #c4b2ff; }
+</style>
+</head>
+<body>
+<main>
+<h1>Classboard check-in</h1>
+<p>Classboard loads this page every time it opens. When a school filter blocks this address, Classboard stays closed on every tab.</p>
+<p><a href="teachers.html">For teachers: how to turn off Classboard in your class</a></p>
+</main>
+</body>
+</html>
