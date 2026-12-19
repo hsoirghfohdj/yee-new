@@ -2,20 +2,7 @@
   "name": "Classboard",
   "icon": "board",
   "accent": "#b48cff",
-  "banners": [
-    {
-      "id": "bmxt4m8la",
-      "title": "",
-      "text": "Over this weekend the Classboard team is going to make Classboard an all study resource, no more games. Our team will also make Classboard easily blockable by teachers if they do not want Classboard in their class. We are also making Classboard tamper-protected. - The Classboard Team",
-      "button": "",
-      "link": "",
-      "color": "#a78bfa",
-      "icon": "board",
-      "where": "both",
-      "start": "",
-      "end": ""
-    }
-  ],
+  "banners": [],
   "hidden": [],
   "hallpass": "https://pass.securly.com/",
   "featured": [
@@ -24,7 +11,7 @@
   "hiddenGames": [],
   "alert": {
     "id": "amxt4os8x",
-    "on": true,
+    "on": false,
     "level": "normal",
     "title": "Note from the Classboard team",
     "text": "Over this weekend the Classboard team is going to make Classboard an all study resource, no more games. Our team will also make Classboard easily blockable by teachers if they do not want Classboard in their class. We are also making Classboard tamper-protected. \n- The Classboard Team",
