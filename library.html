@@ -152,7 +152,7 @@ h1 { font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.015e
   // changed here, and a pull brings back what another link changed; the newest change wins. Values from before
   // syncing existed count as the oldest of all (time 1), so they never replace newer progress, and when both sides
   // are that old they're combined. An id can also come in the address (#…@id) from a link that sent you here.
-  var LOCAL = DENY.concat(['noticeDone', 'gameSrc']);
+  var LOCAL = DENY.concat(['noticeDone', 'gameSrc', 'lk', 'akf']);
   // also left out to keep syncing small: what this screen showed last and which resources were seen
   var NOSYNC = LOCAL.concat(['lastView', 'seenDocs', 'streak']);
   // only the links in LINKS sync (a copy anywhere else keeps its progress to itself)

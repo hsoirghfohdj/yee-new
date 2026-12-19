@@ -27,6 +27,112 @@ const VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar', 'schedule', 'hal
 // every address the Classboard website is on (the first is the main one); Admin > Links adds more (site.json "links")
 const LINKS_DEFAULT = ['https://educationalcanvas.vercel.app', 'https://clsbrdlibrary.vercel.app', 'https://clssbrdlbry.vercel.app', 'https://ap-nap-time.vercel.app', 'https://ap-lunch-studying.vercel.app'];
 const CANVAS_VIEWS = ['home', 'todo', 'grades', 'classes', 'calendar'];
+// ---- Teacher and district blocks ----
+// Every time Classboard opens, on any page, it checks in with each of its web addresses: the address has to load
+// cbc.html in a hidden frame and answer back, and answer a normal request too. When a school filter like Securly blocks
+// one of them (a teacher's blocking plan or Site Lock during class, or the district's filter), the answer never comes,
+// so Classboard stays closed on every tab until a check gets through. /api/gt on the main address lists the addresses
+// that are up right now (it checks them from Vercel, not from the school), so an address that was taken off Vercel never
+// looks like a block. teachers.html on the website tells teachers what to block. When site.json on GitHub has
+// "gate": {"on": false} (Admin > Maintenance), a check that fails lets Classboard open anyway.
+const GATE_HOME = LINKS_DEFAULT[0], GATE_CHECK = 'https://classboard-check.vercel.app', GATE_MS = 8000;
+// blocking only this one turns off the games and leaves the rest of Classboard on
+const GATE_GAMES = 'https://classboard-games-check.vercel.app';
+const gateOrigin = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' && /^[a-z0-9-]+\.vercel\.app$/.test(x.hostname) ? x.origin : ''; } catch (e) { return ''; } };
+const gateNonce = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const gateGet = (url, need) => fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(GATE_MS) : undefined })
+.then(r => r.ok ? r.text() : null).then(t => t != null && (!need || t.includes(need)) ? t : null).catch(() => null);
+function gateFrame(origin) {
+return new Promise(done => {
+const n = gateNonce(), f = document.createElement('iframe');
+let t = 0, over = false;
+const end = ok => { if (over) return; over = true; clearTimeout(t); window.removeEventListener('message', on); f.remove(); done(ok); };
+const on = e => { if (e.origin === origin && e.data && e.data.cbc === n) end(true); };
+window.addEventListener('message', on);
+f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = 'Classboard check-in';
+f.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+// the page answers while it loads; a block page (or an error page) loads without answering
+f.onload = () => { clearTimeout(t); t = setTimeout(() => end(false), 1500); };
+t = setTimeout(() => end(false), GATE_MS);
+f.src = origin + '/cbc.html#' + n;
+(document.body || document.documentElement).appendChild(f);
+});
+}
+let gateTurn = 0;
+// light = the quick check while Classboard is open: the main address, the check address and one more each time
+async function gateCheck(light) {
+if (navigator.onLine === false) return { ok: false, why: 'offline' };
+let csp = false;
+const seen = [GATE_HOME];
+const onCsp = e => { const u = String(e.blockedURI || ''); if (seen.some(o => u.startsWith(o))) csp = true; };
+document.addEventListener('securitypolicyviolation', onCsp);
+const list = await gateGet(GATE_HOME + '/api/gt').then(t => { try { const j = JSON.parse(t); return j && Array.isArray(j.live) ? j.live : null; } catch (e) { return null; } });
+let hosts = [...new Set([GATE_HOME].concat((list || []).map(gateOrigin).filter(Boolean)))].slice(0, 12);
+const gamesLive = hosts.includes(GATE_GAMES);
+hosts = hosts.filter(o => o !== GATE_GAMES);
+if (light && hosts.length > 3) { const rest = hosts.filter(o => o !== GATE_HOME && o !== GATE_CHECK); hosts = hosts.filter(o => o === GATE_HOME || o === GATE_CHECK).concat(rest[gateTurn++ % rest.length]); }
+seen.push(...hosts, GATE_GAMES);
+const probe = o => Promise.all([gateFrame(o), o === GATE_HOME ? !!list : gateGet(o + '/cbc.html?n=' + gateNonce(), 'cbc-ok').then(Boolean)]).then(a => a[0] && a[1]);
+const [res, games] = await Promise.all([Promise.all(hosts.map(probe)), gamesLive ? probe(GATE_GAMES) : true]);
+document.removeEventListener('securitypolicyviolation', onCsp);
+const all = res.every(Boolean);
+if (all && games) return { ok: true, games: true };
+const off = await gateGet(rawOf('site.json') + '?t=' + Date.now()).then(t => { try { const g = JSON.parse(t).gate; return !!g && g.on === false; } catch (e) { return false; } });
+if (off) return { ok: true, games: true, off: true };
+if (all) return { ok: true, games: false };
+return { ok: false, why: csp ? 'page' : navigator.onLine === false ? 'offline' : 'blocked', bad: hosts.filter((o, i) => !res[i]) };
+}
+const gateFirst = gateCheck(false);
+// ---- Tamper lock ----
+// When someone tries to change how Classboard works on a computer (hides or removes the turned-off or locked screen,
+// keeps guessing Admin keys, tries to put code into Community, or a changed copy sends Classboard's own code or Admin
+// key to the sync store), Classboard locks itself there: every time it opens, on any tab, it only shows "Classboard is
+// locked on this computer". The lock is kept in three places so clearing one doesn't undo it: this browser
+// (classdash_lk, never synced), the lock list on the server (api/gt, by this browser's sync id and visitor id, so every
+// Classboard page this browser syncs with is locked too) and, on Canvas, the student's own Canvas account (custom_data,
+// so it follows them to other computers). Only Admin > Locks unlocks it. A browser with a working Admin key is never locked.
+const LK_NS = 'com.classboard.cb', LK_API = GATE_HOME + '/api/gt', LK_CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const lkMode = () => LIB ? 'l' : isCanvas ? 'c' : 'p';
+const lkOnCanvas = () => isCanvas && !LIB && !!(ENV.current_user_id || ENV.current_user);
+function lkIds() {
+let i = '', v = '';
+try { i = (JSON.parse(localStorage.getItem('zq.s') || '{}') || {}).i || ''; } catch (e) {}
+const x = store.get('vid', null);
+if (x && typeof x.id === 'string') v = x.id;
+return { i: /^[A-Za-z0-9]{24}$/.test(i) ? i : '', v: /^[A-Za-z0-9]{16,24}$/.test(v) ? v : '' };
+}
+const lkPost = body => fetch(LK_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(GATE_MS) : undefined })
+.then(r => r.json().catch(() => null)).catch(() => null);
+// the lock on the student's Canvas account (only Classboard on Canvas can read or change it)
+const lkCanvas = (method, data) => fetch('/api/v1/users/self/custom_data/lk?ns=' + LK_NS, {
+method, credentials: 'same-origin',
+headers: method === 'GET' ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfTok() },
+body: data === undefined ? undefined : JSON.stringify({ ns: LK_NS, data })
+}).then(async r => { if (!r.ok) return null; try { return JSON.parse((await r.text()).replace(/^while\(1\);/, '')); } catch (e) { return null; } }).catch(() => null);
+// true = the key can change the repo, false = GitHub turned it down, null = couldn't ask
+const ghKeyOk = key => fetch('https://api.github.com/repos/' + REPO, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + key } })
+.then(async r => r.status === 401 || r.status === 403 || r.status === 404 ? false : r.ok ? !!((await r.json().catch(() => ({}))).permissions || {}).push : null).catch(() => null);
+// opening: is this browser (or this Canvas account) locked? Admin unlocking it clears all three places.
+async function lockCheck() {
+const mine = store.get('lk', null), ids = lkIds(), onCanvas = lkOnCanvas();
+const acct = onCanvas ? await lkCanvas('GET') : null;
+const ac = acct && acct.data && LK_CODE.test(acct.data.c) ? acct.data : null;
+const own = mine && LK_CODE.test(mine.c) ? mine : null;
+const c = (own && own.c) || (ac && ac.c) || '';
+const r = await lkPost({ o: 'lk', i: ids.i, v: ids.v, c, why: (own && own.why) || (ac && ac.why) || '', m: lkMode() });
+if (r && r.clear && !(r.lk && LK_CODE.test(r.lk))) { if (own) store.set('lk', null); if (ac) lkCanvas('DELETE'); return null; }
+const code = (r && LK_CODE.test(r.lk || '') && r.lk) || c;
+if (!code) return null;
+const why = (r && r.why) || (own && own.why) || (ac && ac.why) || '';
+if (!own || own.c !== code) store.set('lk', { c: code, at: Date.now(), why });
+if (onCanvas && (!ac || ac.c !== code)) lkCanvas('PUT', { c: code, at: Date.now(), why });
+return { c: code, why };
+}
+const lockFirst = lockCheck();
+// Anything that might be a real attack is checked here before it's sent or shown: a tag with an event handler
+// (<img onerror=…>) or a javascript:/data: page link in an attribute. Ordinary study text never looks like that.
+const INJECT = /<[a-z][^>]*[\s/]on[a-z]+\s*=|\b(?:href|src|action|formaction|xlink:href|srcdoc)\s*=\s*["'`]?\s*(?:javascript:|vbscript:|data:text\/html)/i;
+
 function startView() {
 if (LIB) return window.__classDashStart === 'study' ? 'study' : 'games';
 let v = P.start === 'last' ? store.get('lastView', 'home') : P.start;
@@ -34,13 +140,13 @@ if (!VIEWS.includes(v)) v = 'home';
 return !isCanvas && CANVAS_VIEWS.includes(v) ? 'games' : v;
 }
 // What's new in this version (shown in the update prompt). Change it when you publish an update.
-const WHATSNEW = 'It’s snowing on Classboard! Snow falls softly, sits on the sidebar and cards, and drifts along the bottom. Turn it off in Settings.';
+const WHATSNEW = 'Classboard checks in when it opens now. If your class or the district turns it off, or just its games, with the school’s web filter, it stays off until it’s allowed again.';
 // A release whose WHATSNEW matches this installs itself the next time Classboard opens, with no Update bar.
 // The next release with a new WHATSNEW asks again as usual.
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 84;
+const RELEASE = 85;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -49,6 +155,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[85, '2026-12-18', 'Classboard checks in every time it opens. If your class or the district turns off Classboard, or just its games, with the school’s web filter (like Securly), it stays off on every tab until it’s allowed again; refresh to check again. A For teachers button next to Settings shows teachers how. Classboard also locks itself on a computer where someone tries to get around this.', 3],
 [84, '2026-12-18', 'Published alerts now appear on already-open Classboard instances when the announcement settings refresh.', 4],
 [83, '2026-12-18', 'Admin banner messages can now be up to 400 characters.', 4],
 [82, '2026-12-18', 'Admin banners now show character counts and enforce the title, message and button text limits before publishing.', 4],
@@ -1049,6 +1156,27 @@ a.ares:hover .t{color:var(--act)}
 .alr-ok .alr-fill{position:absolute;inset:0;background:var(--bad);transform-origin:left;transform:scaleX(0);animation:alrfill var(--wait,1.6s) linear forwards}
 .alr-ok span{position:relative}
 @keyframes alrfill{to{transform:scaleX(1)}}
+.cin-ov{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:auto;border-radius:inherit;background:radial-gradient(70% 60% at 50% 42%,color-mix(in srgb,var(--ac) 9%,transparent),transparent 72%),var(--solid,var(--bg))}
+.cin-wait{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--mu);font-size:13px;animation:cdfade .3s ease .3s both}
+.cin-wait .cin-lg{width:46px;height:46px;border-radius:14px;color:#fff;animation:cinb 1.6s ease-in-out infinite}
+.cin-wait .cin-lg svg{width:24px;height:24px}
+@keyframes cinb{50%{opacity:.55;transform:scale(.94)}}
+.cin{animation:alrin .32s cubic-bezier(.2,1.2,.4,1) both}
+.cin .alr-ic{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.cin .alr-t{font-size:20px}
+.cin-code{margin:14px 0 0;font-size:12.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.cin-code b{color:var(--tx);font:650 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;margin-left:4px}
+.tch{max-width:760px}
+.tch h3{margin:22px 0 4px;font-size:15.5px}
+.tch p{margin:6px 0;line-height:1.55}
+.tch-addr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px;padding:11px 12px 11px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--p2)}
+.tch-addr code{flex:1 1 220px;font:600 15px/1.35 ui-monospace,Menlo,monospace;color:var(--act,var(--ac));overflow-wrap:anywhere}
+.tch-addr .btn,.tch .arow .btn{display:inline-flex;align-items:center;gap:6px}
+.tch-addr .btn svg,.tch .arow .btn svg{width:14px;height:14px}
+.gmoff .btn{display:inline-flex;align-items:center;gap:7px;margin-top:6px}
+.gmoff .btn svg{width:15px;height:15px}
+.cd-still .cin-wait,.cd-still .cin-wait .cin-lg,.cd-still .cin{animation:none}
+@media (max-width:560px){.cin-ov{padding:16px}}
 .alr-pv{margin:12px 0 0;font-size:11.5px;color:var(--mu);text-align:center}
 .cd-still .alr,.cd-still .alr.nudge,.cd-still .alr-ov{animation:none}
 @media (max-width:560px){.alr-ov{padding:16px;align-items:end}.alr{padding:20px 18px 16px}.alr-cta .btn{flex:1 1 auto}}
@@ -1788,7 +1916,7 @@ stat('qswitch');
 const pool = isCanvas && !LIB && S.loadedAt ? assignPool() : store.get('assignPool', []);
 const url = pool.length ? pool[Math.floor(Math.random() * pool.length)].u : isCanvas && !LIB ? location.origin + '/' : store.get('canvasHome', '');
 if (!LIB) close();
-if (url) location.href = url;
+if (/^https:\/\//i.test(url || '')) location.href = url;
 }
 function decorate(c, colors) {
 const es = c.enrollments || [];
@@ -1918,7 +2046,7 @@ root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div 
 <aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">${I.refresh.replace('width="18" height="18"', 'width="13" height="13"')}<span class="cul">Check for updates</span></button><button class="cupd" data-act="changelog" title="Every Classboard update">${I.hist.replace('width="18" height="18"', 'width="13" height="13"')}Changelog</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
 <main class="mn"><header class="hd"><h1></h1>
 <button type="button" class="omni" aria-label="Search Classboard"><span class="oi">${I.search}</span><span class="oph">Search</span><span class="kbd">${MODK}K</span></button><span class="upd"></span>
-<button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
+<button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib" data-act="teachers" title="For teachers">${I.cap}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
 <div class="bnrs"></div>
 <div class="ubar zbar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Sync with the Classboard website</div><div class="sub">Your game saves, study progress and settings, the same here and on the site.</div></div>
 <button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
@@ -1928,6 +2056,197 @@ document.body.appendChild(host);
 if (!document.getElementById('classboard-font')) { const fl = document.createElement('link'); fl.id = 'classboard-font'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400..700&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 if (!document.getElementById('classboard-serif')) { const fl = document.createElement('link'); fl.id = 'classboard-serif'; fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap'; (document.head || document.documentElement).appendChild(fl); }
 const $ = s => root.querySelector(s);
+// ---- Check-in screen (see "Teacher and district blocks") ----
+// Classboard stays covered until the first check-in gets through. While it's open it checks again every 5 minutes
+// (and when you come back to the tab), and a check that fails covers it again. Refresh checks again; X closes Classboard.
+const GATE_TEXT = {
+blocked: ['Classboard has been turned off by your current class or the district', 'Refresh to check again.'],
+offline: ['You’re offline', 'Classboard needs the internet to check in. Refresh to check again.'],
+page: ['Classboard can’t open on this page', 'This page doesn’t let Classboard check in. Open it on Canvas or another tab, or refresh to check again.']
+};
+let gateOv = null, gateAt = 0, gateBusy = false;
+function gateShow(r) {
+if (lkShown) return;
+if (gateOv && !gateOv.isConnected) gateOv = null;
+if (!gateOv) {
+gateOv = document.createElement('div');
+gateOv.className = 'cin-ov';
+gateOv.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-cin]'); if (!b || b.disabled) return; if (b.dataset.cin === 'x') close(); else gateRetry(); });
+$('.win').appendChild(gateOv);
+}
+if (!r) { gateOv.classList.remove('off'); gateOv.innerHTML = `<div class="cin-wait" role="status"><span class="logo cin-lg">${I.board}</span><span>Opening Classboard…</span></div>`; return; }
+const [t, m] = GATE_TEXT[r.why] || GATE_TEXT.blocked;
+gateOv.classList.add('off');
+gateOv.innerHTML = `<div class="alr cin" role="alertdialog" aria-modal="true" aria-labelledby="cin-t" aria-describedby="cin-m">
+<button class="alr-x" data-cin="x" title="Close Classboard" aria-label="Close Classboard">${I.x}</button>
+<div class="alr-hd"><span class="alr-ic">${I.lock}</span><span class="alr-k">Classboard</span></div>
+<h2 class="alr-t" id="cin-t">${t}</h2><p class="alr-m" id="cin-m">${m}</p>
+<div class="alr-cta"><button class="btn pri" data-cin="re">${I.refresh}<span>Refresh</span></button></div></div>`;
+setTimeout(() => { const b = gateOv && gateOv.querySelector('[data-cin="re"]'); if (b) b.focus({ preventScroll: true }); }, 30);
+}
+function gateDone(r) {
+gateAt = Date.now();
+if (!host.isConnected || lkShown) return;
+if (r.ok) {
+if (gateOv) { const o = gateOv; gateOv = null; o.remove(); maybeAlert(); }
+const was = !!S.gamesOff;
+S.gamesOff = r.games === false;
+if (was !== S.gamesOff) { if (S.gamesOff) stat('gate.games'); if (S.gamesOff && S.view === 'play') go('games'); else if (S.view === 'games' || S.view === 'play') renderMain(true); }
+return;
+}
+if (!gateOv || !gateOv.classList.contains('off')) stat('gate.' + r.why);
+gateShow(r);
+}
+async function gateRetry() {
+if (gateBusy || !gateOv || lkShown) return;
+const b = gateOv.querySelector('[data-cin="re"]');
+gateBusy = true;
+if (b) { b.disabled = true; b.querySelector('span').textContent = 'Checking…'; }
+const [r] = await Promise.all([gateCheck(false), new Promise(z => setTimeout(z, 700))]);
+gateBusy = false;
+gateDone(r);
+const nb = !r.ok && gateOv && gateOv.querySelector('[data-cin="re"]');
+if (!nb) return;
+nb.disabled = true; nb.querySelector('span').textContent = r.why === 'blocked' ? 'Still turned off' : 'Still can’t check in';
+setTimeout(() => { if (nb.isConnected) { nb.disabled = false; nb.querySelector('span').textContent = 'Refresh'; } }, 2200);
+}
+// the check while Classboard is open: a quick check that fails is done again in full before anything is covered
+const gateDue = () => !gateBusy && !gateOv && Date.now() - gateAt >= 5 * 60000;
+async function gateAgain() {
+gateBusy = true; gateAt = Date.now();
+let r = await gateCheck(true);
+if (!r.ok) r = await gateCheck(false);
+gateBusy = false;
+gateDone(r);
+}
+
+// ---- Locked screen (see "Tamper lock") ----
+let lkShown = null, lkBusy = false, lkSkip = false;
+function lockNow(lk) {
+lkShown = lk;
+S.gamesOff = false;
+// always a new screen, so nothing done to the old one (hidden, restyled, moved) carries over
+if (gateOv) { const o = gateOv; gateOv = null; o.remove(); }
+gateOv = document.createElement('div');
+gateOv.className = 'cin-ov off lk';
+gateOv.style.cssText = 'display:grid!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:0!important;z-index:2147483647!important;pointer-events:auto!important;transform:none!important;clip-path:none!important;filter:none!important;width:auto!important;height:auto!important';
+gateOv.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-cin]'); if (b && b.dataset.cin === 'x') close(); });
+$('.win').appendChild(gateOv);
+gateOv.innerHTML = `<div class="alr cin" role="alertdialog" aria-modal="true" aria-labelledby="cin-t" aria-describedby="cin-m">
+<button class="alr-x" data-cin="x" title="Close Classboard" aria-label="Close Classboard">${I.x}</button>
+<div class="alr-hd"><span class="alr-ic">${I.lock}</span><span class="alr-k">Classboard</span></div>
+<h2 class="alr-t" id="cin-t">Classboard is locked on this computer</h2>
+<p class="alr-m" id="cin-m">Someone tried to change how Classboard works here, so it won’t open on this computer anymore.</p>
+<p class="cin-code">Lock code <b>${esc(lk.c)}</b></p></div>`;
+setTimeout(() => { const b = gateOv && gateOv.querySelector('[data-cin="x"]'); if (b) b.focus({ preventScroll: true }); }, 30);
+}
+// Lock this computer (see "Tamper lock"). why: screen | admin | community | sync
+async function tamper(why) {
+const had = store.get('lk', null);
+if (had && LK_CODE.test(had.c)) return lockNow(had);
+if (lkBusy || lkSkip) return;
+lkBusy = true;
+const key = store.get('admintoken', '');
+if (key && (adminChecked() || await ghKeyOk(key) === true)) { lkBusy = false; lkSkip = true; console.warn('Classboard tamper check: ' + why + ' (not locked, this browser has a working Admin key)'); return; }
+const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = [...crypto.getRandomValues(new Uint8Array(8))].map(x => abc[x % abc.length]).join('');
+const lk = { c: s.slice(0, 4) + '-' + s.slice(4), at: Date.now(), why };
+store.set('lk', lk);
+stat('lock.' + why);
+const ids = lkIds();
+lkPost({ o: 'lk', i: ids.i, v: ids.v, c: lk.c, why, m: lkMode() });
+if (lkOnCanvas()) lkCanvas('PUT', lk);
+lkBusy = false;
+lockNow(lk);
+}
+// The turned-off and locked screens can't be hidden: taking one away, hiding it or putting something over it locks Classboard.
+let gateWatch = 0;
+const gateMo = new MutationObserver(list => {
+if (!gateOv || !host.isConnected || lkSkip) return;
+if (list.some(m => [...m.removedNodes].includes(gateOv))) tamper('screen');
+});
+gateMo.observe($('.win'), { childList: true });
+function gateGuard() {
+clearInterval(gateWatch);
+let odd = 0;
+gateWatch = setInterval(() => {
+if (!host.isConnected || lkSkip) return clearInterval(gateWatch);
+if (!gateOv) { odd = 0; return; }
+if (!gateOv.isConnected) return tamper('screen');
+const cs = getComputedStyle(gateOv), w = $('.win').getBoundingClientRect(), r = gateOv.getBoundingClientRect();
+let bad = cs.display === 'none' || cs.visibility !== 'visible' || Number(cs.opacity) < 0.9 || r.width < w.width * 0.9 || r.height < w.height * 0.9;
+if (!bad && w.width > 40 && w.height > 40) {
+const el = root.elementFromPoint(w.left + w.width / 2, w.top + w.height / 2);
+bad = !!el && root.contains(el) && !gateOv.contains(el);
+}
+odd = bad ? odd + 1 : 0;
+if (odd >= 2) tamper('screen');
+}, 1500);
+}
+// Wrong Admin keys: 5 in a day locks the computer (a right key is remembered for this session)
+function adminKeyWrong() {
+const now = Date.now(), list = store.get('akf', []).filter(t => now - t < DAY).concat(now).slice(-10);
+store.set('akf', list);
+if (list.length >= 5) tamper('admin');
+}
+let admOk = null;
+function adminVerify() {
+const key = store.get('admintoken', '');
+if (!key) { admOk = null; return Promise.resolve(false); }
+if (admOk && admOk.key === key) return admOk.p;
+const p = ghKeyOk(key).then(ok => {
+if (ok === false && store.get('admintoken', '') === key) { store.set('admintoken', ''); adminKeyWrong(); }
+return ok;
+});
+admOk = { key, p, done: false, res: null };
+p.then(res => { if (admOk && admOk.key === key) { admOk.done = true; admOk.res = res; } if (host.isConnected && (S.view === 'admin' || S.downShown)) renderMain(true); });
+return p;
+}
+const adminChecked = () => !!(admOk && admOk.done && admOk.res === true && admOk.key === store.get('admintoken', ''));
+// GitHub couldn't be asked (offline, or GitHub is blocked here)
+const adminUnsure = () => !!(admOk && admOk.done && admOk.res === null && admOk.key === store.get('admintoken', ''));
+// ---- Games turned off (a teacher or the district blocks the games address only) ----
+function vGamesOff() {
+return `<div class="card nc gmoff"><div class="logo" style="background:var(--bad)">${I.lock}</div><h3>Games have been turned off by your current class or the district</h3>
+<p class="sub wrap">Refresh to check again. The rest of Classboard still works.</p><button class="btn pri" data-act="gamesre">${I.refresh}<span>Refresh</span></button></div>`;
+}
+async function gamesRetry() {
+const b = $('[data-act="gamesre"]');
+if (!b || b.disabled || gateBusy) return;
+b.disabled = true; b.querySelector('span').textContent = 'Checking…';
+gateBusy = true;
+const [r] = await Promise.all([gateCheck(false), new Promise(z => setTimeout(z, 700))]);
+gateBusy = false;
+gateDone(r);
+const nb = S.gamesOff && $('[data-act="gamesre"]');
+if (!nb) return;
+nb.disabled = true; nb.querySelector('span').textContent = 'Still turned off';
+setTimeout(() => { if (nb.isConnected) { nb.disabled = false; nb.querySelector('span').textContent = 'Refresh'; } }, 2200);
+}
+// ---- For teachers (the button next to Settings) ----
+const TEACH_ALL = 'classboard-check.vercel.app', TEACH_GAMES = 'classboard-games-check.vercel.app';
+function vTeachers() {
+const box = a => `<div class="tch-addr"><code>${a}</code><button class="btn sm" data-act="tcopy" data-t="${a}">${I.copy}<span>Copy</span></button></div>`;
+return `<div class="card tch"><h2>Turn off Classboard in your class<span>for teachers</span></h2>
+<p class="wrap">Classboard is a free study helper that students open from a bookmark, on Canvas or any other page. If you don’t want it in your class, you can turn it off with your school’s web filter, like Securly.</p>
+<h3>Turn off only the games</h3>
+<p class="wrap">Add this address to the blocking plan for your class in Securly Classroom:</p>${box(TEACH_GAMES)}
+<p class="sub wrap">While your class session is on, students see “Games have been turned off by your current class or the district”, and everything else keeps working.</p>
+<h3>Turn off all of Classboard</h3>
+<p class="wrap">Add this address to the blocking plan instead, or start your session with Site Lock on:</p>${box(TEACH_ALL)}
+<p class="sub wrap">While your class session is on, Classboard won’t open on any tab. Students see “Classboard has been turned off by your current class or the district”.</p>
+<h3>For the whole district</h3>
+<p class="wrap">Add the games address to the block list in Securly Filter, or any other school web filter, to turn off the games. Add the other one to turn off all of Classboard.</p>
+<p class="sub wrap">Classboard checks when it opens and every 5 minutes while it’s open, so it closes within 5 minutes if a student already had it open. When your class session ends, it works again.</p>
+<div class="arow"><button class="btn" data-act="tfull">${I.link}<span>Open the teachers page</span></button></div></div>`;
+}
+function teachCopy(b) {
+const t = b.dataset.t, done = () => { const s = b.querySelector('span'); s.textContent = 'Copied'; setTimeout(() => { if (s.isConnected) s.textContent = 'Copy'; }, 1600); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => {}); else done();
+}
+gateShow(null);
+gateGuard();
+Promise.all([gateFirst, lockFirst]).then(([g, l]) => { if (l) lockNow(l); else gateDone(g); });
+if (store.get('admintoken', '')) adminVerify();
 $('.sb').insertBefore($('.omni'), $('.nav'));
 const NAV = [['home', 'Overview', I.home], ['todo', 'To-Do', I.check], ['grades', 'Grades', I.chart], ['classes', 'Classes', I.book], ['calendar', 'Calendar', I.cal], ['schedule', 'Schedule', I.clock], ['hallpass', 'Hall Pass', I.pass], ['study', 'Study', I.study], ['ai', 'AI', I.ai], ['games', 'Games', I.game], ['links', 'Links', I.link], ['browser', 'Browser', I.globe]];
 const navOf = v => PAGEV.includes(v) ? (PAGEV.includes(S.navFrom) || !S.navFrom ? 'home' : navOf(S.navFrom)) : v === 'play' ? 'games' : v === 'read' || v === 'cards' ? 'study' : v === 'quiz' ? (S.qz && S.qz.back === 'ai' ? 'ai' : 'study') : v;
@@ -2298,8 +2617,9 @@ if (bg.textContent !== String(overdue)) bg.textContent = overdue;
 glassKick();
 snowSync();
 const c = (S.view === 'course' && byId(S.courseId)) || (S.view === 'asg' && byId(String(S.asg).split(':')[0])) || (S.view === 'cpage' && (byId(cvParts(S.cv)[1]) || ((S.work.find(w => S.cv === 'note::' + w.pid) || {}).course))), g = S.view === 'play' && PACK.find(x => x.id === S.game), dc = S.view === 'read' && DOCS.find(x => x.id === S.doc);
-$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'quiz' ? ((S.qz && S.qz.src && S.qz.src.t) || 'Practice quiz') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
+$('.hd h1').textContent = c ? c.name : g ? g.name : dc ? dc.name : S.view === 'admin' ? 'Admin' : S.view === 'settings' ? 'Settings' : S.view === 'teachers' ? 'For teachers' : S.view === 'changelog' ? 'Changelog' : S.view === 'cards' ? ((fcFind(S.fc.id) || {}).title || 'Flashcards') : S.view === 'quiz' ? ((S.qz && S.qz.src && S.qz.src.t) || 'Practice quiz') : S.view === 'asg' ? 'Assignment' : S.view === 'cpage' ? 'Canvas' : (NAV.find(n => n[0] === S.view) || [, ''])[1];
 root.querySelectorAll('[data-act="settings"]').forEach(b => b.classList.toggle('on', S.view === 'settings'));
+root.querySelectorAll('[data-act="teachers"]').forEach(b => b.classList.toggle('on', S.view === 'teachers'));
 root.querySelectorAll('[data-act="changelog"]').forEach(b => b.classList.toggle('on', S.view === 'changelog'));
 root.querySelectorAll('[data-act="admin"]').forEach(b => b.classList.toggle('on', S.view === 'admin'));
 $('.qsw').title = 'Jump to a Canvas assignment' + (P.qsKey ? ' (' + keyLabel(P.qsKey) + ')' : '');
@@ -2321,6 +2641,7 @@ const dn = downFor(v);
 S.downShown = !!dn;
 ct.classList.toggle('aict', v === 'ai' && !dn);
 if (dn) { ct.innerHTML = vDown(dn); ct.scrollTop = 0; ct._segAt = segAt; return; }
+if (S.gamesOff && (v === 'games' || v === 'play')) { ct.innerHTML = vGamesOff(); ct.scrollTop = 0; ct._segAt = segAt; return; }
 if (v === 'games' || v === 'study') {
 // keep the cursor in the search box or a request box when the list re-renders
 const a = root.activeElement, keep = a && a.matches('[data-search],[data-req]') ? (a.matches('[data-search]') ? '[data-search]' : `[data-req="${a.dataset.req}"]`) : null;
@@ -2337,6 +2658,7 @@ else if (v === 'hallpass') ct.innerHTML = vHallPass();
 else if (v === 'links') ct.innerHTML = vLinks();
 else if (v === 'admin') ct.innerHTML = S.draft ? vAdmin() : empty('Nothing here.');
 else if (v === 'settings') ct.innerHTML = vSettings();
+else if (v === 'teachers') ct.innerHTML = vTeachers();
 else if (v === 'changelog') ct.innerHTML = vChangelog();
 else if (v === 'cards') ct.innerHTML = vCards();
 else if (v === 'quiz') ct.innerHTML = vPracQuiz();
@@ -2542,14 +2864,15 @@ try { box = new DOMParser().parseFromString(String(html || ''), 'text/html').bod
 if (!box) return '';
 box.querySelectorAll('script,style,link,meta,base,object,embed,form,input,button,textarea,select,frame,frameset,noscript,template').forEach(el => el.remove());
 box.querySelectorAll('*').forEach(el => {
+if (/^(set|animate|animatemotion|animatetransform|use|foreignobject|discard)$/i.test(el.localName)) return el.remove();
 [...el.attributes].forEach(at => {
 const n = at.name.toLowerCase();
-if (n.startsWith('on') || n === 'srcdoc' || n === 'id' || n === 'bgcolor' || (n === 'color' && el.tagName === 'FONT') || (/^(href|src|xlink:href|action|formaction|poster|background)$/.test(n) && /^\s*(javascript|vbscript|data:(?!image\/))/i.test(at.value))) el.removeAttribute(at.name);
+if (n.startsWith('on') || n.startsWith('data-') || n === 'srcdoc' || n === 'id' || n === 'bgcolor' || (n === 'color' && el.tagName === 'FONT') || (/^(href|src|xlink:href|action|formaction|poster|background)$/.test(n) && /^(javascript|vbscript|data:(?!image\/))/i.test(at.value.replace(/[\u0000-\u0020\u007f-\u009f]+/g, '')))) el.removeAttribute(at.name);
 });
 if (el.classList.contains('equation_image')) el.setAttribute('data-eq', '');
 el.removeAttribute('class');
 if (el.style) ['color', 'background', 'background-color', 'background-image', 'position', 'z-index', 'font-family'].forEach(k => el.style.removeProperty(k));
-if (el.tagName === 'A') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+if (/^(a|area)$/i.test(el.localName)) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
 if (el.tagName === 'IFRAME') { const src = el.getAttribute('src') || ''; if (/^(https:\/\/|\/(?!\/))/i.test(src)) el.setAttribute('loading', 'lazy'); else el.remove(); }
 });
 return box.innerHTML.trim();
@@ -4743,8 +5066,16 @@ return { url: await fvCanvasUrl(cv, alpha), as: 'image', note: step > 1 ? `Shown
 }
 // Markdown, code and plain text
 function fvMd(t) {
-const inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/!\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)/g, '<img src="$2" alt="$1">').replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => '<strong>' + (a || b) + '</strong>').replace(/(^|[^*\w])\*([^*\n]+)\*|(^|[^_\w])_([^_\n]+)_/g, (m, a, b, c, d) => (a != null ? a : c) + '<em>' + (b || d) + '</em>').replace(/~~([^~]+)~~/g, '<del>$1</del>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+const emph = h => h.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => '<strong>' + (a || b) + '</strong>').replace(/(^|[^*\w])\*([^*\n]+)\*|(^|[^_\w])_([^_\n]+)_/g, (m, a, b, c, d) => (a != null ? a : c) + '<em>' + (b || d) + '</em>').replace(/~~([^~]+)~~/g, '<del>$1</del>');
+const inl = s => {
+const keep = [], put = h => '\u0001' + (keep.push(h) - 1) + '\u0002';
+const t = String(s == null ? '' : s).replace(/[\u0001\u0002]/g, '').replace(/`([^`]+)`|!\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)|\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)[^)]*\)|(^|[\s(])(https?:\/\/[^\s<)]+)/g, (m, code, alt, img, text, href, pre, auto) =>
+code != null ? put('<code>' + esc(code) + '</code>')
+: img != null ? put('<img src="' + esc(img) + '" alt="' + esc(alt) + '">')
+: href != null ? put('<a href="' + esc(href) + '" target="_blank" rel="noopener">' + emph(esc(text)) + '</a>')
+: pre + put('<a href="' + esc(auto) + '" target="_blank" rel="noopener">' + esc(auto) + '</a>'));
+return emph(esc(t)).replace(/\u0001(\d+)\u0002/g, (_, i) => keep[i]);
+};
 const L = t.replace(/\r\n?/g, '\n').split('\n'), out = [];
 for (let i = 0; i < L.length;) {
 const l = L[i];
@@ -4945,7 +5276,8 @@ ${shownNav().some(n => n[0] === 'ai') ? `<button class="btn" data-act="aidocqz">
 ${rateBar(p)}<div class="frame"><div class="spin"></div></div></div>`;
 };
 // ---- My flashcards (saved in this browser; shared with a code that holds the whole set) ----
-const fcSets = () => store.get('cards', []);
+const FC_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const fcSets = () => { const a = store.get('cards', []); return Array.isArray(a) ? a.filter(s => s && typeof s === 'object' && typeof s.id === 'string' && FC_ID.test(s.id) && Array.isArray(s.cards)) : []; };
 const fcSave = sets => store.set('cards', sets);
 const fcFind = id => fcSets().find(x => x.id === id);
 function fcUpdate(id, fn) { const sets = fcSets(), s = sets.find(x => x.id === id); if (!s) return null; fn(s); s.at = Date.now(); fcSave(sets); return s; }
@@ -4964,6 +5296,7 @@ while (b.length % 4) b += '=';
 const u8 = Uint8Array.from(atob(b), ch => ch.charCodeAt(0));
 const j = JSON.parse(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 const cards = (Array.isArray(j.c) ? j.c : []).slice(0, 500).map(x => ({ t: String((x && x[0]) || '').slice(0, 500), d: String((x && x[1]) || '').slice(0, 1500) })).filter(c => c.t || c.d);
+if (INJECT.test(String(j.t || '')) || cards.some(c => INJECT.test(c.t) || INJECT.test(c.d))) throw new Error('code');
 if (!cards.length) throw new Error('empty');
 return { title: String(j.t || 'Shared set').slice(0, 80), cards };
 }
@@ -5390,6 +5723,44 @@ if (d.act === 'cmxdel') { CM.gone.add(id); delete CM.body[id]; }
 CM.at = 0;
 return cmAdmLoad();
 }
+// Admin > Locks: every computer Classboard locked itself on (see "Tamper lock"), and Unlock
+const LK_WHY = { screen: 'Hid or took away the turned-off or locked screen', admin: 'Kept trying wrong Admin keys', community: 'Tried to put code into Community', sync: 'A changed copy sent Classboard’s code or Admin key to sync' };
+const LK_WHERE = { c: 'Canvas', l: 'the website', p: 'another site', s: 'the sync server' };
+const lkAdm = body => lkPost(Object.assign({ k: store.get('admintoken', '') }, body));
+const lkState = () => A.lk || (A.lk = { items: null, busy: false, err: '', arm: null });
+async function lkAdmLoad() {
+const L = lkState();
+if (L.busy) return;
+L.busy = true; L.err = '';
+const r = await lkAdm({ o: 'list' });
+L.busy = false;
+if (!r || !r.ok) L.err = r && r.e === 'key' ? 'The GitHub key was turned down.' : 'Couldn’t reach the lock list.';
+else { L.items = r.items || []; L.at = Date.now(); }
+if (S.view === 'admin' && A.tab === 'locks') renderMain(true);
+}
+function aLocks() {
+const L = lkState();
+if (!L.items && !L.busy && !L.err) setTimeout(lkAdmLoad, 0);
+const list = L.items || [], on = list.filter(x => x.on);
+const row = x => `<div class="arow2 cmarow"><span class="rri" style="--c:${x.on ? 'var(--bad)' : 'var(--gd)'}">${I.lock}</span><div class="grow"><div class="t">${esc(x.c)}${x.on ? '' : ' <span class="chip gd">Unlocked</span>'}</div>
+<div class="sub wrap">${esc(LK_WHY[x.why] || 'Tampering')} · on ${esc(LK_WHERE[x.m] || 'Classboard')} · ${esc(rel(new Date(x.at).toISOString()))}</div></div>
+${x.on ? `<button class="btn sm${L.arm === x.c ? ' danger' : ''}" data-act="lkxun" data-c="${esc(x.c)}">${L.arm === x.c ? 'Click again to unlock' : 'Unlock'}</button>` : ''}</div>`;
+return `<div class="card adm"><div class="ahd"><span class="logo">${I.lock}</span><div class="grow"><div class="t">Locks</div><div class="sub wrap">Computers where someone tried to change how Classboard works. Each one only shows “Classboard is locked on this computer” with its lock code. Unlock lets it open again (it also clears the lock on that student’s Canvas account the next time they open it there).</div></div>
+<button class="btn" data-act="lkxrefresh">${L.busy ? '<span class="aspin"></span>' : I.refresh}Refresh</button></div>
+${L.err ? `<p class="amsg err">${esc(L.err)}</p>` : ''}
+${L.items ? `<p class="sub" style="margin:10px 0">${on.length} locked · ${list.length - on.length} unlocked</p>${list.length ? list.map(row).join('') : '<p class="sub">No computers are locked.</p>'}` : L.err ? '' : '<div class="spin"></div>'}</div>`;
+}
+async function lkAdmAct(d) {
+const L = lkState();
+if (d.act === 'lkxrefresh') return lkAdmLoad();
+if (d.act !== 'lkxun') return;
+if (L.arm !== d.c) { L.arm = d.c; return renderMain(true); }
+L.arm = null; L.busy = true; renderMain(true);
+const r = await lkAdm({ o: 'unlock', c: d.c });
+L.busy = false;
+if (!r || !r.ok) { L.err = r && r.e === 'key' ? 'The GitHub key was turned down.' : 'That didn’t go through. Try again.'; return renderMain(true); }
+return lkAdmLoad();
+}
 // ---- Study page layout ----
 const STUDY_KINDS = [['all', 'All', null], ['html', 'Practice & quizzes', I.quiz], ['pdf', 'PDFs', I.doc], ['link', 'Links', I.chain], ['image', 'Images', I.pic], ['file', 'Files', I.file]];
 const kindIcon = p => ({ html: I.quiz, pdf: I.doc, link: I.chain, image: I.pic })[p.kind] || I.file;
@@ -5449,7 +5820,7 @@ saveDoc(path, clean); pages++;
 if (Array.isArray(j.cards)) {
 const byId = new Map(fcSets().map(x => [x.id, x]));
 j.cards.forEach(x => {
-if (!x || typeof x.id !== 'string' || !Array.isArray(x.cards)) return;
+if (!x || typeof x.id !== 'string' || !FC_ID.test(x.id) || !Array.isArray(x.cards) || INJECT.test(String(x.title || '')) || x.cards.some(c => c && (INJECT.test(String(c.t || '')) || INJECT.test(String(c.d || ''))))) return;
 const have = byId.get(x.id);
 if (!have || (Number(x.at) || 0) > (Number(have.at) || 0)) {
 byId.set(x.id, { id: x.id, title: String(x.title || 'Untitled').slice(0, 80), at: Number(x.at) || Date.now(), cards: x.cards.filter(c => c && typeof c === 'object').slice(0, 500).map(c => ({ t: String(c.t || '').slice(0, 500), d: String(c.d || '').slice(0, 1500), ...(c.k != null ? { k: !!c.k } : {}) })) });
@@ -5739,7 +6110,7 @@ paint();
 document.body.appendChild(b);
 }
 var same = function (k) { var q = c.key; return !!q && k.code === q.code && !!k.alt === !!q.alt && !!k.ctrl === !!q.ctrl && !!k.shift === !!q.shift && !!k.meta === !!q.meta; };
-var go = function () { var p = c.pool || []; var u = p.length ? p[Math.floor(Math.random() * p.length)].u : c.home; if (u) location.href = u; };
+var go = function () { var p = c.pool || []; var u = p.length ? p[Math.floor(Math.random() * p.length)].u : c.home; if (/^https:\/\//i.test(u || '')) location.href = u; };
 window.addEventListener('message', function (e) {
 var d = e.data;
 if (e.source !== f.contentWindow || !d || typeof d !== 'object') return;
@@ -5762,6 +6133,7 @@ var a = JSON.parse(localStorage.getItem('classdash_playAll') || '{}'); a[c.id] =
 }
 // Opens a game inside Classboard, or in a new about:blank tab if that's picked in Settings
 function playGame(id) {
+if (S.gamesOff) return go('games');
 S.soundOn = !P.gameMute;
 S.rep = { open: false, why: '' };
 addRecent('pack:' + id);
@@ -5890,7 +6262,7 @@ const ALERT_DEFAULT = { id: '', on: false, level: 'normal', title: '', text: '',
 const DOWN_DEFAULT = { on: false, title: "Couldn't load {page}", text: 'Classboard returned an error (503). Try again in a little while.', button: 'Try again', icon: 'x', color: '', where: 'both', pages: [], start: '', end: '', back: true, admin: true, updates: [] };
 // Status updates under the maintenance card: [key, label, chip colour]
 const DOWN_KINDS = [['looking', 'Looking into it', 'wn'], ['found', 'Found the problem', 'ac'], ['fixing', 'Working on a fix', 'ac'], ['update', 'Update', ''], ['fixed', 'Fixed', 'gd']];
-const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT, down: DOWN_DEFAULT };
+const SITE_DEFAULT = { name: 'Classboard', icon: 'board', accent: '#a78bfa', banners: [], hidden: [], hallpass: PASS, featured: [], hiddenGames: [], alert: ALERT_DEFAULT, links: LINKS_DEFAULT, down: DOWN_DEFAULT, gate: { on: true } };
 const clone = o => JSON.parse(JSON.stringify(o));
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const originOf = u => { try { const x = new URL(String(u || '').trim()), h = x.hostname; return /^(localhost|127\.0\.0\.1)$/.test(h) || (x.protocol === 'https:' && /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(h)) ? x.origin : ''; } catch (e) { return ''; } };
@@ -5907,6 +6279,7 @@ if (!['dashboard', 'library', 'both'].includes(s.alert.where)) s.alert.where = '
 s.down = Object.assign(clone(DOWN_DEFAULT), s.down && typeof s.down === 'object' && !Array.isArray(s.down) ? s.down : {});
 if (!['dashboard', 'library', 'both'].includes(s.down.where)) s.down.where = 'both';
 if (!Array.isArray(s.down.pages)) s.down.pages = [];
+s.gate = { on: !(s.gate && typeof s.gate === 'object' && s.gate.on === false) };
 s.down.on = s.down.on === true; s.down.back = s.down.back !== false; s.down.admin = s.down.admin !== false;
 s.down.updates = (Array.isArray(s.down.updates) ? s.down.updates : []).filter(u => u && typeof u === 'object' && String(u.text || '').trim() && !isNaN(new Date(u.at)))
 .map(u => ({ id: String(u.id || 'u' + new Date(u.at).getTime().toString(36)), at: String(u.at), kind: DOWN_KINDS.some(k => k[0] === u.kind) ? u.kind : 'update', text: String(u.text) }));
@@ -5920,7 +6293,7 @@ const inWindow = b => { const now = Date.now(), a = b.start ? new Date(b.start).
 // ---- Maintenance mode (Admin > Maintenance) ----
 function downPages() { return NAV.filter(n => n[0] !== 'browser').map(n => [n[0], n[1]]).concat([['settings', 'Settings & Changelog']]); }
 function downLive(d) { return !!(d && d.on && inWindow(d) && (d.where === 'both' || d.where === (LIB ? 'library' : 'dashboard'))); }
-function downAdmin() { return !!store.get('admin', false) && !!store.get('admintoken', ''); }
+function downAdmin() { return !!store.get('admin', false) && adminChecked(); }
 // the maintenance settings this page should show, or null to show the page as normal (Admin itself is never blocked)
 function downFor(v) {
 if (v === 'admin' || !SITE) return null;
@@ -5969,10 +6342,11 @@ maybeAlert();
 }
 function siteTick() {
 if (document.hidden || S.updating || !host.isConnected) return;
+if (gateDue()) gateAgain();
 if (Date.now() - siteAt >= (S.downShown ? 60000 : 120000)) { siteAt = Date.now(); loadSite().then(siteSync); }
 else siteSync();
 }
-function siteShown() { if (!document.hidden) { if (Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(siteSync); } else siteSync(); } }
+function siteShown() { if (!document.hidden) { if (gateDue()) gateAgain(); if (Date.now() - siteAt >= 60000) { siteAt = Date.now(); loadSite().then(siteSync); } else siteSync(); } }
 function paintBanners() {
 const s = curSite(), gone = store.get('bannersClosed', []);
 const list = LIB ? [] : s.banners.filter(b => (b.title || b.text) && b.where !== 'website' && inWindow(b) && (S.draft || !gone.includes(b.id)));
@@ -6023,7 +6397,7 @@ if (hit) hit.open(); else if (NAV.some(n => n[0] === link)) go(link);
 const alertLive = a => !!(a && a.on && a.id && (a.title || a.text) && (a.where === 'both' || a.where === (LIB ? 'library' : 'dashboard')));
 function maybeAlert() {
 const a = SITE.alert;
-if (!host.isConnected || document.hidden || S.updating || S.alr || !alertLive(a) || store.get('alertSeen', '') === a.id) return;
+if (!host.isConnected || document.hidden || S.updating || S.alr || gateOv || !alertLive(a) || store.get('alertSeen', '') === a.id) return;
 showAlert(a);
 }
 function showAlert(a, preview) {
@@ -6091,7 +6465,7 @@ function bannerField(b, i, field, label, placeholder, wide = false) {
   return `<label class="abfield${wide ? ' wide' : ''}"><span class="abfield-head"><span>${esc(label)}</span><span id="${id}" class="abcount" data-bcount data-limit-state="${count > max ? 'over' : count === max ? 'full' : ''}">${count}/${max}</span></span><input data-bf="${i}:${field}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="${max}" aria-describedby="${id}" aria-invalid="${count > max}"></label>`;
 }
 const NEW_BANNER = () => ({ id: 'b' + Date.now().toString(36), title: '', text: '', button: '', link: '', color: '#3ecf8e', icon: 'news', where: 'both', start: '', end: '' });
-const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['community', 'Community', I.users], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
+const ATABS = [['stats', 'Stats', I.chart], ['study', 'Study', I.study], ['community', 'Community', I.users], ['games', 'Games', I.game], ['look', 'Look', I.star], ['banners', 'Banners', I.news], ['alert', 'Alert', I.bell], ['down', 'Maintenance', I.warn], ['locks', 'Locks', I.lock], ['links', 'Links', I.link], ['pages', 'Pages & links', I.book], ['activity', 'Activity', I.clock], ['advanced', 'Advanced', I.code], ['key', 'GitHub key', I.key]];
 const DRAFT_BAR = `<div class="adraft"><span class="grow wrap"><b>Unpublished changes</b> to the look, banners, alert, maintenance mode, links or pages. Only you can see them until you publish.</span><button class="btn" data-act="adm-discard">Discard</button><button class="btn pri" data-act="adm-publish">Publish for everyone</button></div>`;
 function aSay(text, cls) {
 A.msg = { text, cls };
@@ -6184,6 +6558,12 @@ return 'Published! Everyone gets it within about 5 minutes.';
 // ---- Admin page ----
 function vAdmin() {
 if (!hasKey()) return vLock();
+// a key is checked with GitHub once per session before Admin opens (a made-up one is taken away and counts as a wrong key)
+if (!adminChecked()) {
+if (adminUnsure()) return `<div class="card nc"><div class="logo">${I.lock}</div><h3>Couldn’t check the Admin key</h3><p class="sub wrap">Admin opens once GitHub says the key is good. Check you’re online, then try again.</p><button class="btn pri" data-act="adm-recheck">${I.refresh}Try again</button></div>`;
+adminVerify();
+return hasKey() ? '<div class="card nc"><div class="spin"></div><p class="sub">Checking the Admin key…</p></div>' : vLock();
+}
 const m = A.msg || { text: '', cls: '' }, key = hasKey();
 const head = `<div class="card adm atop"><div class="ahd"><span class="logo">${I.gear}</span><div class="grow"><div class="t" style="font-size:17px">Admin</div>
 <div class="sub wrap">Changes here are for everyone. Study and Games changes save to GitHub as soon as you make them.</div></div>
@@ -6191,7 +6571,7 @@ ${key ? '<span class="chip gd">GitHub key saved</span>' : '<button class="btn pr
 <div class="amsg ${m.cls}">${A.busy ? '<span class="aspin"></span>' : ''}${esc(m.text)}</div></div>`;
 const tabs = `<div class="atabs">${ATABS.map(([k, l, ic]) => `<button data-act="adm-tab" data-t="${k}" class="${A.tab === k ? 'on' : ''}">${ic}${l}${k === 'key' && !key ? ' <span class="badge">!</span>' : ''}</button>`).join('')}</div>`;
 const draftBar = dirty() ? DRAFT_BAR : '';
-const body = { stats: aStats, study: aStudy, community: aCommunity, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
+const body = { stats: aStats, study: aStudy, community: aCommunity, games: aGames, look: aLook, banners: aBanners, alert: aAlert, down: aDown, locks: aLocks, links: aLinks, pages: aPages, activity: aActivity, advanced: aAdvanced, key: aKey }[A.tab] || aStudy;
 return head + tabs + draftBar + body();
 }
 const cleanSeg = s => String(s || '').trim().replace(/[\\/:*?"<>|#%[\]\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
@@ -6347,7 +6727,12 @@ return `<div class="card adm"><h2>Maintenance mode<span>pages show “Couldn’t
 <div class="seg mini">${DOWN_KINDS.map(([k, l]) => `<button data-dukind="${k}" class="${(A.vals.dukind || 'looking') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <textarea class="amsgbox" data-av="dutext" placeholder="e.g. We found the problem and a fix is on the way." maxlength="400" style="margin-top:10px">${esc(A.vals.dutext || '')}</textarea>
 <div class="arow"><button class="btn pri" data-act="adm-dupost">${I.send}Post update</button><span class="sub wrap grow">Posts right away for everyone, no Publish needed. People on the “Couldn’t load” screen see it within about a minute.</span></div>
-${d.updates.length ? downUpdates(d.updates, u => delBtn('dnu:' + u.id, 'adm-dudel', `data-id="${esc(u.id)}"`, 'Delete', 'Delete it?')) : '<p class="sub" style="margin-top:12px">No updates yet.</p>'}</div>`;
+${d.updates.length ? downUpdates(d.updates, u => delBtn('dnu:' + u.id, 'adm-dudel', `data-id="${esc(u.id)}"`, 'Delete', 'Delete it?')) : '<p class="sub" style="margin-top:12px">No updates yet.</p>'}</div>
+<div class="card adm" style="margin-top:16px"><h2>Teacher and district blocks<span>the check-in every time Classboard opens</span></h2>
+<div class="arow" style="margin-top:0">${SITE.gate.on ? '<span class="chip gd">On</span>' : '<span class="chip wn">Off for everyone</span>'}<span class="grow"></span>
+<div class="seg mini" title="Turn the check-in on or off">${[[false, 'Off'], [true, 'On']].map(([v, l]) => `<button data-gton="${v}" class="${!!S.draft.gate.on === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+<p class="sub wrap" style="margin-top:10px">Classboard checks in with every Classboard address when it opens and every 5 minutes while it’s open. If a teacher (with Securly) or the district blocks one, it shows “Classboard has been turned off by your current class or the district”. Teachers get the steps on <b>teachers.html</b> on the website.</p>
+<p class="sub wrap" style="margin-top:8px">Off lets Classboard open even when a check-in fails, for when the Classboard addresses are down for everyone. It’s read from GitHub, so it works even while Vercel is down. Publish to change it.</p></div>`;
 }
 function aPages() {
 const s = S.draft;
@@ -6365,13 +6750,13 @@ const ST_OS = { chromeos: 'Chromebook', windows: 'Windows', mac: 'Mac', ios: 'iP
 const ST_BR = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', samsung: 'Samsung Internet', opera: 'Opera', other: 'Other' };
 const ST_GAP = [['1', 'The next day'], ['2-6', 'After 2–6 days'], ['7-29', 'After 1–4 weeks'], ['30+', 'After a month or more']];
 const ST_AGE = [['0', 'First day'], ['1-6', 'Under a week'], ['7-29', '1–4 weeks'], ['30+', 'Over a month']];
-const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', changelog: 'Changelog', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', cpage: 'A Canvas page', admin: 'Admin' };
+const ST_VIEW = { home: 'Overview', todo: 'To-Do', grades: 'Grades', classes: 'Classes', calendar: 'Calendar', schedule: 'Schedule', hallpass: 'Hall Pass', study: 'Study', games: 'Games', links: 'Links', settings: 'Settings', changelog: 'Changelog', cards: 'Flashcards', course: 'A class page', asg: 'An assignment page', cpage: 'A Canvas page', admin: 'Admin', teachers: 'For teachers' };
 const ST_ACT = {
 'req.game': 'Game requests sent', 'req.study': 'Study requests sent', report: 'Broken-game reports sent', 'report.open': 'Opened "Report a problem"',
 newtab: 'Games opened in a new tab', 'doc.newtab': 'Study opened in a new tab', 'doc.key': 'Answer keys opened', libtab: 'Library opened in a new tab',
 'game.altsrc': 'Clicked "Try another way"', 'game.autoalt': 'Games that switched to Vercel by themselves', 'game.full': 'Full screen clicks', 'game.sound': 'Sound button clicks', 'game.random': 'Random game clicks', 'game.license': 'Game licenses opened',
 'sync.click': 'Clicked Connect on the sync bar', 'sync.later': 'Clicked Later on the sync bar', 'sync.done': 'Synced with the website',
-'alert.shown': 'Alert pop-ups shown', 'down.retry': 'Maintenance: Try again clicks', 'alert.click': 'Alert button clicks', 'banner.click': 'Banner button clicks', 'banner.close': 'Banners closed',
+'alert.shown': 'Alert pop-ups shown', 'down.retry': 'Maintenance: Try again clicks', 'gate.blocked': 'Turned off by a class or the district', 'gate.games': 'Games turned off by a class or the district', 'lock.screen': 'Locked: hid the turned-off screen', 'lock.admin': 'Locked: wrong Admin keys', 'lock.community': 'Locked: code in a Community share', 'gate.page': 'Couldn’t check in from the page it was opened on', 'gate.offline': 'Couldn’t check in: offline', 'alert.click': 'Alert button clicks', 'banner.click': 'Banner button clicks', 'banner.close': 'Banners closed',
 hallpass: 'Hall pass opened', checkupd: 'Checked for updates', update: 'Clicked Update', refresh: 'Refresh button clicks', qswitch: 'Quick switch used', 'link.copy': 'Links copied (Links tab)',
 'cards.new': 'Flashcard sets made', 'cards.share': 'Flashcard sets shared', 'cards.import': 'Flashcard codes imported', 'cards.study': 'Flashcard study sessions',
 'save.get': 'Save codes made', 'save.load': 'Save codes entered', 'rate.hide': 'Rating bars hidden', 'settings.reset': 'Settings reset to defaults',
@@ -6564,13 +6949,14 @@ A.busy = 'Checking the key'; A.msg = null; renderMain(true);
 let err = '';
 try {
 const r = await fetch(GH, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + v } });
-if (r.status === 401) err = "GitHub didn't accept that key. Check you copied all of it, or make a new one.";
+if (r.status === 401) { err = "GitHub didn't accept that key. Check you copied all of it, or make a new one."; adminKeyWrong(); }
 else if (!r.ok) err = ghErr(r.status);
 else { const j = await r.json().catch(() => ({})); if (j && j.permissions && j.permissions.push === false) err = "That key works, but it can't change yee-new. Give it Contents: Read and write."; }
 } catch (e) { err = "Couldn't reach GitHub. Check you're online, then try again."; }
 A.busy = '';
 if (err) { A.msg = { text: err, cls: 'err' }; renderMain(true); return focusTok(); }
 store.set('admintoken', v);
+admOk = { key: v, p: Promise.resolve(true), done: true, res: true };
 if (A.tab === 'key') A.tab = 'study';
 A.msg = { text: 'Unlocked. The key is saved on this computer.', cls: 'ok' };
 renderMain(true);
@@ -6626,6 +7012,7 @@ const game = d.id && toPack(d.id);
 switch (d.act) {
 case 'adm-tab': A.tab = d.t; A.arm = null; A.edit = null; if (d.t === 'activity') A.log = null, A.logErr = ''; if (d.t === 'stats' && A.st.data && !A.st.busy && Date.now() - A.st.data.at > 6e4) loadStats(); return renderMain(true);
 case 'adm-cancel': A.edit = null; A.arm = null; return renderMain(true);
+case 'adm-recheck': admOk = null; return renderMain(true);
 case 'adm-publish': return aRun('Publishing', publishSite);
 case 'adm-dupost': {
 const text = String(A.vals.dutext || '').trim();
@@ -6885,7 +7272,7 @@ else if (t.matches('[data-acover]')) uploadCover(t.files && t.files[0]);
 else if (t.matches('[data-akey]')) uploadKey(t.files && t.files[0]);
 });
 root.addEventListener('click', e => {
-const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-dnon],[data-dwhere],[data-dcolor],[data-dicon],[data-dukind],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
+const t = e.target.closest('[data-sicon],[data-saccent],[data-bwhere],[data-bcolor],[data-bicon],[data-akind],[data-awhere],[data-aon],[data-dnon],[data-gton],[data-dwhere],[data-dcolor],[data-dicon],[data-dukind],[data-upkind],[data-banner],[data-bclose],[data-act^="adm-"]');
 if (!t) return;
 const d = t.dataset, s = S.draft;
 if (d.banner) { const b = curSite().banners.find(x => x.id === d.banner); if (b) { stat('banner.click'); openLink(b.link); } return; }
@@ -6902,6 +7289,7 @@ else if (d.akind) s.alert.level = d.akind;
 else if (d.awhere) s.alert.where = d.awhere;
 else if (d.aon) s.alert.on = d.aon === 'true';
 else if (d.dnon) s.down.on = d.dnon === 'true';
+else if (d.gton) s.gate.on = d.gton === 'true';
 else if (d.dwhere) s.down.where = d.dwhere;
 else if (d.dcolor != null) s.down.color = d.dcolor;
 else if (d.dicon) s.down.icon = d.dicon;
@@ -7235,14 +7623,15 @@ return s.replace(/\$\$([\s\S]+?)\$\$/g, '$1').replace(/\$(?=\S)([^$\n]*?[\\^_=][
 .replace(/([A-Za-z)])_\{?(\d+)\}?/g, (m, a, d) => a + [...d].map(c => AI_SUB[c]).join(''))
 .replace(/\\([A-Za-z]+)\b/g, (m, w) => AI_SYM[w] || m).replace(/\\left|\\right/g, '').replace(/\\[,;!]/g, ' ');
 }
-const aiMd = t => fvMd(String(t || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p, i) => i % 2 ? p : aiMath(p)).join('')).inner;
+const aiNoPics = s => { let p; do { p = s; s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, ''); } while (s !== p); return s; };
+const aiMd = t => fvMd(aiNoPics(String(t || '')).split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p, i) => i % 2 ? p : aiMath(p)).join('')).inner;
 const aiAttHtml = (att, big) => {
 const imgs = att.filter(a => a.k === 'img'), docs = att.filter(a => a.k === 'doc');
-return (imgs.length ? `<div class="aiuatt">${imgs.map(a => `<img src="${a.url}" alt="${esc(a.name)}" data-act="ailb" title="${esc(a.name)}">`).join('')}</div>` : '') +
+return (imgs.length ? `<div class="aiuatt">${imgs.map(a => `<img src="${esc(a.url)}" alt="${esc(a.name)}" data-act="ailb" title="${esc(a.name)}">`).join('')}</div>` : '') +
 docs.map(a => `<div class="aidoc">${I.doc}<span class="grow"><b>${esc(a.name)}</b><span class="sub">${esc(a.info || '')}</span></span></div>`).join('');
 };
 function aiBody(m, last) {
-if (m.img) return `<figure class="aiimg"><img src="${m.img.url}" alt="${esc(m.img.prompt)}" data-act="ailb"><figcaption><button class="lnk" data-act="aidl" data-id="${m.id}">${I.down} Download</button><button class="lnk" data-act="aiagain" data-id="${m.id}">${I.refresh} Make another</button></figcaption></figure>`;
+if (m.img) return `<figure class="aiimg"><img src="${esc(m.img.url)}" alt="${esc(m.img.prompt)}" data-act="ailb"><figcaption><button class="lnk" data-act="aidl" data-id="${m.id}">${I.down} Download</button><button class="lnk" data-act="aiagain" data-id="${m.id}">${I.refresh} Make another</button></figcaption></figure>`;
 let h = '';
 if (m.pending && !m.t) h = `<div class="aiwait"><span class="aidots"><i></i><i></i><i></i></span>${m.pic ? 'Making your picture… this takes about 10 seconds' : m.th ? 'Thinking it through…' : esc(m.st || '')}</div>`;
 else if (m.t) {
@@ -8105,6 +8494,9 @@ const t = s.t.replace(/\s+/g, ' ').trim(), c = s.c.replace(/\s+/g, ' ').trim(), 
 if (t.length < 3) return say('Give it a title first.');
 if (!c) return say('Say which class it’s for.');
 if (items.length < 3) return say(s.k === 'q' ? 'It needs at least 3 finished questions to share.' : 'It needs at least 3 cards to share.');
+const flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join('\n') : x && typeof x === 'object' ? Object.values(x).map(flat).join('\n') : '';
+if (INJECT.test(t + '\n' + c)) return tamper('community');
+if (INJECT.test(flat(items))) return say('This one has code in it, so it can’t be shared.');
 const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', tok = [...crypto.getRandomValues(new Uint8Array(32))].map(x => abc[x % 62]).join('');
 s.busy = true; s.msg = null; aiPaintMsg(m);
 const r = await cmPost({ o: 'share', v: aiId(), k: s.k, t, c, a: a || undefined, tok, items: s.k === 'q' ? items.map(x => ({ q: x.q, c: x.c, a: x.a, w: x.w })) : items.slice(0, 200).map(x => ({ t: x.t, d: x.d })) }).catch(() => null);
@@ -8724,10 +9116,15 @@ else if (d.reqtopic) { S.req.stopic = S.sq.trim(); if (S.scls !== 'All') S.req.s
 else if (d.pref) setPref(d.pref, d.val === 'true' ? true : d.val === 'false' ? false : d.val);
 else if (d.pacc != null) setPref('accent', d.pacc);
 else if (d.act === 'settings') go('settings');
+else if (d.act === 'teachers') go('teachers');
+else if (d.act === 'tcopy') teachCopy(t);
+else if (d.act === 'tfull') window.open(GATE_HOME + '/teachers.html', '_blank', 'noopener');
+else if (d.act === 'gamesre') gamesRetry();
 else if (d.act === 'changelog') go('changelog');
 else if (d.act && d.act.startsWith('fc')) fcAct(d);
 else if (d.act && d.act.startsWith('xfer')) xferAct(d);
 else if (d.act && d.act.startsWith('cmx')) cmAdmAct(d);
+else if (d.act && d.act.startsWith('lkx')) lkAdmAct(d);
 else if (d.act && d.act.startsWith('cm')) cmAct(d, t);
 else if (d.act && d.act.startsWith('qz')) qzAct(d);
 else if (d.act && d.act.startsWith('ai')) aiAct(d, t);
@@ -8872,6 +9269,15 @@ if (S.view === 'study') { S.sq = e.target.value; statSearch('s', S.sq, filterStu
 });
 function onKey(e) {
 const down = e.type === 'keydown', study = S.view === 'study';
+if (gateOv) {
+e.stopPropagation();
+if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || /^F\d+$/.test(e.key)) return;
+e.preventDefault();
+if (!down || e.repeat) return;
+if (e.key === 'Escape') close();
+else if ((e.key === 'Enter' || e.key === ' ') && gateOv.classList.contains('off') && !gateOv.classList.contains('lk')) { const f = root.activeElement; if (f && f.closest && f.closest('.cin-ov') && f.matches('button:not([disabled])')) f.click(); else gateRetry(); }
+return;
+}
 if (S.updating) { e.preventDefault(); e.stopPropagation(); return; }
 if (S.alr) {
 e.stopPropagation();
@@ -8994,7 +9400,7 @@ const ZQ_HOME = 'https://cb-sync-x5rru.web.app';
 const ZQ_LINKS = [ZQ_HOME].concat(LINKS_DEFAULT);
 function zqEngine() {
 const API = ['https://educationalcanvas.vercel.app/api/zq'];
-const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak', 'drafts'];
+const ZQ_LOCAL = ['code', 'installed', 'admintoken', 'admin', 'lib', 'site', 'newGames', 'justUpdated', 'assignPool', 'noticeDone', 'gameSrc', 'lastView', 'seenDocs', 'streak', 'drafts', 'lk', 'akf'];
 const SAVE = /^classdash_(save|docsave):/, DAY = 864e5, ZK = 'zq.s';
 const parse = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -9099,7 +9505,7 @@ saveZ();
 // one value from a pull: [key, time it changed, packed value]
 function take(row) {
 const k = row[0], t = Number(row[1]) || 0;
-if (!syncKey(k) || typeof row[2] !== 'string') return Promise.resolve();
+if (!syncKey(k) || typeof row[2] !== 'string' || (!SAVE.test(k) && INJECT.test(row[2]))) return Promise.resolve();
 const c = cur(k);
 if (c != null && c !== last[k]) { const now = Date.now(); Z.m[k] = [hash(c), now]; Z.d[k] = now; last[k] = c; return Promise.resolve(); }
 const mine = Z.d[k], first = !!Z.j && mine != null && mine <= 1;
@@ -9288,7 +9694,8 @@ root.addEventListener('scroll', hideTip, true);
 if (zqSync) {
 zqSync.ui = zqBar; zqSync.onChange = refreshFromStore; zqSync.opened();
 // opening the bookmark counts as a click, so the Connect window can open by itself on Canvas
-if (isCanvas && zqSync.canAsk() && (!navigator.userActivation || navigator.userActivation.isActive)) zqConnect(true);
+// after the first check-in gets through, so a closed Classboard never opens the Connect window
+Promise.all([gateFirst, lockFirst]).then(([r, l]) => { if (!l && r.ok && host.isConnected && isCanvas && zqSync.canAsk() && (!navigator.userActivation || navigator.userActivation.isActive)) zqConnect(true); });
 }
 if (S.view !== 'games' && !shownNav().some(n => n[0] === S.view)) S.view = isCanvas && !LIB ? 'home' : 'games';
 statOpen(S.view);
