@@ -146,7 +146,7 @@ const WHATSNEW = 'Classboard checks in when it opens now. If your class or the d
 const QUIET_UPDATE = 'Classboard now keeps simple anonymous counts, like which games and study guides get used the most, so the popular stuff gets more love. No names and nothing about you.';
 // Every published version gets the next number: add 1 to RELEASE (and add a line at the top of CHANGELOG) every time you publish.
 // RELEASE is only the update counter (copies compare it to update). People see VERSION, worked out from CHANGELOG below.
-const RELEASE = 85;
+const RELEASE = 86;
 // How many versions older a copy of bookmarklet.js is than this one (copies from before version numbers count as very old)
 const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); return m ? RELEASE - Number(m[1]) : Infinity; };
 // Every update, newest first: [RELEASE number, date, what changed, size]. Add a line at the top when you publish (same number as RELEASE).
@@ -155,6 +155,7 @@ const behind = code => { const m = /^const RELEASE = (\d+);$/m.exec(code); retur
 // bigger (a big update was a whole number). Smaller digits reset when a bigger one goes up; a digit past 9 carries over.
 const SLOW_FROM = 75;
 const CHANGELOG = [
+[86, '2026-12-18', 'For teachers is now next to Settings and Changelog, and its Copy buttons copy the address again.', 4],
 [85, '2026-12-18', 'Classboard checks in every time it opens. If your class or the district turns off Classboard, or just its games, with the school’s web filter (like Securly), it stays off on every tab until it’s allowed again; refresh to check again. A For teachers button next to Settings shows teachers how. Classboard also locks itself on a computer where someone tries to get around this.', 3],
 [84, '2026-12-18', 'Published alerts now appear on already-open Classboard instances when the announcement settings refresh.', 4],
 [83, '2026-12-18', 'Admin banner messages can now be up to 400 characters.', 4],
@@ -2043,10 +2044,10 @@ host.style.cssText = 'position:fixed;inset:0;z-index:2147483647';
 const root = host.attachShadow({ mode: 'open' });
 const MODK = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '') ? '⌘' : 'Ctrl ';
 root.innerHTML = `<style>${CSS}</style><div class="bd${LIB ? ' lib' : ''}"><div class="win">
-<aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">${I.refresh.replace('width="18" height="18"', 'width="13" height="13"')}<span class="cul">Check for updates</span></button><button class="cupd" data-act="changelog" title="Every Classboard update">${I.hist.replace('width="18" height="18"', 'width="13" height="13"')}Changelog</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
+<aside class="sb"><div class="brand"><span class="logo">${I.board}</span><span class="bname">Classboard</span></div><nav class="nav"></nav><div class="sbf"><div class="clock"></div><div class="date"></div><div class="sched" data-go="schedule" title="Open the bell schedule"></div><div class="sbl"><button class="cupd" data-act="settings" title="Settings (saved in this browser)">${I.gear.replace('width="18" height="18"', 'width="13" height="13"')}Settings</button><button class="cupd" data-act="checkupd">${I.refresh.replace('width="18" height="18"', 'width="13" height="13"')}<span class="cul">Check for updates</span></button><button class="cupd" data-act="changelog" title="Every Classboard update">${I.hist.replace('width="18" height="18"', 'width="13" height="13"')}Changelog</button><button class="cupd" data-act="teachers" title="How teachers can turn off Classboard">${I.cap.replace('width="18" height="18"', 'width="13" height="13"')}For teachers</button><button class="cupd" data-act="admin" hidden title="Admin (only shows on your computers)">${I.key.replace('width="18" height="18"', 'width="13" height="13"')}Admin</button></div><div class="ver"></div></div></aside>
 <main class="mn"><header class="hd"><h1></h1>
 <button type="button" class="omni" aria-label="Search Classboard"><span class="oi">${I.search}</span><span class="oph">Search</span><span class="kbd">${MODK}K</span></button><span class="upd"></span>
-<button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib" data-act="teachers" title="For teachers">${I.cap}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
+<button class="ib qsw" data-act="qswitch" title="Jump to a Canvas assignment">${I.brief}</button><button class="ib" data-act="refresh" title="Refresh">${I.refresh}</button><button class="ib sset" data-act="teachers" title="For teachers">${I.cap}</button><button class="ib sset" data-act="settings" title="Settings">${I.gear}</button><button class="ib" data-act="close" title="Close (Esc)">${I.x}</button></header>
 <div class="bnrs"></div>
 <div class="ubar zbar" hidden><span class="uic">${I.refresh}</span><div class="grow"><div class="t">Sync with the Classboard website</div><div class="sub">Your game saves, study progress and settings, the same here and on the site.</div></div>
 <button class="btn" data-act="zlater">Later</button><button class="btn pri" data-act="zconnect">Connect</button></div>
@@ -2239,9 +2240,16 @@ return `<div class="card tch"><h2>Turn off Classboard in your class<span>for tea
 <p class="sub wrap">Classboard checks when it opens and every 5 minutes while it’s open, so it closes within 5 minutes if a student already had it open. When your class session ends, it works again.</p>
 <div class="arow"><button class="btn" data-act="tfull">${I.link}<span>Open the teachers page</span></button></div></div>`;
 }
-function teachCopy(b) {
-const t = b.dataset.t, done = () => { const s = b.querySelector('span'); s.textContent = 'Copied'; setTimeout(() => { if (s.isConnected) s.textContent = 'Copy'; }, 1600); };
-if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => {}); else done();
+// copies the same way as Links > Copy (the plain copy command works inside the website's frame, where the clipboard API is often blocked)
+async function teachCopy(b) {
+const u = b.dataset.t, s = b.querySelector('span'), t = document.createElement('textarea');
+t.value = u; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; root.appendChild(t); t.select();
+let ok = false;
+try { ok = document.execCommand('copy'); } catch (e) {}
+t.remove();
+if (!ok && navigator.clipboard) { try { await Promise.race([navigator.clipboard.writeText(u), new Promise((y, n) => setTimeout(n, 1500))]); ok = true; } catch (e) {} }
+b.focus({ preventScroll: true });
+s.textContent = ok ? 'Copied' : 'Couldn’t copy'; setTimeout(() => { if (s.isConnected) s.textContent = 'Copy'; }, 1600);
 }
 gateShow(null);
 gateGuard();
